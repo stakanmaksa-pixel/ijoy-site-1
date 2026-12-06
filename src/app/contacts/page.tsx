@@ -23,12 +23,14 @@ export default function ContactsPage() {
           <p>Работаем каждый день с 10:00 до 21:00</p>
         </div>
 
-        <a
-          href={CONTACTS.telegramChannelUrl}
-          className="mt-5 inline-block text-sm font-medium underline underline-offset-4 hover:text-brand"
-        >
-          Канал Айджой в Telegram
-        </a>
+        <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
+          <a href={CONTACTS.telegramChatUrl} className="underline underline-offset-4 hover:text-brand">
+            Чат для заказов в Telegram
+          </a>
+          <a href={CONTACTS.telegramChannelUrl} className="underline underline-offset-4 hover:text-brand">
+            Канал Айджой в Telegram
+          </a>
+        </div>
       </div>
     </div>
   );

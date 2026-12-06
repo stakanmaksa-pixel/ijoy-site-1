@@ -3,6 +3,7 @@
 export const CONTACTS = {
   phone: "+7 (985) 217-91-35",
   phoneHref: "tel:+79852179135",
+  telegramChatUrl: "https://t.me/ijoyshop",
   telegramChannelUrl: "https://t.me/ijoyru",
 } as const;
 
