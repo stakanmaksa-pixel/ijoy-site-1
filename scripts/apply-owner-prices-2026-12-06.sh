@@ -2,7 +2,11 @@
 (
 set -Eeuo pipefail
 trap 'rc=$?; printf "Обновление остановлено на строке %d (код %d).\n" "$LINENO" "$rc" >&2; exit "$rc"' ERR
-echo 'Начинаю обновление прайса от 06.12.2026.'
+case "$#:${1:-}" in
+    0:) sim_only=off; echo 'Начинаю обновление прайса от 06.12.2026.' ;;
+    1:--sim-only) sim_only=on; echo 'Проверяю 52 согласованные конфигурации iPhone по SIM.' ;;
+    *) echo 'Допустимый параметр: --sim-only' >&2; exit 2 ;;
+esac
 cd /opt/ijoy
 umask 077
 db() { docker compose --env-file .env.docker exec -T postgres "$@"; }
@@ -17,8 +21,9 @@ if [[ ! -s "$backup" ]]; then
 fi
 db pg_restore -l < "$backup" > /dev/null
 echo "Резервная копия каталога: $backup"
-db sh -ec 'exec psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<'PRICE_SQL'
+db sh -ec 'exec psql -X -v ON_ERROR_STOP=1 -v "sim_only=$1" -U "$POSTGRES_USER" -d "$POSTGRES_DB"' sh "$sim_only" <<'PRICE_SQL'
 BEGIN ISOLATION LEVEL SERIALIZABLE;
+SET LOCAL ijoy.sim_only TO :'sim_only';
 SET LOCAL lock_timeout = '8s';
 SET LOCAL statement_timeout = '90s';
 LOCK TABLE "Product", "ProductVariant" IN SHARE ROW EXCLUSIVE MODE;
@@ -368,6 +373,7 @@ INSERT INTO observed VALUES
   ('cmt8opkku00700up9fmepz72f', 170900),
   ('cmt8opkku00710up9ea87vrvl', 148000),
   ('cmt8opkku00720up90ebo6qit', 168500);
+DELETE FROM price_feed WHERE current_setting('ijoy.sim_only') = 'on' AND action <> 'sim';
 DO $apply$
 DECLARE
     f price_feed%ROWTYPE;
@@ -442,16 +448,17 @@ BEGIN
                 SELECT array_agg(id) INTO generic_ids FROM "ProductVariant"
                 WHERE "productId" = p.id AND memory = f.memory AND color = f.color AND region IS NULL;
             END IF;
-            IF generic_ids IS NOT NULL THEN
-                SELECT * INTO STRICT v FROM "ProductVariant" WHERE id = generic_ids[1];
-                IF cardinality(generic_ids) <> 1 OR v.price IS NOT NULL OR v."inStock" OR v.sku IS NOT NULL OR v."rawLabel" IS NOT NULL
-                    OR EXISTS (SELECT 1 FROM "OrderItem" WHERE "variantId" = v.id)
-                    OR EXISTS (SELECT 1 FROM "PriceImportLine" WHERE "matchedVariantId" = v.id) THEN
-                    RAISE NOTICE 'Пропуск, общая модификация уже использована: % / % / %', f.slug, f.memory, f.color;
-                    CONTINUE;
-                END IF;
-                UPDATE "ProductVariant" SET region = f.region, "updatedAt" = now() WHERE id = v.id RETURNING * INTO v;
-            ELSE
+            v.id := NULL;
+            IF cardinality(generic_ids) = 1 THEN
+                -- Only an unused, empty placeholder can acquire a different meaning.
+                UPDATE "ProductVariant" AS placeholder SET region = f.region, "updatedAt" = now()
+                WHERE placeholder.id = generic_ids[1] AND placeholder.price IS NULL AND NOT placeholder."inStock"
+                  AND placeholder.sku IS NULL AND placeholder."rawLabel" IS NULL
+                  AND NOT EXISTS (SELECT 1 FROM "OrderItem" WHERE "variantId" = placeholder.id)
+                  AND NOT EXISTS (SELECT 1 FROM "PriceImportLine" WHERE "matchedVariantId" = placeholder.id)
+                RETURNING placeholder.* INTO v;
+            END IF;
+            IF v.id IS NULL THEN
                 INSERT INTO "ProductVariant" (id, "productId", memory, color, region, sku, "inStock", "updatedAt")
                 VALUES (gen_random_uuid()::text, p.id, f.memory, f.color, f.region, f.supplier_sku, false, now())
                 RETURNING * INTO v;
@@ -474,6 +481,9 @@ BEGIN
             changed := changed + 1;
         END IF;
     END LOOP;
+    IF current_setting('ijoy.sim_only') = 'on' AND (SELECT count(*) FROM results) <> 52 THEN
+        RAISE EXCEPTION 'Проверено % из 52 согласованных конфигураций SIM. Изменения отменены.', (SELECT count(*) FROM results);
+    END IF;
     IF NOT EXISTS (SELECT 1 FROM results) OR EXISTS (
         SELECT 1 FROM results r LEFT JOIN "ProductVariant" checked ON checked.id = r.variant_id
         WHERE checked.id IS NULL OR checked.price IS DISTINCT FROM r.retail OR checked."inStock" IS DISTINCT FROM r.stock
