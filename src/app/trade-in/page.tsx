@@ -1,18 +1,15 @@
 import type { Metadata } from "next";
 import { PageHero, SectionKicker } from "@/components/PageHero";
 import { InfoCards } from "@/components/InfoCards";
-import { CallbackForm } from "@/components/CallbackForm";
+import { StorePhone } from "@/components/StorePhone";
 import { FaqAccordion, type FaqItem } from "@/components/FaqAccordion";
 
 export const metadata: Metadata = { title: "Trade-In" };
 
-// Реальный текст и структура со страницы /tradein на project7320453.tilda.ws:
-// заголовок → "Как это работает" (3 карточки с кнопкой на форму) → форма
-// заявки → "Важно знать" (аккордеон FAQ).
 const STEPS = [
   {
-    title: "Оставьте заявку на оценку гаджета",
-    text: "С вами свяжется менеджер для уточнения деталей и пригласит в наш отдел Trade-In.",
+    title: "Позвоните для оценки гаджета",
+    text: "Назовите модель и опишите её состояние. Менеджер уточнит детали и согласует время визита.",
   },
   {
     title: "Принесите нам старый девайс",
@@ -28,7 +25,7 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: "Что такое Trade-In",
     answer:
-      "Трейд-ин — это обмен старых устройств на новые! А это уникальная возможность обновить свои гаджеты, и при этом сэкономить собственные средства. Программа позволяет купить новое устройство со скидкой, вместо того чтобы копить полную сумму. Достаточно рассчитать ориентировочную стоимость вашего устройства и оставить заявку на выкуп. Далее с вами свяжется менеджер, вы обсудите детали и время приезда в наш магазин для осуществления обмена. Всё быстро и удобно.",
+      "Трейд-ин — это обмен старых устройств на новые! А это уникальная возможность обновить свои гаджеты, и при этом сэкономить собственные средства. Программа позволяет купить новое устройство со скидкой, вместо того чтобы копить полную сумму. Позвоните в магазин, чтобы обсудить ориентировочную стоимость устройства и время визита. Всё быстро и удобно.",
   },
   {
     question: "Какие устройства можно сдать",
@@ -64,10 +61,10 @@ export default function TradeInPage() {
 
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <SectionKicker lines={["Как это", "работает"]} />
-        <InfoCards items={STEPS} ctaLabel="Заявка на Trade-In" ctaHref="#tradein-form" />
+        <InfoCards items={STEPS} ctaLabel="Уточнить условия по телефону" ctaHref="#tradein-form" />
 
         <div className="mt-16">
-          <CallbackForm id="tradein-form" title="Заявка на Trade-In" source="Trade-In" />
+          <div id="tradein-form"><StorePhone /></div>
         </div>
 
         <div className="mt-20 max-w-3xl">

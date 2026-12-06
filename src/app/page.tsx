@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ProductCard } from "@/components/ProductCard";
 import { FaqAccordion, type FaqItem } from "@/components/FaqAccordion";
-import { CallbackForm } from "@/components/CallbackForm";
+import { StorePhone } from "@/components/StorePhone";
 import { getCategoriesWithCounts, getPublishedProducts } from "@/lib/catalog";
 
 // Каталог обновляется через Telegram-бота без пересборки сайта, поэтому
@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 // Главная страница повторяет структуру и реальные тексты старого сайта на
 // Тильде (project7320453.tilda.ws): видео-обложка → плитки каталога →
-// форма-приглашение → тёмный блок "Ваш надёжный продавец" → FAQ. Фото/видео
+// контакт магазина → тёмный блок "Ваш надёжный продавец" → FAQ. Фото/видео
 // в /public/home — это те же файлы, что были на Тильде (перекачаны оттуда
 // напрямую), названия категорий и товары — уже из нашей базы, а не заглушки.
 const CATEGORY_TILE_IMAGES: Record<string, string> = {
@@ -36,7 +36,7 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: "Как происходит оплата товара?",
     answer:
-      "После заполнения заявки на обратный звонок на сайте, вам перезвонит специалист с подтверждением и уточнением деталей вашего заказа. После определяемся с датой и временем доставки. И при получении гаджета — проходит этап оплаты. Вы можете расплатиться картой любого банка или наличными.",
+      "Позвоните в магазин, чтобы подтвердить наличие, цену и время доставки. И при получении гаджета — проходит этап оплаты. Вы можете расплатиться картой любого банка или наличными.",
   },
   {
     question: "Гарантии на устройства?",
@@ -159,10 +159,8 @@ export default async function HomePage() {
           )}
         </section>
 
-        {/* Не нашли нужный гаджет? — тот же розово-фиолетовый градиент и
-            форма, что и на Тильде */}
         <div className="mt-20">
-          <CallbackForm title="Не нашли нужный гаджет?" source="Не нашли нужный гаджет" />
+          <StorePhone label="Подобрать технику" />
         </div>
 
         {/* Новинки */}

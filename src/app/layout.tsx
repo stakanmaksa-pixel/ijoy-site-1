@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { Montserrat, Unbounded } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/Header";
+import { StoreAnalytics } from "@/components/StoreAnalytics";
 import { Footer } from "@/components/Footer";
-import { SiteFeedback } from "@/components/SiteFeedback";
 import { CompareTray } from "@/components/CompareTray";
 
 // Те же шрифты, что и на прежнем сайте на Тильде: Unbounded — для
@@ -37,6 +37,7 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const counter = Number(process.env.YANDEX_METRIKA_ID);
   return (
     <html
       lang="ru"
@@ -49,8 +50,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col bg-white text-foreground">
         <Header />
         <main className="flex-1">{children}</main>
-        <SiteFeedback />
         <Footer />
+        {Number.isSafeInteger(counter) && counter > 0 && <StoreAnalytics counter={counter} />}
         <CompareTray />
       </body>
     </html>

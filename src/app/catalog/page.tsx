@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ProductCard } from "@/components/ProductCard";
 import { PageHero } from "@/components/PageHero";
-import { CallbackForm } from "@/components/CallbackForm";
+import { StorePhone } from "@/components/StorePhone";
 import { CatalogAutoForm } from "@/components/CatalogAutoForm";
 import { colorLabel } from "@/lib/colorSwatch";
 import { gamingLifestyleAxisLabel, isGamingLifestyleCategory } from "@/lib/catalogAxes";
@@ -212,7 +212,7 @@ export default async function CatalogPage({
         </div>
 
         <div className="mt-20">
-          <CallbackForm title="Не нашли нужный гаджет?" source="Не нашли нужный гаджет" />
+          <StorePhone label="Подобрать технику" />
         </div>
       </div>
     </div>

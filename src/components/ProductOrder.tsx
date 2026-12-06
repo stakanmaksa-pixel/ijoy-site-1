@@ -5,10 +5,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { formatPrice } from "@/lib/format";
 import { colorLabel, colorToHex } from "@/lib/colorSwatch";
-import { PhoneField, phoneWithCountryCode } from "@/components/PhoneField";
+import { StorePhone } from "@/components/StorePhone";
 import { CartButton } from "@/components/CartButton";
-import { AddressAutocomplete } from "@/components/AddressAutocomplete";
-import { isSmartGlassesProductName, smartGlassesVariantLabel } from "@/lib/smartGlasses";
+import { isSmartGlassesProductName } from "@/lib/smartGlasses";
 import { gamingLifestyleAxisLabel, gamingLifestyleCategoryForProduct } from "@/lib/catalogAxes";
 
 type Variant = {
@@ -25,12 +24,6 @@ type Variant = {
 type Axis = "memory" | "color" | "region";
 
 const PRICE_ON_REQUEST = "Уточняйте у менеджера";
-
-function variantLabel(v: Variant, isSmartGlasses = false) {
-  return isSmartGlasses
-    ? smartGlassesVariantLabel(v)
-    : [v.memory, colorLabel(v.color), v.region].filter(Boolean).join(" · ") || "Стандарт";
-}
 
 function priceLabel(v: Variant | undefined): string {
   return v && v.price != null ? formatPrice(v.price) : PRICE_ON_REQUEST;
@@ -206,18 +199,6 @@ export function ProductOrder({
     color: initial?.color ?? null,
     region: initial?.region ?? null,
   });
-  const [formOpen, setFormOpen] = useState(false);
-  const [name, setName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [countryCode, setCountryCode] = useState("+7");
-  const [deliveryMethod, setDeliveryMethod] = useState<"UNSPECIFIED" | "PICKUP" | "DELIVERY">("UNSPECIFIED");
-  const [deliveryAddress, setDeliveryAddress] = useState("");
-  const [comment, setComment] = useState("");
-  const [website, setWebsite] = useState("");
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
-    "idle",
-  );
-
   const selected = findVariant(variants, selection) ?? variants[0];
 
   useEffect(() => {
@@ -293,54 +274,11 @@ export function ProductOrder({
     });
   }
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!selected) return;
-    setStatus("sending");
-    // Для модификации без цены (price: null) оформить заказ с конкретной
-    // ценой нельзя — вместо этого уходит заявка на уточнение без позиции
-    // (тот же механизм, что у формы "перезвоните мне", см. CallbackForm),
-    // с описанием запрошенной модификации в комментарии.
-    const priceOnRequest = selected.price == null;
-    try {
-      const res = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          customerName: name,
-          customerPhone: phoneWithCountryCode(countryCode, phone),
-          website,
-          deliveryMethod,
-          deliveryAddress,
-          comment: priceOnRequest
-            ? [`Уточнить цену: «${productName}» (${variantLabel(selected, isSmartGlasses)})`, comment]
-                .filter(Boolean)
-                .join(". ")
-            : comment,
-          items: priceOnRequest ? [] : [{ variantId: selected.id, quantity: 1 }],
-        }),
-      });
-      if (!res.ok) throw new Error("request failed");
-      setStatus("sent");
-    } catch {
-      setStatus("error");
-    }
-  }
-
   if (variants.length === 0) {
     return (
       <p className="text-sm text-zinc-500">
         Модификации этого товара сейчас не в продаже.
       </p>
-    );
-  }
-
-  if (status === "sent") {
-    return (
-      <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-6 text-sm text-zinc-700">
-        Спасибо! Заявка на «{productName}» ({selected ? variantLabel(selected, isSmartGlasses) : ""})
-        принята — мы свяжемся с вами по указанному телефону.
-      </div>
     );
   }
 
@@ -532,139 +470,10 @@ export function ProductOrder({
         </div>
       )}
 
-      {!formOpen ? (
-        <div className="flex flex-wrap gap-3">
-          {selected?.price != null && selected.inStock && <CartButton variantId={selected.id} />}
-          <button
-            type="button"
-            onClick={() => setFormOpen(true)}
-            disabled={!selected || (!selected.inStock && !(allowUnavailableSelection && selected.price == null))}
-            className="w-full rounded-full bg-brand px-6 py-3 font-display text-sm font-medium text-white transition-colors hover:bg-brand-dark disabled:cursor-not-allowed disabled:opacity-40 sm:w-fit"
-          >
-            {selected?.price != null ? "Оформить сейчас" : "Уточнить цену"}
-          </button>
-        </div>
-      ) : (
-        <form
-          onSubmit={handleSubmit}
-          className="flex w-full max-w-sm flex-col gap-3 rounded-2xl border border-zinc-200 p-4"
-        >
-          <label className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
-            Сайт
-            <input
-              tabIndex={-1}
-              autoComplete="off"
-              value={website}
-              onChange={(e) => setWebsite(e.target.value)}
-            />
-          </label>
-          <input
-            required
-            placeholder="Ваше имя"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="rounded-lg border border-zinc-300 px-3 py-2 text-sm"
-          />
-          <PhoneField
-            countryCode={countryCode}
-            onCountryCodeChange={setCountryCode}
-            phone={phone}
-            onPhoneChange={setPhone}
-            className="text-foreground"
-          />
-          <fieldset>
-            <legend className="mb-2 text-sm font-medium text-foreground">
-              Как получить заказ?
-            </legend>
-            <div className="grid gap-2">
-              <label
-                className={`cursor-pointer rounded-xl border px-3 py-2 text-sm transition-colors ${
-                  deliveryMethod === "UNSPECIFIED"
-                    ? "border-brand bg-brand/5 text-brand"
-                    : "border-zinc-300 text-zinc-700"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="deliveryMethod"
-                  value="UNSPECIFIED"
-                  checked={deliveryMethod === "UNSPECIFIED"}
-                  onChange={() => setDeliveryMethod("UNSPECIFIED")}
-                  className="sr-only"
-                />
-                Обсужу с менеджером
-              </label>
-              <div className="grid grid-cols-2 gap-2">
-              <label
-                className={`cursor-pointer rounded-xl border px-3 py-2 text-sm transition-colors ${
-                  deliveryMethod === "PICKUP"
-                    ? "border-brand bg-brand/5 text-brand"
-                    : "border-zinc-300 text-zinc-700"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="deliveryMethod"
-                  value="PICKUP"
-                  checked={deliveryMethod === "PICKUP"}
-                  onChange={() => setDeliveryMethod("PICKUP")}
-                  className="sr-only"
-                />
-                Самовывоз
-              </label>
-              <label
-                className={`cursor-pointer rounded-xl border px-3 py-2 text-sm transition-colors ${
-                  deliveryMethod === "DELIVERY"
-                    ? "border-brand bg-brand/5 text-brand"
-                    : "border-zinc-300 text-zinc-700"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="deliveryMethod"
-                  value="DELIVERY"
-                  checked={deliveryMethod === "DELIVERY"}
-                  onChange={() => setDeliveryMethod("DELIVERY")}
-                  className="sr-only"
-                />
-                Доставка
-              </label>
-              </div>
-            </div>
-            {deliveryMethod === "PICKUP" && (
-              <p className="mt-2 text-xs leading-5 text-zinc-500">
-                Менеджер согласует с вами магазин, дату и время получения.
-              </p>
-            )}
-            {deliveryMethod === "DELIVERY" && (
-              <AddressAutocomplete
-                value={deliveryAddress}
-                onChange={setDeliveryAddress}
-                className="mt-2 w-full rounded-lg border border-zinc-300 px-3 py-2 text-sm outline-none focus:border-accent"
-              />
-            )}
-          </fieldset>
-          <textarea
-            placeholder="Комментарий (необязательно)"
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-            className="rounded-lg border border-zinc-300 px-3 py-2 text-sm"
-            rows={2}
-          />
-          <button
-            type="submit"
-            disabled={status === "sending"}
-            className="w-full rounded-full bg-brand px-6 py-3 font-display text-sm font-medium text-white transition-colors hover:bg-brand-dark disabled:opacity-60 sm:w-fit"
-          >
-            {status === "sending" ? "Отправляем…" : "Отправить заявку"}
-          </button>
-          {status === "error" && (
-            <p className="text-sm text-[#f95d51]">
-              Не удалось отправить заявку, попробуйте ещё раз.
-            </p>
-          )}
-        </form>
-      )}
+      <div className="flex flex-wrap gap-3">
+        {selected?.price != null && selected.inStock && <CartButton variantId={selected.id} />}
+        <StorePhone label={selected?.price != null && selected.inStock ? "Заказать по телефону" : "Уточнить по телефону"} />
+      </div>
     </div>
   );
 }

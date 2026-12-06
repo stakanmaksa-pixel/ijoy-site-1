@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ReviewWidget } from "@/components/ReviewWidget";
 import { PageHero } from "@/components/PageHero";
 
 export const metadata: Metadata = { title: "Отзывы" };
@@ -30,17 +31,7 @@ export default function ReviewsPage() {
           Оставить отзыв на Яндекс Картах
         </a>
 
-        <div className="mt-10 overflow-hidden rounded-2xl border border-zinc-200">
-          <iframe
-            title="Отзывы Айджой на Яндекс Картах"
-            src={YANDEX_WIDGET_URL}
-            width="100%"
-            height="700"
-            frameBorder="0"
-            loading="lazy"
-            className="block w-full"
-          />
-        </div>
+        <ReviewWidget src={YANDEX_WIDGET_URL} />
       </div>
     </div>
   );
