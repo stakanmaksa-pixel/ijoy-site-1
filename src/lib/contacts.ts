@@ -3,6 +3,7 @@
 export const CONTACTS = {
   phone: "+7 (985) 217-91-35",
   phoneHref: "tel:+79852179135",
+  telegramChannelUrl: "https://t.me/ijoyru",
 } as const;
 
 // Год основания магазина — для копирайта в подвале (© 2023–текущий год).

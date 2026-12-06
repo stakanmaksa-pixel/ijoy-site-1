@@ -23,6 +23,12 @@ export default function ContactsPage() {
           <p>Работаем каждый день с 10:00 до 21:00</p>
         </div>
 
+        <a
+          href={CONTACTS.telegramChannelUrl}
+          className="mt-5 inline-block text-sm font-medium underline underline-offset-4 hover:text-brand"
+        >
+          Канал Айджой в Telegram
+        </a>
       </div>
     </div>
   );

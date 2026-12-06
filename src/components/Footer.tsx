@@ -35,6 +35,9 @@ export function Footer() {
                   {link.label}
                 </Link>
               ))}
+              <a href={CONTACTS.telegramChannelUrl} className="transition-colors hover:text-accent">
+                Канал Айджой в Telegram
+              </a>
             </nav>
           </div>
         </div>
