@@ -1,13 +1,20 @@
-bash <<'IJOY_PRICE_RUN'
-set -euo pipefail
+#!/usr/bin/env bash
+(
+set -Eeuo pipefail
+trap 'rc=$?; printf "Обновление остановлено на строке %d (код %d).\n" "$LINENO" "$rc" >&2; exit "$rc"' ERR
+echo 'Начинаю обновление прайса от 06.12.2026.'
 cd /opt/ijoy
 umask 077
 db() { docker compose --env-file .env.docker exec -T postgres "$@"; }
 backup_dir=/opt/ijoy/backups/owner-prices
 mkdir -p "$backup_dir"
 backup=$(mktemp "$backup_dir/2026-12-06.dump.XXXXXXXX")
-db sh -ec 'exec pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc -t "\"Category\"" -t "\"Product\"" -t "\"ProductVariant\""' > "$backup"
-test -s "$backup"
+# Compose attaches stdin even with -T. The dump must never consume the script.
+db sh -ec 'exec pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc -t "\"Category\"" -t "\"Product\"" -t "\"ProductVariant\""' < /dev/null > "$backup"
+if [[ ! -s "$backup" ]]; then
+    echo "Резервная копия пуста: $backup. Обновление цен остановлено." >&2
+    exit 1
+fi
 db pg_restore -l < "$backup" > /dev/null
 echo "Резервная копия каталога: $backup"
 db sh -ec 'exec psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<'PRICE_SQL'
@@ -478,4 +485,4 @@ $apply$;
 COMMIT;
 PRICE_SQL
 echo 'Обновлённый прайс от 06.12.2026 применён. Точные цены проверены внутри транзакции.'
-IJOY_PRICE_RUN
+)
