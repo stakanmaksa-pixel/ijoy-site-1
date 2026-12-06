@@ -26,7 +26,7 @@ function itemLabel(item: NotificationItem) {
 function messageText(order: OrderNotification) {
   const isCallback = order.items.length === 0;
   const lines = [
-    isCallback ? "📞 Новая заявка на звонок — iJoy" : "🛍 Новая заявка на товар — iJoy",
+    isCallback ? "📞 Новая заявка на звонок — Айджой" : "🛍 Новая заявка на товар — Айджой",
     `№ ${order.id}`,
     "",
     `👤 Имя: ${order.customerName}`,
@@ -75,7 +75,7 @@ async function sendEmail(text: string) {
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from, to: [to], subject: "Новая заявка — iJoy", text }),
+    body: JSON.stringify({ from, to: [to], subject: "Новая заявка — Айджой", text }),
   });
   if (!response.ok) throw new Error(`Email notification failed: ${response.status}`);
 }

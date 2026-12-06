@@ -3,7 +3,7 @@ import { PageHero } from "@/components/PageHero";
 
 export const metadata: Metadata = { title: "Отзывы" };
 
-// Официальный виджет отзывов Яндекс Карт для организации iJoy
+// Официальный виджет отзывов Яндекс Карт для организации Айджой
 // (https://yandex.ru/maps/org/ijoy/61082823448/reviews/) — подтягивает
 // реальные отзывы напрямую с Яндекс Карт и обновляется сам по себе, когда
 // появляются новые: ничего вручную переносить/публиковать не нужно.
@@ -14,7 +14,7 @@ const YANDEX_WIDGET_URL = `https://yandex.ru/maps-reviews-widget/${YANDEX_ORG_ID
 export default function ReviewsPage() {
   return (
     <div>
-      <PageHero title="Отзывы Магазина iJoy Gadget Store" highlight="Магазина" />
+      <PageHero title="Отзывы Магазина Айджой" highlight="Магазина" />
 
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
         <p className="text-sm leading-6 text-zinc-600">
@@ -32,7 +32,7 @@ export default function ReviewsPage() {
 
         <div className="mt-10 overflow-hidden rounded-2xl border border-zinc-200">
           <iframe
-            title="Отзывы iJoy на Яндекс Картах"
+            title="Отзывы Айджой на Яндекс Картах"
             src={YANDEX_WIDGET_URL}
             width="100%"
             height="700"

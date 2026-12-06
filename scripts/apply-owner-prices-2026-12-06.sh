@@ -427,7 +427,7 @@ BEGIN
               ELSE memory IS NOT DISTINCT FROM f.memory AND region IS NOT DISTINCT FROM f.region END;
         IF candidate_ids IS NULL AND f.action = 'neo' AND concat_ws(' ', p.description, p.specs->>'Процессор', p.specs->>'Чип') ~* '\mA18\s+Pro\M' THEN
             SELECT array_agg(id) INTO candidate_ids FROM "ProductVariant"
-            WHERE "productId" = p.id AND memory = f.memory AND color = f.color AND region IS NULL;
+            WHERE "productId" = p.id AND memory = f.memory AND color = f.color AND (region IS NULL OR region = 'A18 Pro · 2026');
         END IF;
         IF cardinality(candidate_ids) > 1 THEN
             RAISE EXCEPTION 'Дубли для % / % / % / %. Транзакция отменена.', f.slug, f.memory, f.color, f.region;

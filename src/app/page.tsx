@@ -90,7 +90,7 @@ export default async function HomePage() {
 
         <div className="relative mx-auto w-full max-w-6xl px-4 sm:px-6">
           <h1 className="font-display text-6xl font-semibold text-white sm:text-7xl">
-            iJoy
+            Айджой
           </h1>
           <p className="mt-4 max-w-md text-lg text-white/85">
             Техника Apple по лучшим ценам
@@ -209,7 +209,7 @@ export default async function HomePage() {
             </h2>
             <p className="mt-6 text-lg leading-relaxed text-white">
               Мы доставляем все наши товары точно в срок и следим за тем,
-              чтобы весь процесс покупки в интернет-магазине iJoy store всегда
+              чтобы весь процесс покупки в интернет-магазине Айджой всегда
               был качественным на каждом этапе покупки.
             </p>
             <p className="mt-4 text-lg leading-relaxed text-white">

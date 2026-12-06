@@ -16,7 +16,7 @@ export default async function BlogPage() {
 
   return (
     <div>
-      <PageHero title="Блог Компании iJoy Gadget Store" highlight="Компании" />
+      <PageHero title="Блог Компании Айджой" highlight="Компании" />
 
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
         {articles.length === 0 ? (

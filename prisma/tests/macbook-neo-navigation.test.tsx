@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFile } from "node:fs/promises";
 import { renderToStaticMarkup } from "react-dom/server";
-import { directModelLink, modelLineMenuNode } from "../../src/lib/catalogPresentation";
+import { directModelLink, macbookNeoGrid, modelLineMenuNode } from "../../src/lib/catalogPresentation";
 import { OFFICIAL_CATALOG_ENTRIES, officialVariants } from "../official-catalog";
 import { VariantGrid } from "../../src/components/VariantGrid";
 
@@ -42,4 +42,23 @@ test("catalog menu uses the tested single-model resolver and no longer forces Ne
   assert(neo && !neo.includes("directListing") && !neo.includes("buildChildren"));
   assert(!source.includes("alwaysUseGroupHref"));
   assert(source.includes("modelLineMenuNode(matcher.label, items, matcher.groupHref)"));
+});
+
+test("Neo links from duplicate offers resolve to the displayed configuration and price", () => {
+  const model = OFFICIAL_CATALOG_ENTRIES.find(p => p.slug === "macbook-neo-13")!;
+  const templates = officialVariants(model).map((v, i) => ({ ...v, id: "template-" + i, price: null as number | null, inStock: true }));
+  const offers = templates.filter(v => v.color !== "Silver" || v.memory?.includes("512")).map(v => ({
+    ...v, id: v.id.replace("template", "supplier"), price: v.memory?.includes("256") || v.color === "Blush" ? 60000 : null,
+  }));
+  const all = [...templates, ...offers];
+  const grid = macbookNeoGrid(all);
+  assert.equal(grid.variants.length, 8);
+  assert(grid.variants.every(v => v.region === "A18 Pro · 2026"));
+  for (const original of all) {
+    const target = grid.variants.find(v => v.id === grid.aliases[original.id]);
+    assert(target && target.color === original.color && target.memory === original.memory);
+    if (original.price !== null) assert.equal(target.price, original.price);
+  }
+  const html = renderToStaticMarkup(<VariantGrid slug={model.slug} variants={grid.variants} imageByVariant={{}} />);
+  assert(html.includes("A18 Pro") && html.includes("Уточняйте у менеджера"));
 });

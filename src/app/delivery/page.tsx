@@ -6,7 +6,7 @@ import { FaqAccordion, type FaqItem } from "@/components/FaqAccordion";
 
 export const metadata: Metadata = { title: "Доставка" };
 
-// Реальные условия доставки iJoy (согласованы с владельцем 22.08.2026) —
+// Реальные условия доставки Айджой (согласованы с владельцем 22.08.2026) —
 // заменяют временный текст-заглушку с Тильды.
 const STEPS = [
   {
@@ -49,7 +49,7 @@ const FAQ_ITEMS: FaqItem[] = [
 export default function DeliveryPage() {
   return (
     <div>
-      <PageHero title="Доставка Заказов iJoy Gadget Store" highlight="Заказов" />
+      <PageHero title="Доставка Заказов Айджой" highlight="Заказов" />
 
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <SectionKicker lines={["Как это", "работает"]} />

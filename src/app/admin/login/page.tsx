@@ -18,7 +18,7 @@ export default async function AdminLoginPage({
         action={loginAction}
         className="w-full max-w-sm rounded-2xl border border-zinc-200 p-6"
       >
-        <h1 className="text-lg font-semibold text-zinc-900">Вход в админку iJoy</h1>
+        <h1 className="text-lg font-semibold text-zinc-900">Вход в админку Айджой</h1>
 
         {hasError && (
           <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">

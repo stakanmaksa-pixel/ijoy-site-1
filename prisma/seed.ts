@@ -655,9 +655,9 @@ function buildLiveMacbookProducts(): SeedProduct[] {
     const name = MACBOOK_CANONICAL_NAME[groupKey] ?? `MacBook ${groupKey}`;
     if (!byName.has(name)) byName.set(name, []);
     byName.get(name)!.push({
-      memory: storage,
+      memory: groupKey === "Neo" ? `${ram} / ${storage} SSD` : storage,
       color,
-      region: `${chip}, ${ram}${year ? `, ${year}` : ""}`,
+      region: groupKey === "Neo" && /^(A18|A18 Pro)$/i.test(chip) && year === "2026" ? "A18 Pro · 2026" : `${chip}, ${ram}${year ? `, ${year}` : ""}`,
       price,
       rawLabel: line,
     });
@@ -955,7 +955,7 @@ async function main() {
     where: { slug: "dobro-pozhalovat" },
     update: {},
     create: {
-      title: "Добро пожаловать в новый блог iJoy",
+      title: "Добро пожаловать в новый блог Айджой",
       slug: "dobro-pozhalovat",
       excerpt: "Мы запустили собственный сайт и блог — рассказываем, что изменилось.",
       content:

@@ -69,7 +69,7 @@ export default async function CatalogPage({
 
   return (
     <div>
-      <PageHero title="Каталог Гаджетов iJoy Gadget Store" highlight="Гаджетов" />
+      <PageHero title="Каталог Гаджетов Айджой" highlight="Гаджетов" />
 
       <div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6">
         {search && (

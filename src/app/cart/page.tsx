@@ -67,7 +67,7 @@ export default function CartPage() {
   if (status === "sent") return <div><PageHero title="Заказ оформлен" highlight="Заказ" /><div className="mx-auto max-w-3xl px-4 py-16 sm:px-6"><div className="rounded-2xl bg-zinc-50 p-6 text-zinc-700">Спасибо! Заявка принята. Менеджер свяжется с вами по указанному телефону, чтобы подтвердить состав заказа, способ получения и оплату.</div></div></div>;
 
   return <div>
-    <PageHero title="Корзина iJoy Gadget Store" highlight="Корзина" />
+    <PageHero title="Корзина Айджой" highlight="Корзина" />
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
       {loading ? <p className="text-sm text-zinc-500">Загружаем корзину…</p> : items.length === 0 ? <section className="rounded-3xl border border-zinc-200 bg-zinc-50 px-6 py-12 text-center sm:px-10"><div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-2xl shadow-sm">🛍️</div><h2 className="mt-5 font-display text-2xl font-semibold text-foreground">Корзина пока пуста</h2><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-zinc-600">Добавьте понравившийся гаджет — здесь можно будет выбрать количество, способ получения и отправить одну общую заявку.</p><Link href="/catalog" className="mt-6 inline-flex rounded-full bg-brand px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-dark">Вернуться в каталог</Link></section> : <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
         <section className="space-y-3">

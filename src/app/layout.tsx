@@ -29,11 +29,11 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: {
-    default: "iJoy — магазин электроники",
-    template: "%s — iJoy",
+    default: "Айджой — магазин электроники",
+    template: "%s — Айджой",
   },
   description:
-    "iJoy — телефоны, часы, планшеты, дайсоны и другая электроника с гарантией.",
+    "Айджой — телефоны, часы, планшеты, дайсоны и другая электроника с гарантией.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -3,7 +3,7 @@ import { getDeviceCompareLineup } from "@/lib/catalog";
 import { CompareTable } from "@/components/CompareTable";
 
 export const metadata = {
-  title: "Сравнить устройства — iJoy Gadget Store",
+  title: "Сравнить устройства",
   description: "Сравнение смартфонов и планшетов Apple, Samsung, Google, Sony, Xiaomi и POCO по характеристикам.",
 };
 
@@ -29,7 +29,7 @@ export default async function ComparePage({
 
   return (
     <div>
-      <PageHero title="Сравнить устройства iJoy Gadget Store" highlight="Сравнить" />
+      <PageHero title="Сравнить устройства Айджой" highlight="Сравнить" />
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         {models.length === 0 ? (
           <p className="text-sm text-zinc-500">

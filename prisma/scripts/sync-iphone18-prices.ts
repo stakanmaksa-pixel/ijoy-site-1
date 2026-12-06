@@ -24,7 +24,6 @@ async function main() {
       const specs=product.specs && typeof product.specs==="object" && !Array.isArray(product.specs) ? product.specs : {};
       await tx.product.update({where:{id:product.id},data:{
         specs:{...specs,"SIM":"Варианты поставки: SIM + eSIM или eSIM. Выберите нужный тип при покупке."},
-        description:product.description?.replace(/цену и доступность в нашем магазине уточняйте у менеджера\./i,"В наличии с 23 сентября.") ?? product.description,
       }});
     }
     console.log("Готово: 64 варианта, цены обновлены. Фото, ID существующих вариантов и остатки сохранены. Duo не изменён.");

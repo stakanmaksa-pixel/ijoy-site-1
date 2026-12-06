@@ -71,7 +71,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-white/10 px-4 py-4 text-center text-xs text-white/50 sm:px-6">
-        © {FOUNDED_YEAR}–{new Date().getFullYear()} «iJoy». Все права защищены.
+        © {FOUNDED_YEAR}–{new Date().getFullYear()} «Айджой». Все права защищены.
       </div>
     </footer>
   );

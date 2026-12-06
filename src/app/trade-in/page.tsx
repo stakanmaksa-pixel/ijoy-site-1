@@ -53,14 +53,14 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     question: "Можно сдать несколько гаджетов",
     answer:
-      "Да! Вы можете сдать в трейд-ин любое количество ваших устройств — при этом вы получите отдельный расчёт за каждое устройство. Далее на полученную сумму можете приобрести устройство в iJoy.",
+      "Да! Вы можете сдать в трейд-ин любое количество ваших устройств — при этом вы получите отдельный расчёт за каждое устройство. Далее на полученную сумму можете приобрести устройство в Айджой.",
   },
 ];
 
 export default function TradeInPage() {
   return (
     <div>
-      <PageHero title="Trade In Услуга iJoy Gadget Store" highlight="Trade In" />
+      <PageHero title="Trade In Услуга Айджой" highlight="Trade In" />
 
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <SectionKicker lines={["Как это", "работает"]} />

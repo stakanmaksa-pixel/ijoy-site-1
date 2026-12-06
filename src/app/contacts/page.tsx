@@ -17,7 +17,7 @@ const MESSENGERS = [
 export default function ContactsPage() {
   return (
     <div>
-      <PageHero title="Контакты Магазина iJoy Gadget Store" highlight="Магазина" />
+      <PageHero title="Контакты Магазина Айджой" highlight="Магазина" />
 
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
         <a

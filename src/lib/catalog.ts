@@ -3,7 +3,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { pickCoverImage, pickVariantImages } from "@/lib/pickCoverImage";
 import { getSamsungPhoneMenuGroup, SAMSUNG_PHONE_MENU_GROUPS } from "@/lib/samsungPhones";
 import { unstable_cache } from "next/cache";
-import { directModelLink, isIpadKeyboard, isSamsungPhone, modelLineMenuNode, samsungMemoryColorGrid } from "@/lib/catalogPresentation";
+import { directModelLink, isIpadKeyboard, isSamsungPhone, modelLineMenuNode, macbookNeoGrid, samsungMemoryColorGrid } from "@/lib/catalogPresentation";
 import { colorLabel } from "@/lib/colorSwatch";
 import { rankCatalogModel } from "@/lib/iphoneVariantOrder";
 import { usesGeneralProductGallery } from "@/lib/generalProductGallery";
@@ -704,10 +704,13 @@ export async function getProductBySlug(slug: string) {
   }
 
   const offers = product.variants.map(v => ({ id: v.id, memory: v.memory, color: v.color, region: v.region, price: v.price !== null ? Number(v.price) : null, inStock: v.inStock }));
-  const presentation = isSamsungPhone(slug) ? samsungMemoryColorGrid(offers) : { variants: offers, aliases: {} as Record<string, string> };
+  let presentation = { variants: offers, aliases: {} as Record<string, string> };
+  if (isSamsungPhone(slug)) presentation = samsungMemoryColorGrid(offers);
+  if (slug === "macbook-neo-13") presentation = macbookNeoGrid(offers);
 
   return {
     ...toProductSummary(product),
+    variantCount: presentation.variants.length,
     description: product.description,
     images: product.images,
     colorImages: (product.colorImages as Record<string, string[]> | null) ?? null,

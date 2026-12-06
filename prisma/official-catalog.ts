@@ -24,7 +24,7 @@ export const OFFICIAL_CATALOG_CATEGORIES = [
 export type OfficialVariant = {
   memory: string | null;
   color: string | null;
-  region: null;
+  region: string | null;
   price: null;
   inStock: boolean;
   rawLabel: string;
@@ -37,7 +37,7 @@ export function officialVariants(entry: OfficialCatalogEntry): OfficialVariant[]
     colors.map((color) => ({
       memory,
       color,
-      region: null,
+      region: entry.slug === "macbook-neo-13" ? "A18 Pro · 2026" : null,
       price: null,
       // true нужен, чтобы посетитель мог отправить заявку на товар без
       // известной цены. Наличие всё равно подтверждает менеджер.

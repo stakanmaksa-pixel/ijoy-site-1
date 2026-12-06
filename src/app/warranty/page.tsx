@@ -18,7 +18,7 @@ const INFO_CARDS = [
   },
   {
     title: "Сроки обслуживания",
-    text: "В сервисном центре по технике — 1 год с момента приобретения товара в нашем магазине iJoy Gadget Store.",
+    text: "В сервисном центре по технике — 1 год с момента приобретения товара в нашем магазине Айджой.",
   },
 ];
 
@@ -48,7 +48,7 @@ const FAQ_ITEMS: FaqItem[] = [
 export default function WarrantyPage() {
   return (
     <div>
-      <PageHero title="Гарантия Товаров iJoy Gadget Store" highlight="Товаров" />
+      <PageHero title="Гарантия Товаров Айджой" highlight="Товаров" />
 
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
         <SectionKicker lines={["Как это", "работает"]} />

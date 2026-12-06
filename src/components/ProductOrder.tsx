@@ -1,5 +1,4 @@
 "use client";
-import { iphone18Availability } from "@/lib/iphone18Availability";
 
 /* eslint-disable react-hooks/static-components -- локальные селекторы замыкаются на текущее состояние формы */
 
@@ -523,7 +522,7 @@ export function ProductOrder({
               {formatPrice(selected.price)}
               {!selected.inStock && (
                 <span className="ml-2 align-middle text-sm font-normal text-zinc-400">
-                  {iphone18Availability(productSlug) ?? "нет в наличии"}
+                  нет в наличии
                 </span>
               )}
             </>

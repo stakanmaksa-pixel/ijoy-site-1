@@ -5,7 +5,6 @@ import { IPHONE18_PRICES, planIphone18Prices } from "../data/iphone18-prices";
 import { IPHONE_2026_CATALOG, iphone2026Variants } from "../data/iphone-2026-catalog";
 import { VariantCard } from "../../src/components/VariantCard";
 import { ProductOrder } from "../../src/components/ProductOrder";
-import { iphone18Availability } from "../../src/lib/iphone18Availability";
 
 test("owner's exact prices apply to both SIM types and every colour",()=>{
   assert.deepEqual(IPHONE18_PRICES["iphone-18-pro"],{"256GB":180000,"512GB":175000,"1TB":215000,"2TB":280000});
@@ -29,11 +28,10 @@ test("ambiguous duplicates and unrelated models cannot be silently modified",()=
   assert.throws(()=>planIphone18Prices("iphone-18-pro",[v,{...v,id:"b"}]));
   assert.throws(()=>planIphone18Prices("iphone-18-pro",[{...v,region:"Japan"}]));
 });
-test("date appears with the real price on variant and full product, but not Duo",()=>{
+test("out-of-stock iPhone shows its price and actual availability",()=>{
   const variant={id:"v",memory:"256GB",color:"Black",region:"SIM+eSIM",price:180000,inStock:false};
   const html=renderToStaticMarkup(<VariantCard slug="iphone-18-pro" variant={variant}/>);
-  assert(html.includes("В наличии с 23 сентября"));assert(html.includes("180"));assert(html.includes("SIM+eSIM"));
+  assert(!html.includes("23 сентября"));assert(html.includes("180"));assert(html.includes("SIM+eSIM"));
   const detail=renderToStaticMarkup(<ProductOrder productSlug="iphone-18-pro" productName="iPhone 18 Pro" variants={[variant]} allowUnavailableSelection/>);
-  assert(detail.includes("В наличии с 23 сентября"));assert(!detail.includes("нет в наличии"));
-  assert.equal(iphone18Availability("iphone-duo"),undefined);
+  assert(!detail.includes("23 сентября"));assert(detail.includes("нет в наличии"));
 });

@@ -80,7 +80,7 @@ export default function FavoritesPage() {
 
   return (
     <div>
-      <PageHero title="Избранное iJoy Gadget Store" highlight="Избранное" />
+      <PageHero title="Избранное Айджой" highlight="Избранное" />
 
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
         {loading ? (
