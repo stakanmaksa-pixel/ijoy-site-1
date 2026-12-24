@@ -5,10 +5,13 @@
 set -Eeuo pipefail
 umask 077
 
-base=169216ccc74f9c7361b6a4eff6456c966e2816cc
+# Reviewed runner with HOSTNAME=0.0.0.0. Keep the Compose/schema/build checks below.
+base=ab3d28be2fc80087ca2d17047560f046bdeed8e3
 site=https://xn--80aigkc3a.xn--p1ai
 logo=/brand/logo-macbook.svg
 tmp=
+probe=
+stage='подготовка'
 switching=0
 
 fail() { printf 'Остановлено. %s\n' "$*" >&2; exit 1; }
@@ -32,6 +35,9 @@ finish() {
   trap - EXIT
   trap '' HUP INT TERM
   set +e
+  if [[ -n $probe ]]; then
+    docker stop -t 5 "$probe" >/dev/null 2>&1 || printf 'Проверьте тестовый контейнер %s\n' "$probe" >&2
+  fi
   if (( switching )); then
     status=1
     printf 'Проверка выпуска не завершена. Возвращаю предыдущий образ.\n' >&2
@@ -42,6 +48,9 @@ finish() {
       printf 'Автоматический откат не подтверждён.\n' >&2
       manual_rollback >&2
     fi
+  fi
+  if (( status != 0 )); then
+    printf 'Выпуск не завершён. Этап — %s. Код %s.\n' "$stage" "$status" >&2
   fi
   if [[ $tmp == /tmp/ijoy-storefront.?????????? ]]; then rm -rf -- "$tmp"; fi
   exit "$status"
@@ -89,29 +98,72 @@ check_public() {
     get_public "$logo?release=$sha" logo && cmp -s "$tmp/logo" "$tmp/src/public$logo"
 }
 
-check_new() {
-  local current
-  current=$(app_id)
-  [[ -n $current && $(active_image) == "$new" ]] || fail 'Сервис запустил другой образ.'
-  [[ $(uploads_id "$current") == "$uploads" ]] || fail 'У нового приложения другое хранилище фотографий.'
-  [[ $(docker inspect -f '{{.State.Health.Status}}' "$current") == healthy ]] || fail 'Новый app не healthy.'
-  docker exec "$current" node -e '
+check_http() {
+  docker exec "$1" node -e '
     const assert = require("node:assert/strict");
     const fs = require("node:fs");
     const logo = process.argv[1];
+    const isolated = process.argv[2] === "isolated";
+    const addresses = ["127.0.0.1", require("node:os").hostname()];
+    async function health(host) {
+      try {
+        const r = await fetch("http://" + host + ":3000/api/bot/price-import", {
+          signal: AbortSignal.timeout(1500), redirect: "manual"
+        });
+        await r.arrayBuffer();
+        return r.status;
+      } catch (e) { return e.cause?.code || e.name; }
+    }
     async function read(path) {
       const r = await fetch("http://127.0.0.1:3000" + path, {signal: AbortSignal.timeout(20000), redirect: "error"});
       assert.equal(r.status, 200, path);
       return Buffer.from(await r.arrayBuffer());
     }
     (async () => {
-      assert.ok((await read("/")).includes(logo), "Нет нового логотипа в HTML");
+      const deadline = Date.now() + (isolated ? 45000 : 10000);
+      let codes;
+      do {
+        codes = await Promise.all(addresses.map(health));
+        if (codes.every(n => n === 405)) break;
+        await new Promise(resolve => setTimeout(resolve, 600));
+      } while (Date.now() < deadline);
+      console.log("HTTP 127.0.0.1 / Docker:", codes.join(" / "));
+      assert.deepEqual(codes, [405, 405], "Проверка двух адресов не пройдена");
+      const home = await read("/");
+      assert.ok(home.includes(logo), "Нет нового логотипа в HTML");
+      assert.ok(home.includes("https://t.me/ijoyshop") && home.includes("tel:+79852179135"), "Нет чата или телефона магазина");
       assert.ok((await read(logo)).equals(fs.readFileSync("/app/public" + logo)), "Не совпадает SVG");
+      assert.ok((await read("/home/iphone-15-pro.webp")).length > 1000, "Нет фотографии Trade-In");
+      if (isolated) return;
       const catalog = await read("/catalog?category=telefony");
       assert.ok(catalog.includes(logo) && catalog.includes("data-card-photo"), "Нет товаров в каталоге телефонов");
-      assert.ok((await read("/home/iphone-15-pro.webp")).length > 1000, "Нет фотографии Trade-In");
     })().catch(e => { console.error(e.message); process.exitCode = 1; });
-  ' "$logo"
+  ' "$logo" "$2"
+}
+
+check_image() {
+  # Use the image CMD and its own HOSTNAME, without the shop network, ports or data.
+  stage='проверка образа до переключения'
+  printf 'Проверяю новый образ отдельно. Основной контейнер продолжает работать.\n'
+  probe=$(docker run -d --rm --pull never --network bridge --cap-drop ALL \
+    --security-opt no-new-privileges:true --memory 480m --cpus 0.75 \
+    -e NEXT_TELEMETRY_DISABLED=1 -e DATABASE_URL=postgresql://offline@127.0.0.1:1/offline "$new")
+  check_http "$probe" isolated || fail 'Тест нового образа не пройден. Переключения не было.'
+  docker stop -t 5 "$probe" >/dev/null
+  probe=
+  printf 'Проверены оба адреса, главная, контакты, логотип и фото.\n'
+}
+
+check_new() {
+  local current
+  stage='проверка контейнера и хранилища фото'
+  current=$(app_id)
+  [[ -n $current && $(active_image) == "$new" ]] || fail 'Сервис запустил другой образ.'
+  [[ $(uploads_id "$current") == "$uploads" ]] || fail 'У нового приложения другое хранилище фотографий.'
+  [[ $(docker inspect -f '{{.State.Health.Status}}' "$current") == healthy ]] || fail 'Новый app не healthy.'
+  stage='проверка витрины и каталога'
+  check_http "$current" live || fail 'Витрина не прошла проверку в рабочем контейнере.'
+  stage='проверка сайта по HTTPS'
   for attempt in 1 2 3; do
     if check_public; then return 0; fi
     sleep 3
@@ -129,11 +181,9 @@ sync_sources() {
      git -c core.hooksPath=/dev/null merge --ff-only --no-overwrite-ignore --no-autostash --no-edit "$sha"; then
     printf 'Серверная main соответствует выпуску.\n'
   else
-    printf 'Автоматическая синхронизация Git пропущена или не завершена. Образ уже работает.\n'
-    printf 'Перед новой сборкой сохраните свои изменения, проверьте main и выполните\n'
-    printf 'git -C %q merge --ff-only --no-overwrite-ignore %q\n' "$repo" "$sha"
+    printf 'Образ уже работает. Синхронизация Git пропущена или не завершена.\n'
+    printf 'Версия в %s может отличаться. Сохраните локальные изменения перед ручной синхронизацией.\n' "$repo"
   fi
-  printf 'Дальше обновляйте main только fast-forward и выпускайте выбранный SHA этим скриптом. Git сам по себе работающий образ не меняет.\n'
 }
 
 main() {
@@ -189,10 +239,14 @@ main() {
     next.config.ts postcss.config.mjs prisma.config.ts proxy.ts tsconfig.json prisma src public |
     (umask 022; tar -xf - -C "$tmp/src")
   [[ -s $tmp/src/public$logo ]] || fail 'В коммите нет нового знака Айджой.'
+  stage='сборка образа'
   printf 'Собираю витрину %s. Пока работает прежний образ.\n' "$sha"
   docker build --target runner --label "org.opencontainers.image.revision=$sha" -t "$candidate" "$tmp/src"
   new=$(docker image inspect -f '{{.Id}}' "$candidate")
+  check_image
+  stage='повторная проверка текущего приложения'
   check_running
+  stage='запуск и проверка Docker Compose'
   switching=1
   docker image tag "$new" "$tag"
   dc "${up[@]}"
@@ -201,6 +255,7 @@ main() {
   printf 'Витрина %s/ проверена. Выпуск %s\n' "$site" "$sha"
   manual_rollback
   sync_sources
+  printf 'ГОТОВО. Сайт %s/ обновлён и проверен. Выпуск %.12s\n' "$site" "$sha"
 }
 
 main "$@" </dev/null
