@@ -15,6 +15,9 @@ fail() { printf 'Остановлено. %s\n' "$*" >&2; exit 1; }
 dc() { "${compose[@]}" "$@"; }
 app_id() { dc ps -q app; }
 active_image() { docker inspect --format '{{.Image}}' "$(app_id)"; }
+uploads_id() {
+  docker inspect -f '{{range .Mounts}}{{if eq .Destination "/app/public/uploads"}}{{.Type}}:{{.Source}}{{end}}{{end}}' "$1"
+}
 up=(up -d --no-deps --no-build --pull never --force-recreate --wait --wait-timeout 180 app)
 
 manual_rollback() {
@@ -32,7 +35,8 @@ finish() {
   if (( switching )); then
     status=1
     printf 'Проверка выпуска не завершена. Возвращаю предыдущий образ.\n' >&2
-    if docker image tag "$backup" "$tag" && dc "${up[@]}" && [[ $(active_image) == "$old" ]]; then
+    if docker image tag "$backup" "$tag" && dc "${up[@]}" &&
+       [[ $(active_image) == "$old" && $(uploads_id "$(app_id)") == "$uploads" ]]; then
       printf 'Предыдущий образ восстановлен. Проверьте %s/\n' "$site" >&2
     else
       printf 'Автоматический откат не подтверждён.\n' >&2
@@ -43,16 +47,34 @@ finish() {
   exit "$status"
 }
 
-# Не подменяем параметры действующей службы при пересоздании контейнера.
-# Сравниваем только хэш Compose, не выводим переменные окружения.
+# Конфигурация сервера может отличаться от Git. Сравниваем именно сервис app
+# с работающим контейнером, сначала до сборки, затем перед переключением.
+configure_compose() {
+  local files file
+  local -a paths
+  files=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project.config_files"}}' "$cid")
+  IFS=, read -ra paths <<< "${files:-$repo/docker-compose.yml}"
+  compose=(docker compose -p "$project" --env-file "$repo/.env.docker")
+  for file in "${paths[@]}"; do
+    case "$file" in
+      "$repo"/docker-compose*.yml|"$repo"/docker-compose*.yaml|"$repo"/compose*.yml|"$repo"/compose*.yaml|/opt/ijoy-https/proxy.yml) ;;
+      *) fail 'У app нестандартный набор файлов Compose. Нужна проверка пути к конфигурации.' ;;
+    esac
+    [[ -f $file ]] || fail 'Один из действующих файлов Compose не найден.'
+    compose+=(-f "$file")
+  done
+}
+
 check_running() {
   local actual expected
   [[ $(app_id) == "$cid" ]] || fail 'Контейнер app изменился.'
   [[ $(docker inspect -f '{{.State.Health.Status}}' "$cid") == healthy ]] || fail 'Исходный app не healthy.'
   [[ $(docker image inspect -f '{{.Id}}' "$tag") == "$old" ]] || fail 'Тег app уже указывает на другой образ.'
+  [[ -n $uploads && $(uploads_id "$cid") == "$uploads" ]] || fail 'Не подтверждено хранилище фотографий /app/public/uploads.'
   actual=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.config-hash"}}' "$cid")
-  expected=$(dc config --hash=app)
-  [[ -n $actual && ${expected##* } == "$actual" ]] || fail 'Конфигурация Compose отличается от запущенной. Проверьте проект и версию Compose.'
+  expected=$(dc config --hash=app) || fail 'Не удалось вычислить хэш сервиса app. Проверьте docker compose version.'
+  [[ -n $actual && ${expected##*[[:space:]]} == "$actual" ]] ||
+    fail 'Настройки app на диске не совпали с запущенным контейнером. Переключения не было. Проверьте версии Compose и параметры запуска.'
 }
 
 get_public() {
@@ -71,6 +93,7 @@ check_new() {
   local current
   current=$(app_id)
   [[ -n $current && $(active_image) == "$new" ]] || fail 'Сервис запустил другой образ.'
+  [[ $(uploads_id "$current") == "$uploads" ]] || fail 'У нового приложения другое хранилище фотографий.'
   [[ $(docker inspect -f '{{.State.Health.Status}}' "$current") == healthy ]] || fail 'Новый app не healthy.'
   docker exec "$current" node -e '
     const assert = require("node:assert/strict");
@@ -124,9 +147,18 @@ main() {
   [[ $(git rev-parse --show-toplevel) == "$repo" && -f .env.docker ]] || fail 'Проверьте каталог и наличие .env.docker.'
   git merge-base --is-ancestor "$base" "$sha" && git merge-base --is-ancestor "$sha" refs/remotes/origin/main ||
     fail 'Указанный коммит не подтверждён в истории main iJoy. Проверьте git fetch origin main.'
-  git diff --quiet "$base" "$sha" -- Dockerfile docker-compose.yml prisma/schema.prisma prisma/migrations &&
-    git diff --quiet "$sha" -- docker-compose.yml prisma/schema.prisma prisma/migrations ||
-    fail 'Для изменений Compose, схемы или миграций нужен отдельный выпуск.'
+  git diff --quiet "$base" "$sha" -- Dockerfile docker-compose.yml prisma/schema.prisma prisma/migrations ||
+    fail 'В самом выпуске изменились Dockerfile, Compose или структура базы. Нужен отдельный выпуск.'
+  local changes
+  changes=$(git -c core.fileMode=false diff --name-only --no-ext-diff --ignore-cr-at-eol "$sha" -- prisma/schema.prisma prisma/migrations) ||
+    fail 'Не удалось проверить локальную схему и миграции.'
+  if [[ -n $changes ]]; then
+    printf 'Отличаются файлы базы на сервере (только имена)\n%s\n' "$changes" >&2
+    fail 'Сначала нужно сверить локальные изменения Prisma. Файлы оставлены на месте.'
+  fi
+  if ! git diff --quiet "$sha" -- docker-compose.yml; then
+    printf 'Сохраняю серверный docker-compose.yml. Проверяю настройки работающего app.\n'
+  fi
 
   cid=$(docker ps -q --no-trunc --filter label=com.docker.compose.service=app \
     --filter "label=com.docker.compose.project.working_dir=$repo")
@@ -134,8 +166,9 @@ main() {
   project=$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$cid")
   tag=$(docker inspect -f '{{.Config.Image}}' "$cid")
   [[ $project =~ ^[a-z0-9][a-z0-9_-]*$ && ${tag%:latest} == "$project-app" ]] || fail 'Неожиданный проект или тег app.'
-  compose=(docker compose -p "$project" --env-file "$repo/.env.docker" -f "$repo/docker-compose.yml")
+  configure_compose
   old=$(docker inspect -f '{{.Image}}' "$cid")
+  uploads=$(uploads_id "$cid")
   check_running
 
   tmp=$(mktemp -d /tmp/ijoy-storefront.XXXXXXXXXX)
