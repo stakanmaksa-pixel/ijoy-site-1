@@ -39,4 +39,6 @@ RUN mkdir -p /app/public/uploads/products && chown -R nextjs:nodejs /app/public/
 USER nextjs
 EXPOSE 3000
 
+# Next.js standalone must serve both the loopback health check and the Docker network.
+ENV HOSTNAME=0.0.0.0
 CMD ["node", "server.js"]
