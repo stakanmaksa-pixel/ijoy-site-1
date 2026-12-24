@@ -1,0 +1,21 @@
+.grid > a:focus-visible { background:var(--lime); }
+
+@media (min-width:768px) and (max-width:980px) {
+  .grid[data-count="7"] { gap:8px; }
+  .grid[data-count="7"] > a { font-size:clamp(12px,1.52vw,14px); }
+}
+
+/* Preserve DOM order and avoid an orphan tile when the catalog has seven sections. */
+@media (max-width:767px) {
+  .grid[data-count] { grid-template-columns:repeat(6,minmax(0,1fr)); }
+  .grid > a { grid-column:span 2; }
+  .grid[data-count="7"] > a:nth-child(-n+4),
+  .grid[data-count="5"] > a:nth-child(-n+2),
+  .grid[data-count="4"] > a,
+  .grid[data-count="2"] > a { grid-column:span 3; }
+  .grid[data-count="1"] > a { grid-column:1 / -1; }
+}
+@media (min-width:435px) and (max-width:767px) {
+  .grid[data-count="7"] { grid-template-columns:repeat(12,minmax(0,1fr)); }
+  .grid[data-count="7"] > a:nth-child(n+5) { grid-column:span 4; }
+}

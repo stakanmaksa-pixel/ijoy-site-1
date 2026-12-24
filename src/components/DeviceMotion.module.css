@@ -1,0 +1,198 @@
+.device {
+  position:relative;
+  display:block;
+  width:100%;
+  height:100%;
+  container-type:size;
+  pointer-events:none;
+}
+.device[data-view] > img { transform:none !important; }
+.device[data-view="air"] > img { filter:brightness(1.03) var(--photo-filter); }
+.art { position:absolute; inset:0; }
+
+/* Original photos remain visible for reduced motion and older browsers. */
+.frame { display:none; }
+@supports (width:1cqw) {
+  @media (prefers-reduced-motion:no-preference) {
+    .device:not([data-view="watch12"]) > img { opacity:0; }
+    .frame {
+      display:block;
+      position:absolute;
+      left:50%;
+      top:50%;
+      width:min(100cqw, calc(100cqh * var(--ratio)));
+      aspect-ratio:var(--ratio);
+      transform:translate(-50%, -50%);
+    }
+  }
+}
+
+/* The white shell needs its own silhouette on lavender and lime surfaces.
+   The store's white-background filter only applies above the hinge. */
+.case {
+  position:absolute;
+  inset:0;
+  transform:translateY(-12%);
+  transition:transform .44s ease;
+}
+.device[data-active] .case { transform:translateY(0); }
+.caseBase {
+  position:absolute;
+  inset:56.7% 25.4% 6%;
+  background:var(--asset) center 90.43% / 203.25% auto no-repeat;
+  border-radius:0 0 34% 34% / 0 0 51% 51%;
+}
+.top {
+  position:absolute;
+  inset:0 0 auto;
+  height:56.7%;
+  overflow:hidden;
+}
+.buds,
+.lid {
+  position:absolute;
+  bottom:0;
+  transform-origin:50% 100%;
+  backface-visibility:hidden;
+}
+.buds {
+  inset:0;
+  background:var(--asset) center top / 100% auto no-repeat;
+  filter:var(--photo-filter);
+  transform:translateY(100%);
+  transition:transform .32s cubic-bezier(.39, 0, .45, 1);
+}
+.lid {
+  width:49.2%;
+  height:34%;
+  left:25.4%;
+  background:url("/home/airpods-lid.svg") center / 100% 100% no-repeat;
+  transition:transform .4s cubic-bezier(.3, 0, .23, 1) .11s;
+}
+.device[data-active] .lid {
+  transform:perspective(95cqw) rotateX(95deg);
+  transition-delay:0s;
+}
+.device[data-active] .buds {
+  transform:translateY(0);
+  transition:transform .53s cubic-bezier(.16, .87, .3, 1.08) .12s;
+}
+
+/* Fixed lower chassis and a separate display rotating around its hinge. */
+.base {
+  position:absolute;
+  inset:85.2% 7% 11%;
+  border-radius:0 0 1.6% 1.6% / 0 0 65% 65%;
+  background:var(--asset) center 88.57% / 116.28% auto no-repeat;
+}
+.screen {
+  position:absolute;
+  bottom:14.75%;
+  left:14.1%;
+  width:71.8%;
+  height:74.25%;
+  border-radius:3.5% 3.5% 0 0 / 5% 5% 0 0;
+  background:var(--asset) center 42.8% / 139.28% auto no-repeat;
+  transform-origin:50% 100%;
+  transform:perspective(340cqw) rotateX(-49deg);
+  transition:transform .64s cubic-bezier(.23, .79, .19, 1);
+  overflow:hidden;
+}
+.screen::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(155deg,#16162288 3%,#17162222 43%,#fff5 44%,#fff0 79%);
+  transition:opacity .54s;
+}
+.device[data-active] .screen { transform:perspective(340cqw) rotateX(0); }
+.device[data-active] .screen::after { opacity:0; }
+
+.clock {
+  position:absolute;
+  display:block;
+  inset:17% 23.8% 17.5% 21.3%;
+  border-radius:25% / 21%;
+  background:linear-gradient(150deg,#282338,#09080d 55%);
+  opacity:0;
+  transition:opacity .22s;
+}
+.clock svg {
+  display:block;
+  width:100%;
+  height:100%;
+  transform:scale(.88);
+  transition:transform .36s cubic-bezier(.2, .8, .25, 1.2);
+}
+.clock text { font:750 90px/1 Arial,sans-serif; letter-spacing:-5px; text-anchor:middle; }
+.device[data-active] .clock:not(:empty) { opacity:1; }
+.device[data-active] .clock svg { transform:scale(1); }
+
+/* ProductPhoto remains the accessible source of truth. This separate overlay
+   uses its 76% crop or uncropped 0.75rem padding and only covers moving parts. */
+.device[data-card] { position:absolute; inset:0; }
+.device[data-card] .frame {
+  width:min(calc(100cqw - 1.5rem), calc((100cqh - 1.5rem) * var(--ratio)));
+  overflow:hidden;
+}
+.device[data-cropped] .frame { width:min(76cqw, calc(76cqh * var(--ratio))); }
+.device[data-card][data-view="watch11"] .clock { inset:27.1% 54.8% 22% 15.1%; border-radius:24% / 19%; }
+.device[data-view="watch11Silver"] .clock { inset:27.5% 54.6% 23% 17.4%; }
+.device[data-view="watchSe"] .clock { inset:30.8% 56.5% 25.5% 16.3%; }
+.device[data-view="watchSe44"] .clock { inset:27% 54.4% 22% 14.3%; }
+.device[data-view="watchUltra3"] .clock { inset:20.8% 53.8% 20.9% 12.8%; border-radius:27% / 17%; }
+.device[data-view^="watchUltra4"] .clock { inset:21.7% 57.5% 20.1% 8.6%; border-radius:28% / 17%; }
+.device[data-view="watchUltra4Loop"] .clock { translate:6% 0; }
+.device[data-view="watchUltra4Metal"] .clock { translate:3% 0; }
+
+.device[data-card] .case { transform:none; transition:none; }
+.device[data-card] .top { background:var(--photo); }
+.device[data-view="buds4"] .top { height:55%; }
+.device[data-view="buds4"] .lid { left:27%; width:46%; height:30%; }
+.device[data-view="budsPro3"] .top { height:55.25%; }
+.device[data-view="budsPro3"] .lid { left:21.9%; width:56.2%; height:29%; }
+.device[data-view="budsPro2"] .top { height:57.1%; }
+.device[data-view="budsPro2"] .lid { left:18.75%; width:62.5%; height:31%; }
+
+.device[data-card][data-view="air"] .art::before,
+.device[data-view="pro"] .art::before {
+  content:"";
+  position:absolute;
+  inset:0 0 14.75%;
+  background:var(--photo);
+}
+.device[data-view="pro"] .art::before { bottom:15.9%; background:black; }
+.device[data-view="pro"] .screen {
+  left:13.82%;
+  bottom:15.9%;
+  width:72.36%;
+  height:73.25%;
+  background-size:138.2% auto;
+  background-position:center 40.55%;
+}
+.device[data-card] .screen::after { content:none; }
+
+@keyframes openCase {
+  0%, 88%, 100% { transform:perspective(95cqw) rotateX(95deg); }
+  37%, 43% { transform:perspective(95cqw) rotateX(0); }
+}
+@keyframes liftBuds {
+  0%, 100% { transform:translateY(0); }
+  28%, 48% { transform:translateY(100%); }
+}
+@keyframes openMac {
+  0%, 100% { transform:perspective(340cqw) rotateX(0); }
+  32% { transform:perspective(340cqw) rotateX(-74deg); }
+}
+@keyframes revealOriginal {
+  0%, 92% { opacity:1; }
+  100% { opacity:0; }
+}
+.device[data-card]:not([data-view^="watch"]) .frame { opacity:0; }
+.device[data-card] :is(.lid,.buds,.screen) { transition:none; }
+@media (prefers-reduced-motion:no-preference) {
+  .device[data-card][data-active]:not([data-view^="watch"]) .frame { animation:revealOriginal 1.1s both; }
+  .device[data-card][data-active] .lid { animation:openCase .93s ease-in-out both; }
+  .device[data-card][data-active] .buds { animation:liftBuds .93s ease-in-out both; }
+  .device[data-card][data-active] .screen { animation:openMac .93s ease-in-out both; }
+}

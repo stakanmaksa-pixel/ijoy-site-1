@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { gamingLifestyleAxisLabel, gamingLifestyleCategoryForProduct } from "@/lib/catalogAxes";
 import { colorLabel, colorToHex } from "@/lib/colorSwatch";
@@ -109,12 +109,13 @@ function simHelp(value: Value) {
   }
 }
 
-export function VariantControls({ slug, variants, selected, onSelect, onResolve }: {
+export function VariantControls({ slug, variants, selected, onSelect, onResolve, afterColor }: {
   slug: string;
   variants: Variant[];
   selected: Variant;
   onSelect: (variant: Variant) => void;
   onResolve: (filter: VariantFilter) => void;
+  afterColor?: ReactNode;
 }) {
   const axes = useMemo(() => buildAxes(slug, variants), [slug, variants]);
   return axes.map(axis => {
@@ -162,6 +163,7 @@ export function VariantControls({ slug, variants, selected, onSelect, onResolve 
             );
           })}
         </div>}
+        {axis.swatches && !fixed && afterColor}
         {axis.sim && <p className={styles.hint}>{simHelp(current)}</p>}
       </fieldset>
     );

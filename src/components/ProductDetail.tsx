@@ -9,6 +9,7 @@ import { FavoriteButton } from "@/components/FavoriteButton";
 import { ProductOrder, ProductDialog } from "@/components/ProductOrder";
 import { ProductPhoto } from "@/components/ProductPhoto";
 import { ProductPlaceholder } from "@/components/ProductPlaceholder";
+import { ColorHold, ProductStudio, supportsStudio, type StudioFinish } from "@/components/ProductStudio";
 import { ProductSpecsAccordion } from "@/components/ProductSpecsAccordion";
 import { VariantControls, VariantGrid, type ProductVariantForGrid as Variant, type VariantFilter } from "@/components/VariantGrid";
 import { addToCart, replaceCartVariant, useCart } from "@/lib/cart";
@@ -38,20 +39,21 @@ type ProductProps = {
   colorImages?: Record<string, string[]> | null;
 };
 
-function Gallery({ name, slug, selected, pictures, exact }: {
+function Gallery({ name, slug, selected, pictures, exact, preview }: {
   name: string;
   slug: string;
   selected?: Variant;
   pictures: string[];
   exact: boolean;
+  preview?: StudioFinish;
 }) {
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState(false);
   const [failed, setFailed] = useState<string[]>([]);
   const images = pictures.filter(url => !failed.includes(url));
   const active = images[index] ?? images[0];
-  const photo = active && resolveCatalogPhoto(active, slug, selected?.region);
-  const alt = exact && selected?.color ? `${name}, ${colorLabel(selected.color)}` : name;
+  const photo = preview?.photo ?? (active && resolveCatalogPhoto(active, slug, selected?.region));
+  const alt = exact && selected?.color ? `${name}, ${colorLabel(preview?.color ?? selected.color)}` : name;
   const thumbnails = images.length > 1 && (
     <div className={styles.thumbs}>
       {images.map((url, i) => <button
@@ -64,12 +66,12 @@ function Gallery({ name, slug, selected, pictures, exact }: {
   );
 
   return (
-    <div className={styles.gallery}>
+    <>
       <div className={styles.stage}>
         {photo ? (
-          <button type="button" className={styles.enlarge} aria-label={`Увеличить фото ${alt}`}
+          <button type="button" className={styles.enlarge} disabled={!!preview} aria-label={`Увеличить фото ${alt}`}
             aria-haspopup="dialog" onClick={() => setZoom(true)}>
-            <span className={styles.frame} onErrorCapture={() => setFailed([...failed, active])}>
+            <span className={styles.frame} onErrorCapture={() => { if (!preview) setFailed([...failed, active]); }}>
               {catalogPhotoBounds(photo) || slug.startsWith("apple-pencil-")
                 ? <ProductPhoto src={photo} slug={slug} region={selected?.region} alt={alt} />
                 : <Image
@@ -83,10 +85,6 @@ function Gallery({ name, slug, selected, pictures, exact }: {
             </svg>
           </button>
           ) : <ProductPlaceholder slug={slug} />}
-        <div className={styles.tools}>
-          {selected && <FavoriteButton variantId={selected.id} />}
-          <CompareButton name={name} slug={slug} />
-        </div>
       </div>
       {thumbnails}
       {zoom && photo && <ProductDialog title={alt} wide onClose={() => setZoom(false)}>
@@ -95,7 +93,7 @@ function Gallery({ name, slug, selected, pictures, exact }: {
         </div>
         {thumbnails}
       </ProductDialog>}
-    </div>
+    </>
   );
 }
 
@@ -205,6 +203,8 @@ export function ProductDetail({
 }: ProductProps) {
   const initial = variants.find(v => v.id === initialVariantId);
   const [chosenId, setChosenId] = useState(initial?.id);
+  const [previous, setPrevious] = useState<StudioFinish>();
+  const [holding, setHolding] = useState(false);
   const selected = variants.find(v => v.id === chosenId)
     ?? variants.find(v => v.inStock && v.price != null && v.price > 0)
     ?? variants.find(v => v.inStock)
@@ -217,8 +217,20 @@ export function ProductDetail({
   const common = !chosenId && !selected?.inStock && photos.length > 0 && usesGeneralProductGallery(productSlug);
   const exact = Boolean(!common && selected && (colorImages?.[variantImageKey(selected)]?.length ||
     (selected.color && colorImages?.[selected.color]?.length)));
-  const pictures = common ? photos : pickVariantImages(photos, colorImages ?? null, selected);
+  const catalogPictures = common ? photos : pickVariantImages(photos, colorImages ?? null, selected);
+  // The storefront ships a matching photo for all four finishes, even when a
+  // particular SKU lacks its own gallery. Prefer the seller's exact images.
+  const studio = supportsStudio(productSlug, selected?.color)
+    ? { color: selected.color, photo: exact && catalogPictures[0] || `/catalog/product-photos/september-2026/iphone-18-pro-${selected.color.toLowerCase()}.jpg` }
+    : undefined;
+  const pictures = studio && !exact ? [studio.photo, ...catalogPictures] : catalogPictures;
+  // Holding a colour changes only the view. SKU, price, URL and cart remain selected.
+  const preview = studio && holding ? previous : undefined;
+  const gallery = <Gallery key={pictures.join("|")} name={productName} slug={productSlug} selected={selected}
+    pictures={[...new Set(pictures)]} exact={exact || !!studio} preview={preview} />;
   function choose(variant: Variant) {
+    setHolding(false);
+    if (variant.color !== selected?.color) setPrevious(studio);
     setChosenId(variant.id);
     replaceQuery(variant.id);
     setOffers(null);
@@ -226,9 +238,18 @@ export function ProductDetail({
 
   return (
     <>
-      <section className={styles.product} aria-labelledby="product-name">
-        <Gallery key={pictures.join("|")} name={productName} slug={productSlug} selected={selected}
-          pictures={[...new Set(pictures)]} exact={exact} />
+      <section className={styles.product} aria-labelledby="product-name" data-studio={studio ? "" : undefined}>
+        <div className={styles.gallery}>
+          {studio ? (
+            <ProductStudio name={productName} color={studio.color} preview={preview?.color} onEndPreview={() => setHolding(false)}>
+              {gallery}
+            </ProductStudio>
+          ) : gallery}
+          <div className={styles.tools}>
+            {selected && <FavoriteButton variantId={selected.id} />}
+            <CompareButton name={productName} slug={productSlug} />
+          </div>
+        </div>
         <div className={styles.configuration}>
           <h1 id="product-name">{productName}</h1>
           {initialVariantId && !initial && !chosenId && (
@@ -251,7 +272,8 @@ export function ProductDetail({
               </div>
               <div className={styles.options}>
                 <VariantControls slug={productSlug} selected={selected} variants={variants} onSelect={choose}
-                  onResolve={filter => setOffers({ filter })} />
+                  afterColor={studio && <ColorHold previous={previous?.color} held={!!preview} onHold={setHolding} />}
+                  onResolve={filter => { setHolding(false); setOffers({ filter }); }} />
               </div>
               {variants.length > 1 && (
                 <button className={styles.all} type="button" aria-haspopup="dialog" onClick={() => setOffers({})}>

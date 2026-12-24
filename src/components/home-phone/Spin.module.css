@@ -1,0 +1,19 @@
+.burst {
+  position: absolute;
+  top: 19%;
+  right: max(52px, 16%);
+  width: clamp(42px, 6vw, 72px);
+  pointer-events: none;
+  opacity: 0;
+  animation: blink .8s cubic-bezier(.25,.55,.3,1);
+}
+
+@keyframes blink {
+  0% { opacity: 0; transform: scale(.3) rotate(-23deg); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.25) rotate(34deg) translateY(-13px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .burst { animation: none; }
+}

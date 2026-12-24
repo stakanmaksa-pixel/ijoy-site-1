@@ -100,12 +100,12 @@
   font-size:13px;
   font-weight:600;
 }
-.turn { background:transparent; opacity:var(--controls,1); }
+.turn { background:#ffffff52; border-color:#241c401a; opacity:var(--controls,1); }
 .hero[data-in-motion] .turn:not(:focus-within) { visibility:hidden; }
 .turn:focus-within { opacity:1; }
 .turn button { border-radius:30px; min-width:44px; min-height:44px; display:grid; place-items:center; }
 .turn button:first-child svg { transform:rotate(180deg); }
-.turn button:nth-child(2) { font:500 13px/1 var(--font-heading); width:60px; }
+.turn button:nth-child(2) { font:500 13px/1 var(--font-heading); display:flex; gap:5px; justify-content:center; width:78px; }
 .turn button:hover,.fallback > a { box-shadow:var(--lime-edge); }
 .turn button:hover,.activate:hover { background:var(--accent-hover); color:var(--on-accent); }
 .turn button:focus-visible { outline:2px solid var(--page); outline-offset:-2px; }
@@ -222,6 +222,7 @@
   }
   :global(body:has(> section[role="dialog"])) .viewer .activate { padding:4px 8px; }
   :global(body:has(> section[role="dialog"])) .turn button:nth-child(2) { width:44px; font-size:11px; }
+  :global(body:has(> section[role="dialog"])) .turn button:nth-child(2) svg { display:none; }
   :global(body:has(> section[role="dialog"])) .colors {
     margin:6px 0 0; gap:0; grid-area:3 / 2; align-self:start;
   }

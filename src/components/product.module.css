@@ -671,6 +671,39 @@
   .total span { font-size: 12px; }
 }
 
+/* Leave the phone, swatches and hold control above the fixed checkout bar. */
+@media (max-width: 767px) {
+  .product[data-studio] { gap: 10px; padding-top: 10px; }
+  .product[data-studio] .stage { height: clamp(128px, min(58vw, 26svh), 296px); }
+  .product[data-studio] .priceRow { margin-block: 4px 8px; }
+  .product[data-studio] .options { padding-top: 9px; }
+}
+
+@media (max-width: 767px) and (max-height: 700px) {
+  .product[data-studio] { gap: 6px; }
+  .product[data-studio] .stage { height: clamp(112px, 22svh, 150px); }
+  .product[data-studio] .options { padding-top: 4px; border-top: 0; }
+  .product[data-studio] .priceRow { margin-block: 2px; }
+  .product[data-studio] .choices { margin-top: 2px; }
+}
+
+@media (max-width: 767px) and (max-height: 610px) {
+  .product[data-studio] .stage { height: 19svh; min-height: 106px; }
+  .product[data-studio] .configuration:not(:has(.error, .ask)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    column-gap: 6px;
+    align-items: center;
+  }
+  .product[data-studio] .configuration > :not(h1, .priceRow) { grid-column: 1 / -1; }
+  .product[data-studio] .configuration h1 { font-size: clamp(16px, 5vw, 21px); }
+  .product[data-studio] .priceRow:not(:has(.ask)) { display: grid; justify-items: end; gap: 0; margin: 0; }
+  .product[data-studio] .priceRow :is(strong, .ask) { font-size: 16px; }
+  .product[data-studio] .priceRow :is(.available, .hint) { font-size: 12px; line-height: 1.2; }
+  .product[data-studio] .available svg { width: 14px; height: 14px; }
+  .product[data-studio] .swatch { min-height: 44px; min-width: 44px; padding: 4px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .page *, .dialog * { transition: none; }
 }

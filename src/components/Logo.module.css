@@ -1,0 +1,23 @@
+/* Match the inner display of logo-macbook.svg and leave the base untouched. */
+.screen {
+  position: absolute;
+  inset: 3.6% 10.2% 10%;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: 2% 2% 0 0;
+}
+
+.glint {
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(112deg,
+    transparent 25%,
+    color-mix(in srgb, var(--lavender) 9%, transparent) 40%,
+    color-mix(in srgb, var(--milk) 25%, transparent) 48%,
+    transparent 65%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen { display: none; }
+}

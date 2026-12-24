@@ -3,7 +3,9 @@ import { FavoriteButton } from "@/components/FavoriteButton";
 import { CompareButton } from "@/components/CompareButton";
 import { CatalogCardFooter, type CardConfiguration } from "@/components/CatalogCardFooter";
 import { ProductPhoto } from "@/components/ProductPhoto";
+import { CardMotion } from "@/components/DeviceMotion";
 import { ProductPlaceholder } from "@/components/ProductPlaceholder";
+import { catalogPhotoBounds, resolveCatalogPhoto } from "@/lib/catalogPhotos";
 import { catalogTitle } from "@/lib/catalogLabels";
 import { colorToHex } from "@/lib/colorSwatch";
 
@@ -28,6 +30,8 @@ export function ProductCard({
 }: Props) {
   const id = cardVariantId ?? defaultVariantId;
   const href = `/product/${slug}${id ? `?variant=${encodeURIComponent(id)}` : ""}`;
+  const device = coverImage && /^(macbook-(air|pro)-|airpods-(?!max)|apple-watch-)/.test(slug)
+    ? resolveCatalogPhoto(coverImage, slug, configuration?.region) : null;
   const footer = <CatalogCardFooter href={href} name={name} slug={slug} price={minPrice} hasStock={hasStock}
     exactPrice={exactPrice} configuration={configuration?.id === id ? configuration : null} />;
   return (
@@ -39,6 +43,7 @@ export function ProductCard({
           {coverImage
             ? <ProductPhoto src={coverImage} alt={name} slug={slug} region={configuration?.region} />
             : <ProductPlaceholder slug={slug} />}
+          {device && <CardMotion key={device} slug={slug} src={device} bounds={catalogPhotoBounds(device)} />}
         </div>
         <span className="mx-auto -mt-2 mb-2 flex min-h-4 items-center gap-1" aria-hidden="true">
           {colors.length > 1 && colors.map(color => <span key={color} className="size-3 rounded-full border border-(--page)/30"

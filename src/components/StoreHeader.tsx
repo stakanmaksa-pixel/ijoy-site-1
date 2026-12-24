@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { CatalogNavNode } from "@/lib/catalog";
 import { useCart } from "@/lib/cart";
 import { useFavoriteVariantIds } from "@/lib/favorites";
@@ -15,8 +15,13 @@ import s from "./store-header.module.css";
 
 type Level = { node: CatalogNavNode; scroll: number; index: number };
 
+const subscribeHydration = () => () => {};
+
 export function StoreHeader({ tree }: { tree: CatalogNavNode[] }) {
   const count = useCart().reduce((sum, line) => sum + line.quantity, 0);
+  const cartIcon = useRef<HTMLSpanElement>(null);
+  const previousCount = useRef<number | null>(null);
+  const hydrated = useSyncExternalStore(subscribeHydration, () => true, () => false);
   const compared = useComparisonSlugs();
   const links = [
     { href: comparisonHref(compared), name: "compare", label: "Сравнение", count: compared.length },
@@ -35,6 +40,22 @@ export function StoreHeader({ tree }: { tree: CatalogNavNode[] }) {
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const current = levels.at(-1)?.node;
+
+  useEffect(() => {
+    // The first browser snapshot restores the existing cart, including after a reload.
+    if (!hydrated) return;
+    const before = previousCount.current;
+    previousCount.current = count;
+    if (before === null || count <= before || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const bounce = cartIcon.current?.querySelector("svg")?.animate?.([
+      { transform: "translateY(0)" },
+      { transform: "translateY(-4px)", offset: .36 },
+      { transform: "translateY(1px)", offset: .73 },
+      { transform: "translateY(0)" },
+    ], { duration: 360, easing: "ease-out" });
+    return () => bounce?.cancel();
+  }, [count, hydrated]);
+
   useEffect(() => {
     const scroll = () => setScrolled(window.scrollY > 64);
     scroll();
@@ -82,7 +103,7 @@ export function StoreHeader({ tree }: { tree: CatalogNavNode[] }) {
         <nav className={s.actions} aria-label="Покупки">
           {links.map(link => <Link key={link.href} href={link.href} aria-current={path === link.href.split("?")[0] ? "page" : undefined}
             aria-label={link.label + ", " + link.count} className={link.href === "/cart" ? s.cart : undefined}>
-            <span><ShopIcon name={link.name} size={24} />
+            <span ref={link.name === "cart" ? cartIcon : undefined}><ShopIcon name={link.name} size={24} />
               {(link.count > 0 || link.href === "/cart") && <b>{link.count}</b>}</span>
             <small>{link.label}</small>
           </Link>)}

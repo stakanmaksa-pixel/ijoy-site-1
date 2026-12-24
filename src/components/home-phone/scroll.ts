@@ -26,17 +26,19 @@ export function followScroll(source: HTMLElement, host: HTMLElement, scene: Phon
     scene.setProgress(p);
     if (!target || !row) return;
 
-    // On narrow screens the price and buy button sit directly in the path.
-    // Fade through the gap there so neither control is ever obscured.
-    const fade = mobile ? clamp((Math.abs(p - 0.5) - 0.18) * 7) : 1;
-    const travel = mobile ? (p < 0.5 ? p * 0.1 : 1 - (1 - p) * 0.14) : p;
-    const size = 1 - (1 - scale) * (mobile ? clamp(p * 1.65) : p * (1.35 - 0.35 * p));
+    // On mobile the price and buy button sit directly in the path. Keep the
+    // phone in its hero until it leaves the viewport, then crossfade in place.
+    const arrival = mobile ? clamp((p - 0.88) / 0.12) : clamp((p - 0.75) / 0.14);
+    const travel = mobile ? Number(p > 0.88) : p;
+    const fade = mobile ? (travel ? arrival : clamp((0.88 - p) / 0.13)) : 1;
+    const size = 1 - (1 - scale) * (mobile ? travel : p * (1.35 - 0.35 * p));
+    const controls = mobile ? clamp((0.76 - p) * 6) : 1 - clamp(p * 5);
     host.style.transform = "translate3d(" + dx * travel + "px," + dy * travel + "px,0) scale(" + size + ")";
-    host.style.pointerEvents = p > 0.08 ? "none" : "auto";
+    host.style.pointerEvents = controls > 0.5 ? "auto" : "none";
     host.style.opacity = String(fade);
-    target.style.opacity = String(1 - clamp((p - (mobile ? 0.61 : 0.48)) * 6));
-    hero.style.setProperty("--controls", String(1 - clamp(p * 5)));
-    hero.toggleAttribute("data-in-motion", p > 0.19);
+    target.style.opacity = String(1 - arrival);
+    hero.style.setProperty("--controls", String(controls));
+    hero.toggleAttribute("data-in-motion", controls < 0.05);
   }
 
   measure();
