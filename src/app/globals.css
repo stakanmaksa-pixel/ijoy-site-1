@@ -1,34 +1,134 @@
-@import "tailwindcss";
+@import "tailwindcss" source("..");
 
-/* Фирменная палитра — снята с реального сайта на Тильде
-   (project7320453.tilda.ws), чтобы новый движок выглядел как продолжение
-   того же бренда: тёмно-фиолетовый текст/кнопки, яркий фиолетовый акцент,
-   коралловый — для вторичных ссылок. */
 :root {
-  --background: #ffffff;
-  --foreground: #13111d;
+  color-scheme: dark;
+  --page: #241C40;
+  --lavender: #DDD4FC;
+  --lime: #CDF27E;
+  --lime-edge: inset 0 0 0 1px var(--page);
+  --milk: #EDF1F8;
+  --surface: color-mix(in srgb, var(--page) 90%, var(--lavender));
+  --selected: color-mix(in srgb, var(--page) 81%, var(--lavender));
+  --ink: var(--milk);
+  --muted: var(--milk);
+  --card: var(--lavender);
+  --card-muted: color-mix(in srgb, var(--page) 79%, var(--lavender));
+  --card-line: color-mix(in srgb, var(--page) 25%, var(--card));
+  --photo: var(--card);
+  --photo-filter: url("#shop-matte");
+  --accent: var(--lime);
+  --on-accent: var(--page);
+  --accent-hover: #def9a8;
+  --line: color-mix(in srgb, var(--lavender) 32%, var(--page));
+  --control: color-mix(in srgb, var(--lavender) 80%, var(--page));
+  --success: var(--lime);
+  --error: #FFB4A8;
+  --background:var(--page);
+  --foreground:var(--ink);
+  --header-height:88px;
 }
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  /* Значения фиксированные (не завязаны на :root), поэтому объявляем их
-     прямо здесь — раньше эти же имена были и в :root, и здесь, что давало
-     циклическую ссылку var(--color-brand) на саму себя и "ломало" цвет. */
-  --color-brand: #52487e;
-  --color-brand-dark: #3d355c;
-  --color-accent: #b751ff;
-  --color-coral: #ff8562;
-  --font-sans: var(--font-body);
-  --font-display: var(--font-heading);
+  --color-background:var(--background);
+  --color-foreground:var(--foreground);
+  --color-brand:var(--accent);
+  --color-brand-dark:var(--surface);
+  --color-accent:var(--accent);
+  --color-coral:var(--error);
+  --font-sans:var(--font-body);
+  --font-display:var(--font-heading);
 }
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-body), Arial, Helvetica, sans-serif;
+html { background:var(--page); scrollbar-color:var(--lavender) var(--page); scroll-padding-block-start:calc(var(--header-height) + 12px); }
+html:has(dialog:modal) { overflow:hidden; }
+html:has(body > section[role="dialog"]) { scroll-padding-bottom:160px; }
+body { background:var(--page); color:var(--ink); font-family:var(--font-body),Arial,sans-serif; }
+::selection { color:var(--on-accent); background:var(--accent); }
+button:enabled,select,summary { cursor:pointer; }
+button:disabled { cursor:not-allowed; }
+input,textarea { caret-color:var(--accent); accent-color:var(--accent); }
+:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+input,textarea,select,option { color:inherit; }
+option { background:var(--surface); color:var(--ink); }
+input:autofill { -webkit-text-fill-color:var(--ink); box-shadow:inset 0 0 0 1000px var(--page); }
+[role="alert"] { font-weight:600; }
+/* Keep ordinary status updates (loading, counts) neutral. */
+:is([data-feedback], [role="alert"]):where(:not(.admin-content *)) {
+  --signal:var(--error);
+  display:flex;
+  align-items:flex-start;
+  gap:.5em;
+  color:var(--feedback-text, var(--signal));
+  overflow-wrap:anywhere;
 }
-
+[data-feedback="success"] { --signal:var(--success); }
+:is([data-feedback], [role="alert"]):where(:not(.admin-content *))::before {
+  content:"";
+  flex:none;
+  width:1.2em;
+  height:1.2em;
+  margin-top:max(0px, .5lh - .6em);
+  border-radius:50%;
+  outline:1px solid var(--page);
+  background:var(--signal) center/100% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 5v6m0 3.5v.1' stroke='%23241C40' stroke-width='2.3' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+[data-feedback="success"]::before {
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 10 3.4 3.4 6.6-7' fill='none' stroke='%23241C40' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+/* The back office keeps its independent light controls. */
+.admin-content {
+  color-scheme:light;
+  --accent:#5B3DC4;
+  --accent-hover:#472BA8;
+  --ink:#13111D;
+  --page:#F6F7F9;
+  --foreground:var(--ink);
+  --background:var(--page);
+  background:var(--page);
+  color:var(--ink);
+  min-height:100%;
+}
+/* Keep light merchandise cards independent of the dark menus and dialogs. */
+.shop-card, .shop-panel { background:var(--card); color:var(--page); }
+/* Informational panels have no embedded dark dialogs or form fields. */
+.shop-panel {
+  --feedback-text:var(--page);
+  --muted:var(--card-muted);
+  --line:var(--card-line);
+  border-radius:20px;
+}
+.shop-panel .shop-primary:not(:disabled), .shop-card .bg-accent:where(:not(dialog *)) { box-shadow:var(--lime-edge); }
+.shop-panel :focus-visible { outline-color:var(--page); }
+.shop-panel a:not(.shop-primary):hover { text-decoration:underline; text-underline-offset:4px; }
+.shop-card :is([data-card-photo], .shop-photo) > span { color:var(--card-muted); }
+.shop-card > [data-card-tools] > button[aria-pressed="false"]:not(:hover) {
+  background:transparent;
+  color:var(--page);
+}
+.shop-card :focus-visible:where(:not(dialog *)) { outline-color:var(--page); }
+.shop-card > a:first-child:focus-visible { outline-offset:-3px; }
+.shop-card [data-quantity] button:focus-visible { outline-color:var(--accent); outline-offset:-4px; }
+/* Use lavender beneath catalog photos, leaving the color choices untouched. */
+[data-card-photo]:has(img), .shop-photo:has(img) {
+  isolation:isolate;
+  background:var(--photo);
+  border-radius:14px;
+  overflow:hidden;
+}
+[data-card-photo]:has(img) { width:calc(100% - 24px); margin-block:12px 20px; }
+[data-product-photo] { filter:var(--photo-filter); }
+.shop-wrap { width:min(calc(100% - 40px),1248px); margin-inline:auto; }
+.shop-title { font:560 clamp(24px,2.4vw,34px)/1.2 var(--font-heading); letter-spacing:-.03em; text-wrap:balance; }
+.shop-primary { display:inline-flex; min-height:48px; align-items:center; justify-content:center; gap:12px; padding:12px 22px; background:var(--accent); color:var(--on-accent); border-radius:14px; font-size:16px; font-weight:600; transition:background .18s ease; }
+.shop-primary:enabled:hover,a.shop-primary:hover { background:var(--accent-hover); }
+.shop-primary:disabled { background:var(--selected); color:var(--ink); }
+@media(max-width:1100px){ :root { --header-height:76px; } }
+@media(max-width:767px){
+  :root { --mobile-row:64px; --mobile-header:calc(var(--mobile-row) + 56px); --header-height:var(--mobile-header); }
+  :root:has(header[data-compact=true]) { --header-height:calc(var(--mobile-row) + 1px); }
+  .shop-wrap { width:calc(100% - 32px); }
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after { scroll-behavior:auto!important; transition-duration:0s!important; animation-duration:.01ms!important; animation-iteration-count:1!important; }
+}
 /* Cards respond to their available column width, not the viewport alone. */
 .catalog-product-grid {
   display: grid;
@@ -47,6 +147,7 @@ body {
   overflow-wrap: normal;
 }
 
+
 /* В многоуровневом каталоге пользователь листает список пальцем/колесом, но
    отдельный системный ползунок рядом с моделями не нужен и визуально шумит. */
 .scrollbar-none {
@@ -57,3 +158,9 @@ body {
 .scrollbar-none::-webkit-scrollbar {
   display: none;
 }
+
+
+
+.shop-input { display:block; width:100%; min-height:48px; margin-top:8px; border:1px solid var(--control); border-radius:12px; background:var(--page); color:var(--ink); padding:10px 14px; font-size:16px; font-weight:400; line-height:1.5; }
+.shop-input::placeholder { color:var(--muted); }
+.shop-input:focus-visible { outline:2px solid var(--accent); outline-offset:0; }

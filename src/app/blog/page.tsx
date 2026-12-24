@@ -4,8 +4,6 @@ import { prisma } from "@/lib/prisma";
 import { PageHero } from "@/components/PageHero";
 
 export const metadata: Metadata = { title: "Блог" };
-// См. комментарий в app/page.tsx — статьи тоже читаются из базы,
-// пререндер во время сборки Docker-образа упадёт без запущенного Postgres.
 export const dynamic = "force-dynamic";
 
 export default async function BlogPage() {
@@ -15,47 +13,34 @@ export default async function BlogPage() {
   });
 
   return (
-    <div>
-      <PageHero title="Блог Компании Айджой" highlight="Компании" />
-
-      <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+    <>
+      <PageHero title="Блог" />
+      <div className="shop-wrap mb-10 shop-panel p-5 wrap-anywhere sm:mb-14 sm:p-8">
         {articles.length === 0 ? (
-          <p className="text-sm text-zinc-500">
-            Статьи скоро появятся — редактор блога будет доступен в админке.
-          </p>
+          <>
+            <p className="mb-5 text-(--muted)">Здесь пока нет публикаций. Посмотреть устройства и цены можно в каталоге.</p>
+            <Link href="/catalog" className="shop-primary">Перейти в каталог</Link>
+          </>
         ) : (
-          <div className="flex flex-col gap-6">
-            {articles.map((a) => (
-              <Link
-                key={a.id}
-                href={`/blog/${a.slug}`}
-                className="group block rounded-2xl border border-zinc-200 p-6 transition-colors hover:border-accent"
-              >
-                <div className="font-display text-lg font-medium text-foreground">
-                  {a.title}
-                </div>
-                {a.excerpt && (
-                  <p className="mt-2 text-sm text-zinc-600">{a.excerpt}</p>
-                )}
-                <div className="mt-4 flex items-center justify-between">
-                  {a.publishedAt ? (
-                    <div className="text-xs text-zinc-400">
-                      {new Intl.DateTimeFormat("ru-RU", {
-                        dateStyle: "long",
-                      }).format(a.publishedAt)}
-                    </div>
-                  ) : (
-                    <span />
+          <ul className="divide-y divide-(--line)">
+            {articles.map(article => (
+              <li key={article.id} className="py-6 first:pt-0 last:pb-0">
+                <Link href={`/blog/${article.slug}`} className="group grid min-h-11 gap-2">
+                  <h2 className="max-w-[48ch] font-display text-lg font-medium text-balance tracking-tight group-hover:underline sm:text-xl">
+                    {article.title}
+                  </h2>
+                  {article.excerpt && <p className="max-w-[72ch] leading-relaxed">{article.excerpt}</p>}
+                  {article.publishedAt && (
+                    <time className="text-sm text-(--muted)" dateTime={article.publishedAt.toISOString()}>
+                      {new Intl.DateTimeFormat("ru-RU", { dateStyle: "long" }).format(article.publishedAt)}
+                    </time>
                   )}
-                  <span className="text-sm font-medium text-accent transition-colors group-hover:text-brand">
-                    Читать →
-                  </span>
-                </div>
-              </Link>
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </div>
-    </div>
+    </>
   );
 }

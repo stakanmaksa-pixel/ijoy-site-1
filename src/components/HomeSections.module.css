@@ -1,0 +1,128 @@
+.trade, .help {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 52fr) minmax(0, 48fr);
+  border-radius: clamp(20px, 2.2vw, 30px);
+  padding-inline: clamp(20px, 5vw, 68px);
+}
+
+.trade {
+  background: var(--card);
+  color: var(--page);
+}
+
+.copy { padding-block: clamp(38px, 4.5vw, 64px); }
+.copy h2, .help h2 {
+  font: 560 clamp(26px, 2.85vw, 39px)/1.2 var(--font-heading);
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.copy h2 span { white-space: nowrap; }
+.copy p, .help > div > p {
+  max-width: 46ch;
+  margin-top: 16px;
+  font-size: clamp(15px, 1.25vw, 17px);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.copy p { font-weight: 500; }
+.exchange, .telegram {
+  display: inline-flex;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 26px;
+  padding: 12px 22px;
+  border-radius: 14px;
+  font-weight: 600;
+  transition: background .2s, color .2s;
+}
+.exchange { box-shadow: var(--lime-edge); background: var(--lime); color: var(--on-accent); }
+.exchange:focus-visible { outline-color: var(--page); }
+.exchange:hover { background: var(--accent-hover); }
+
+/* Each catalog image pairs two devices. Keep the older screen and the new back. */
+.devices { display: grid; place-items: center; position: relative; pointer-events: none; }
+.previous, .next {
+  position: absolute;
+  height: min(76%, 29vw);
+  aspect-ratio: .479;
+  border-radius: 20% / 9.6%;
+  overflow: hidden;
+  box-shadow: 0 16px 21px -6px #241c4059, 0 38px 46px -18px #241c4038;
+}
+.previous { transform: translate(-66%, -3%) rotate(-16deg) scale(.86); }
+.next { transform: translate(24%, 2%) rotate(7deg); }
+.previous img, .next img { position: absolute; max-width: none; }
+.previous img { width: 196%; height: 113%; left: -82.2%; top: -6.4%; }
+.next img { width: 185.5%; height: 106.5%; left: -6.7%; top: -3.1%; }
+
+/* Switch stacking order while the devices are apart. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .trade { view-timeline-name: --trade; }
+    .previous, .next {
+      animation: exchange 1s ease-in-out both;
+      animation-timeline: --trade;
+      animation-range: entry 30% cover 54%;
+    }
+    .previous { --side: -1; animation-direction: reverse; }
+    .next { --side: 1; }
+  }
+}
+@keyframes exchange {
+  from { transform: translate(calc(66% * var(--side)), -3%) rotate(calc(16deg * var(--side))) scale(.86); z-index: 0; }
+  50% { transform: translate(calc(72% * var(--side)), -1%) rotate(calc(12deg * var(--side))) scale(.93); }
+  to { transform: translate(calc(24% * var(--side)), 2%) rotate(calc(7deg * var(--side))); z-index: 1; }
+}
+
+.services { color: var(--ink); }
+.services h2 { margin-bottom: clamp(16px, 2vw, 24px); }
+.row {
+  display: grid;
+  grid-template-columns: 28px minmax(135px, 24%) 1fr 24px;
+  align-items: center;
+  column-gap: 22px;
+  padding: 24px 4px;
+  border-top: 1px solid var(--line);
+  transition: color .2s;
+}
+.row:last-child { border-bottom: 1px solid var(--line); }
+.row span { font: 530 clamp(17px, 1.5vw, 20px)/1.4 var(--font-heading); letter-spacing: -.025em; }
+.row p { color: var(--muted); font-size: 15px; line-height: 1.55; }
+.row svg, .row:hover { color: var(--accent); }
+.row svg:last-child { transition: transform .2s; }
+.row:hover svg:last-child { transform: translateX(4px); }
+
+.help {
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  gap: clamp(32px, 4vw, 60px);
+  padding-block: clamp(38px, 4vw, 60px);
+  background: var(--surface);
+  color: var(--ink);
+}
+.telegram { background: var(--lime); color: var(--on-accent); gap: 10px; }
+.telegram:hover { background: var(--accent-hover); }
+
+@media (max-width: 970px) {
+  .help { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .help > div > p { max-width: 60ch; }
+  .row { column-gap: 16px; }
+}
+@media (max-width: 700px) {
+  .trade { grid-template-columns: minmax(0, 1fr); }
+  .copy { padding-block: 28px 0; }
+  .copy h2, .help h2 { font-size: clamp(21px, 6vw, 28px); }
+  .copy p, .help > div > p { margin-top: 12px; }
+  .exchange, .telegram { margin-top: 18px; padding: 12px 16px; font-size: 14px; }
+  .devices { height: clamp(216px, 62vw, 292px); }
+  .previous, .next { height: 74%; }
+  .row { grid-template-columns: 24px 1fr 22px; gap: 4px 12px; padding: 18px 0; }
+  .row svg { width: 22px; }
+  .row p { grid-column: 2; font-size: 14px; }
+  .row svg:last-child { grid-column: 3; grid-row: 1; }
+  .help { padding-block: 28px; }
+}

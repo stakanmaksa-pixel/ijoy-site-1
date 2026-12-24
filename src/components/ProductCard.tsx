@@ -1,34 +1,65 @@
 import Link from "next/link";
-import { formatPrice, PRICE_ON_REQUEST } from "@/lib/format";
 import { FavoriteButton } from "@/components/FavoriteButton";
-import { CatalogCardFooter } from "@/components/CatalogCardFooter";
+import { CompareButton } from "@/components/CompareButton";
+import { CatalogCardFooter, type CardConfiguration } from "@/components/CatalogCardFooter";
 import { ProductPhoto } from "@/components/ProductPhoto";
+import { ProductPlaceholder } from "@/components/ProductPlaceholder";
 import { catalogTitle } from "@/lib/catalogLabels";
+import { colorToHex } from "@/lib/colorSwatch";
 
-export function ProductCard({ name, slug, brand, minPrice, hasStock, defaultVariantId, coverImage, cardVariantId, exactPrice = false }: {
+type Props = {
   name: string;
   slug: string;
   brand?: string | null;
   minPrice: number | null;
   hasStock: boolean;
-  // The cover, favorite and cart all refer to the same default modification.
   defaultVariantId: string | null;
   coverImage?: string | null;
   cardVariantId?: string | null;
   exactPrice?: boolean;
-}) {
-  return <Link href={`/product/${slug}${cardVariantId ? `?variant=${encodeURIComponent(cardVariantId)}` : ""}`}
-    className="@container group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white transition-colors hover:border-accent">
-    <div className="relative aspect-square shrink-0 overflow-hidden bg-white">
-      {coverImage ? <ProductPhoto src={coverImage} alt={name} slug={slug} /> :
-        <div className="absolute inset-0 flex items-center justify-center bg-zinc-50 p-5 text-center text-sm text-zinc-400">Фото скоро появится</div>}
-      {defaultVariantId && <FavoriteButton variantId={defaultVariantId} overlay className="absolute right-3 top-3" />}
-    </div>
-    <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">
-      {brand && <div className="text-xs uppercase tracking-wide text-zinc-400">{brand}</div>}
-      <div className="catalog-product-title font-medium leading-6 text-foreground">{catalogTitle(name)}</div>
-      <CatalogCardFooter priceLabel={minPrice != null ? `${exactPrice ? "" : "от "}${formatPrice(minPrice)}` : PRICE_ON_REQUEST}
-        variantId={defaultVariantId} canBuy={minPrice != null && hasStock} inStock={hasStock} />
-    </div>
-  </Link>;
+  configuration?: CardConfiguration | null;
+  colors?: string[];
+  singleResult?: boolean;
+};
+
+export function ProductCard({
+  name, slug, minPrice, hasStock, defaultVariantId, coverImage, cardVariantId,
+  exactPrice = false, configuration, colors = [], singleResult = false,
+}: Props) {
+  const id = cardVariantId ?? defaultVariantId;
+  const href = `/product/${slug}${id ? `?variant=${encodeURIComponent(id)}` : ""}`;
+  const footer = <CatalogCardFooter href={href} name={name} slug={slug} price={minPrice} hasStock={hasStock}
+    exactPrice={exactPrice} configuration={configuration?.id === id ? configuration : null} />;
+  return (
+    <article aria-label={name} data-single={singleResult || undefined}
+      className={`@container relative flex h-full min-w-0 flex-col rounded-[20px] shop-card ${singleResult ? "sm:flex-row sm:items-center sm:px-8 sm:pb-6" : ""}`}>
+      <Link href={href} prefetch={false}
+        className="flex flex-1 flex-col rounded-[20px] pt-9 underline-offset-4 hover:underline">
+        <div className="relative mx-auto aspect-square w-full max-w-[282px] overflow-hidden" data-card-photo>
+          {coverImage
+            ? <ProductPhoto src={coverImage} alt={name} slug={slug} region={configuration?.region} />
+            : <ProductPlaceholder slug={slug} />}
+        </div>
+        <span className="mx-auto -mt-2 mb-2 flex min-h-4 items-center gap-1" aria-hidden="true">
+          {colors.length > 1 && colors.map(color => <span key={color} className="size-3 rounded-full border border-(--page)/30"
+            style={{ backgroundColor: colorToHex(color) }} />)}
+        </span>
+        {!singleResult && <h3 className="my-1 min-h-[2.6em] px-3 text-center text-[15px] leading-[1.3] font-semibold text-balance wrap-anywhere transition-colors @[212px]:px-4 @[212px]:text-lg">
+          {catalogTitle(name)}
+        </h3>}
+      </Link>
+      <div data-card-tools className="pointer-events-none absolute inset-x-1 top-1 flex justify-between [&>button]:pointer-events-auto [&>button]:size-11">
+        <CompareButton name={name} slug={slug} subtle />
+        {id && <FavoriteButton variantId={id} overlay />}
+      </div>
+      {singleResult ? (
+        <div className="flex flex-col sm:max-w-[50%] sm:flex-1 sm:pt-12">
+          <h2 className="px-4 text-center text-lg leading-tight font-semibold text-balance wrap-anywhere sm:mb-2 sm:text-2xl">
+            <Link href={href} prefetch={false} className="flex min-h-11 items-center justify-center underline-offset-4 hover:underline">{catalogTitle(name)}</Link>
+          </h2>
+          {footer}
+        </div>
+      ) : footer}
+    </article>
+  );
 }

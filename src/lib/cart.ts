@@ -24,14 +24,15 @@ function readCart(): CartLine[] {
   }
 }
 
-function writeCart(lines: CartLine[]) {
+function writeCart(lines: CartLine[]): boolean {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
   } catch {
-    // В приватном режиме localStorage может быть недоступен. Корзина всё
-    // равно будет работать до перезагрузки страницы благодаря listeners.
+    // В приватном режиме запись может быть запрещена.
+    return false;
   }
   listeners.forEach((listener) => listener());
+  return true;
 }
 
 function subscribe(listener: Listener) {
@@ -75,4 +76,18 @@ export function removeFromCart(variantId: string) {
 
 export function clearCart() {
   writeCart([]);
+}
+
+// Меняем строку только после подтверждения в карточке. При совпадении
+// вариантов складываем количество одной записью, не теряя лишние единицы.
+export function replaceCartVariant(previousId: string, nextId: string): boolean {
+  const lines = readCart();
+  const previous = lines.find(line => line.variantId === previousId);
+  if (!previous) return false;
+  if (previousId === nextId) return true;
+  const quantity = previous.quantity + (lines.find(line => line.variantId === nextId)?.quantity ?? 0);
+  if (quantity > 20) return false;
+  return writeCart(lines.filter(line => line.variantId !== nextId).map(line =>
+    line.variantId === previousId ? { variantId: nextId, quantity } : line,
+  ));
 }

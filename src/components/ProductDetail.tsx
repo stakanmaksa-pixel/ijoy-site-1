@@ -1,258 +1,312 @@
 "use client";
 
-import { useState } from "react";
-import { FavoriteButton } from "@/components/FavoriteButton";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { CompareButton } from "@/components/CompareButton";
-import { ProductOrder } from "@/components/ProductOrder";
-import { pickVariantImages } from "@/lib/pickCoverImage";
-import { groupProductSpecs } from "@/lib/productSpecs";
-import { ProductSpecsAccordion } from "@/components/ProductSpecsAccordion";
-import { headphonePhotoPadding, isHeadphoneProduct } from "@/lib/headphonePhotos";
-import { isSmartGlassesSlug } from "@/lib/smartGlasses";
-import { isGamingLifestyleProduct } from "@/lib/catalogAxes";
+import { FavoriteButton } from "@/components/FavoriteButton";
+import { ProductOrder, ProductDialog } from "@/components/ProductOrder";
 import { ProductPhoto } from "@/components/ProductPhoto";
+import { ProductPlaceholder } from "@/components/ProductPlaceholder";
+import { ProductSpecsAccordion } from "@/components/ProductSpecsAccordion";
+import { VariantControls, VariantGrid, type ProductVariantForGrid as Variant, type VariantFilter } from "@/components/VariantGrid";
+import { addToCart, replaceCartVariant, useCart } from "@/lib/cart";
 import { catalogPhotoBounds, resolveCatalogPhoto } from "@/lib/catalogPhotos";
+import { colorLabel } from "@/lib/colorSwatch";
+import { formatPrice, PRICE_ON_REQUEST } from "@/lib/format";
 import { usesGeneralProductGallery } from "@/lib/generalProductGallery";
+import { headphonePhotoPadding, isHeadphoneProduct } from "@/lib/headphonePhotos";
+import { pickVariantImages, variantImageKey } from "@/lib/pickCoverImage";
+import { groupProductSpecs } from "@/lib/productSpecs";
+import { variantLabel } from "@/lib/variantLabels";
+import styles from "./product.module.css";
 
-type Variant = {
-  id: string;
-  memory: string | null;
-  color: string | null;
-  region: string | null;
-  price: number | null;
-  inStock: boolean;
-};
-
-// Правая колонка (ProductOrder) сама переключает память/цвет/регион у себя
-// внутри — фото с сердечком избранного лежит в левой колонке, отдельным
-// компонентом. Чтобы сердечко всегда относилось к реально выбранной сейчас
-// модификации (а не просто к товару), оба блока живут в одном клиентском
-// компоненте: ProductOrder сообщает сюда id выбранной модификации через
-// onSelectedVariantChange, а он идёт в FavoriteButton.
-export function ProductDetail({
-  productName,
-  productSlug,
-  brand,
-  description,
-  variants,
-  initialVariantId,
-  specs,
-  highlights,
-  previousGenLabel,
-  previousGenHighlights,
-  images,
-  colorImages,
-}: {
+type ProductProps = {
   productName: string;
   productSlug: string;
-  brand?: string | null;
   description?: string | null;
   variants: Variant[];
   initialVariantId?: string;
+  editId?: string;
+  requestPrice?: boolean;
   specs?: Record<string, string> | null;
   highlights?: string[] | null;
   previousGenLabel?: string | null;
   previousGenHighlights?: string[] | null;
-  // Общие фото товара (без привязки к цвету) — используются, если для
-  // выбранного сейчас цвета своих фото ещё не загрузили.
   images?: string[] | null;
-  // Фото по цветам — { "Титановый чёрный": ["/uploads/...", ...] }. Именно
-  // они и решают запрос "по фото должно быть понятно, какой цвет" — при
-  // выборе цвета ниже (в ProductOrder) галерея переключается на его фото.
   colorImages?: Record<string, string[]> | null;
+};
+
+function Gallery({ name, slug, selected, pictures, exact }: {
+  name: string;
+  slug: string;
+  selected?: Variant;
+  pictures: string[];
+  exact: boolean;
 }) {
-  const initial =
-    (initialVariantId && variants.find((v) => v.id === initialVariantId)) ||
-    variants.find((v) => v.inStock) ||
-    variants[0];
-  const [selectedId, setSelectedId] = useState<string | undefined>(initial?.id);
-  const [showGeneralGallery, setShowGeneralGallery] = useState(
-    () => !initialVariantId && Boolean(images?.length) && usesGeneralProductGallery(productSlug),
+  const [index, setIndex] = useState(0);
+  const [zoom, setZoom] = useState(false);
+  const [failed, setFailed] = useState<string[]>([]);
+  const images = pictures.filter(url => !failed.includes(url));
+  const active = images[index] ?? images[0];
+  const photo = active && resolveCatalogPhoto(active, slug, selected?.region);
+  const alt = exact && selected?.color ? `${name}, ${colorLabel(selected.color)}` : name;
+  const thumbnails = images.length > 1 && (
+    <div className={styles.thumbs}>
+      {images.map((url, i) => <button
+        key={url} type="button" aria-label={`${name}, дополнительное фото ${i + 1}`}
+        aria-pressed={url === active} onClick={() => setIndex(i)}
+      >
+        <ProductPhoto src={url} slug={slug} region={selected?.region} alt="" />
+      </button>)}
+    </div>
   );
 
-  const selectedVariant = variants.find((v) => v.id === selectedId);
-  const activeColor = selectedVariant?.color ?? null;
-  // Сначала ищем фотографию точной модификации (корпус + ремешок + размер),
-  // затем фото цвета корпуса и только потом общее фото товара.
-  const galleryImages = showGeneralGallery
-    ? (images ?? [])
-    : pickVariantImages(images ?? [], colorImages ?? null, selectedVariant);
-  // Храним URL, а не индекс: при переключении цвета старый URL отсутствует
-  // в новом наборе, поэтому автоматически берётся первое фото нового цвета
-  // без дополнительного setState внутри effect.
-  const [selectedImage, setSelectedImage] = useState<string | undefined>();
-  const activeImage = galleryImages.includes(selectedImage ?? "") ? selectedImage : galleryImages[0];
-  const isIpad = /^ipad-/i.test(productSlug);
-  const isHeadphones = isHeadphoneProduct(productSlug);
-  const isPencil = /^apple-pencil-/i.test(productSlug);
-  const isSmartGlasses = isSmartGlassesSlug(productSlug);
-  const isGamingLifestyle = isGamingLifestyleProduct(productSlug);
-  const isMetaPhotoLifestyle = /\/meta-photo\/(?:insta360-x5|gopro-hero12)\.jpg$/.test(activeImage ?? "");
-  const isDjiMobilePhoto = activeImage?.endsWith("/meta-photo/dji-osmo-mobile-7p.png");
-  const productImageClass = isMetaPhotoLifestyle
-    ? "absolute inset-0 object-cover"
-    : isDjiMobilePhoto
-      ? "scale-[3.1]"
-      : isPencil
-    ? "rotate-[34deg] scale-[1.0]"
-    : isHeadphones
-      ? "absolute inset-0"
-      : isSmartGlasses
-        ? "p-6 sm:p-10"
-      : isGamingLifestyle
-        ? "absolute inset-0 p-5 sm:p-8"
-      : isIpad
-      ? "absolute inset-0 p-4 sm:p-6"
-      : "";
-
-  const specGroups = groupProductSpecs(specs);
-  const hasSpecs = specGroups.length > 0;
-  // На карточке товара (рядом с фото) показываем только самое важное —
-  // первые 3 пункта из highlights (они в prisma/seed.ts уже отсортированы
-  // по значимости). Полный список особенностей и так дублируется в
-  // характеристиках/сравнении ниже, незачем повторять всё дважды.
-  const topHighlights = (highlights ?? []).slice(0, 3);
-  const hasHighlights = topHighlights.length > 0;
-  const hasComparison = Boolean(previousGenLabel && previousGenHighlights && previousGenHighlights.length > 0);
-
   return (
-    <div>
-      <div className="grid grid-cols-1 gap-6 md:gap-10 md:grid-cols-2">
-        <div>
-          {/* Минималистично: одно крупное фото + ряд миниатюр под ним, без
-              лишних рамок и подписей — как просили, "чисто, но понятно". */}
-          <div className={`relative flex aspect-square items-center justify-center overflow-hidden rounded-2xl text-zinc-300 sm:rounded-3xl ${isMetaPhotoLifestyle ? "bg-black" : "bg-white"}`}>
-            {activeImage ? (
-              catalogPhotoBounds(resolveCatalogPhoto(activeImage, productSlug)) ? <ProductPhoto src={activeImage} slug={productSlug} region={selectedVariant?.region} alt={`${productName}${activeColor ? `, ${activeColor}` : ""}`} /> : <img
-                src={activeImage}
-                alt={`${productName}${activeColor ? `, ${activeColor}` : ""}`}
-                className={`h-full w-full rounded-2xl object-contain sm:rounded-3xl ${productImageClass}`}
-                style={isHeadphones ? { padding: headphonePhotoPadding(activeImage) } : undefined}
-              />
-            ) : (
-              <span className="text-sm">Фото скоро появится</span>
-            )}
-            <div className="absolute right-3 top-3 flex gap-2 sm:right-4 sm:top-4">
-              <CompareButton slug={productSlug} />
-              {selectedId && <FavoriteButton variantId={selectedId} />}
-            </div>
-          </div>
-
-          {galleryImages.length > 1 && (
-            <div className="mt-3 flex gap-2 overflow-x-auto">
-              {galleryImages.map((url) => (
-                <button
-                  key={url}
-                  type="button"
-                  onClick={() => setSelectedImage(url)}
-                  className={`relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border transition-colors sm:h-16 sm:w-16 ${
-                    url === activeImage
-                      ? "border-accent"
-                      : "border-zinc-200 hover:border-zinc-300"
-                  }`}
-                >
-                  {catalogPhotoBounds(resolveCatalogPhoto(url, productSlug)) ? <ProductPhoto src={url} slug={productSlug} alt={`${productName}: дополнительное фото`} /> : <img src={url} alt="" className={`h-full w-full ${/\/meta-photo\/(?:insta360-x5|gopro-hero12)\.jpg$/.test(url) ? "object-cover" : url.endsWith("/meta-photo/dji-osmo-mobile-7p.png") ? "scale-[2.5] object-contain" : isIpad || isHeadphones || isSmartGlasses || isGamingLifestyle ? "object-contain p-1" : "object-cover"}`} />}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div>
-          {brand && (
-            <div className="text-sm font-medium uppercase tracking-wide text-accent">
-              {brand}
-            </div>
-          )}
-          <h1 className="mt-1 font-display text-2xl font-semibold leading-tight text-foreground sm:text-3xl">
-            {productName}
-          </h1>
-
-          {description && (
-            <p className="mt-4 text-sm leading-6 text-zinc-600">{description}</p>
-          )}
-
-          {hasHighlights && (
-            <ul className="mt-5 space-y-2">
-              {topHighlights.map((item) => (
-                <li key={item} className="flex gap-2 text-sm leading-6 text-zinc-700">
-                  <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                  {item}
-                </li>
-              ))}
-            </ul>
-          )}
-
-          <div className="mt-6">
-            <ProductOrder
-              productName={productName}
-              productSlug={productSlug}
-              variants={variants}
-              initialVariantId={initialVariantId}
-              onSelectedVariantChange={setSelectedId}
-              onVariantInteraction={() => setShowGeneralGallery(false)}
-              allowUnavailableSelection={true}
-            />
-          </div>
+    <div className={styles.gallery}>
+      <div className={styles.stage}>
+        {photo ? (
+          <button type="button" className={styles.enlarge} aria-label={`Увеличить фото ${alt}`}
+            aria-haspopup="dialog" onClick={() => setZoom(true)}>
+            <span className={styles.frame} onErrorCapture={() => setFailed([...failed, active])}>
+              {catalogPhotoBounds(photo) || slug.startsWith("apple-pencil-")
+                ? <ProductPhoto src={photo} slug={slug} region={selected?.region} alt={alt} />
+                : <Image
+                    src={photo} alt={alt} fill unoptimized loading="eager" fetchPriority="high"
+                    style={{ objectFit: "contain", padding: isHeadphoneProduct(slug) ? headphonePhotoPadding(photo) : undefined }}
+                  />}
+            </span>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"
+              strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="7.5" /><path d="m16 16 5 5M7.5 10.5h6m-3-3v6" />
+            </svg>
+          </button>
+          ) : <ProductPlaceholder slug={slug} />}
+        <div className={styles.tools}>
+          {selected && <FavoriteButton variantId={selected.id} />}
+          <CompareButton name={name} slug={slug} />
         </div>
       </div>
-
-      {/* Сравнение с предыдущим поколением и характеристики — под основным
-          блоком, во всю ширину. Сравнение — сначала (выше), характеристики —
-          после (ниже): по просьбе пользователя, чтобы сначала было видно
-          "чем лучше", а подробная таблица шла за ним. На мобильных это же
-          определяет порядок сверху вниз, т.к. на маленьком экране колонки
-          складываются в одну. Оба блока не рендерятся, если данных нет —
-          старые товары выглядят как раньше. */}
-      {(hasSpecs || hasComparison) && (
-        // Специально в одну колонку (не side-by-side), чтобы характеристики
-        // гарантированно шли НИЖЕ сравнения на любом экране, а не просто
-        // слева/справа на десктопе.
-        <div className="mt-16 flex w-full flex-col gap-10">
-          {hasComparison && (
-            <div className="rounded-3xl bg-zinc-50 p-6 sm:p-8">
-              <h2 className="font-display text-xl font-semibold text-foreground">
-                Чем лучше {previousGenLabel}
-              </h2>
-              <ul className="mt-5 grid gap-3 md:grid-cols-2">
-                {previousGenHighlights!.map((item) => (
-                  <li key={item} className="flex gap-2 rounded-2xl bg-white p-4 text-sm leading-6 text-zinc-700 shadow-sm">
-                    <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {hasSpecs && (
-            <div>
-              <h2 className="font-display text-xl font-semibold text-foreground">
-                Характеристики
-              </h2>
-              {["iphone-17-pro-max", "iphone-18-pro-max", "iphone-18-pro", "iphone-duo"].includes(productSlug) ? (
-                <ProductSpecsAccordion groups={specGroups} />
-              ) : (
-              <div className="mt-6 space-y-8">
-                {specGroups.map((group) => (
-                  <section key={group.title}>
-                    <h3 className="mb-3 text-base font-semibold text-foreground">{group.title}</h3>
-                    <dl className="grid gap-3 md:grid-cols-2">
-                      {group.entries.map(([label, value]) => (
-                        <div key={label} className="flex flex-col gap-1 rounded-2xl border border-zinc-100 px-4 py-4 text-sm">
-                          <dt className="shrink-0 text-xs uppercase tracking-wide text-zinc-400">{label}</dt>
-                          <dd className="text-left font-medium leading-6 text-foreground">{value}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </section>
-                ))}
-              </div>
-              )}
-            </div>
-          )}
+      {thumbnails}
+      {zoom && photo && <ProductDialog title={alt} wide onClose={() => setZoom(false)}>
+        <div className={styles.zoom}>
+          <Image src={photo} alt={alt} fill unoptimized style={{ objectFit: "contain" }} />
         </div>
-      )}
+        {thumbnails}
+      </ProductDialog>}
     </div>
+  );
+}
+
+function SaveVariant({ previousId, nextId, onError }: {
+  previousId: string;
+  nextId: string;
+  onError: () => void;
+}) {
+  const router = useRouter();
+  function save() {
+    if (replaceCartVariant(previousId, nextId)) router.replace("/cart");
+    else onError();
+  }
+  return <button type="button" className={styles.primary} onClick={save}>Сохранить</button>;
+}
+
+function Actions({ selected, slug, editId, onRequest, alternative }: {
+  selected: Variant;
+  slug: string;
+  editId?: string;
+  onRequest: () => void;
+  alternative?: () => void;
+}) {
+  const lines = useCart();
+  const editing = editId && lines.find(line => line.variantId === editId);
+  const added = lines.find(line => line.variantId === selected.id);
+  const ask = !selected.price || selected.price <= 0;
+  const canBuy = selected.inStock && !ask;
+  const [failedReplacement, setFailedReplacement] = useState<string>();
+  const [pinned, setPinned] = useState(false);
+  const slot = useRef<HTMLDivElement>(null);
+
+  // Измеряем свободное место строки, а не переехавшую кнопку. Даже при
+  // прокрутке и смене ориентации в документе остаётся ровно одно действие.
+  useEffect(() => {
+    if (!slot.current) return;
+    const observer = new IntersectionObserver(([entry]) => setPinned(entry.intersectionRatio < 0.99), {
+      rootMargin: "-64px 0px -12px",
+      threshold: 0.99,
+    });
+    observer.observe(slot.current);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <>
+      {editing && <p className={styles.hint}>Замена в корзине · {editing.quantity} шт. Количество сохранится.</p>}
+      <div className={styles.actions}>
+        <div ref={slot} className={styles.slot}>
+          <div className={styles.buy} data-pinned={pinned} aria-live="polite" aria-atomic="true">
+            <div className={styles.total}>
+              <strong>{ask ? "Цена по запросу" : formatPrice(selected.price!)}</strong>
+              <span>{variantLabel(selected, slug)}</span>
+            </div>
+            {ask ? (
+              <button type="button" className={styles.primary} onClick={onRequest} aria-haspopup="dialog">Уточнить цену</button>
+            ) : !canBuy ? (
+              alternative
+                ? <button type="button" className={styles.primary} onClick={alternative} aria-haspopup="dialog">Другие варианты</button>
+                : <Link className={styles.primary} href="/catalog">В каталог</Link>
+            ) : editing ? (
+              <SaveVariant previousId={editing.variantId} nextId={selected.id} onError={() => setFailedReplacement(selected.id)} />
+            ) : added ? (
+              <Link href="/cart" className={styles.primary}>В корзине · {added.quantity}</Link>
+            ) : (
+              <button type="button" className={styles.primary} onClick={() => addToCart(selected.id)}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"
+                  strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M4.5 7h15L21 21H3L4.5 7Z" /><path d="M8 9V6a4 4 0 1 1 8 0v3" />
+                </svg>
+                В корзину
+              </button>
+            )}
+          </div>
+        </div>
+        {editing
+          ? <Link className={styles.secondary} href="/cart">Отмена</Link>
+          : canBuy && <button type="button" className={styles.secondary} onClick={onRequest} aria-haspopup="dialog">
+              Связаться с менеджером
+            </button>}
+      </div>
+      {editing && failedReplacement === selected.id && <p role="alert" className={styles.error}>Не удалось сохранить замену. Проверьте корзину. Лимит одного варианта — 20 шт.</p>}
+    </>
+  );
+}
+
+// У некоторых импортированных описаний есть служебная фраза о цене до
+// начала продаж. Цена и доступность берутся только из текущего предложения.
+function productDescription(description?: string | null) {
+  return description
+    ?.replace(/Объявленный Apple старт продаж[^.]*\./gi, "")
+    .replace(/(?:[;,.]\s*|^)цен[уа][^.!?]{0,80}уточн[^.!?]{0,50}менеджер[а-я]*[.!]?/gi, match => match.startsWith(".") ? "." : "")
+    .replace(/Выберите память и цвет\./gi, "")
+    .trim();
+}
+
+function replaceQuery(variantId?: string) {
+  const url = new URL(window.location.href);
+  if (variantId) url.searchParams.set("variant", variantId);
+  url.searchParams.delete("request");
+  window.history.replaceState(null, "", url);
+}
+
+export function ProductDetail({
+  productName, productSlug, variants, initialVariantId, editId, requestPrice,
+  specs, description, highlights, previousGenLabel, previousGenHighlights, images, colorImages,
+}: ProductProps) {
+  const initial = variants.find(v => v.id === initialVariantId);
+  const [chosenId, setChosenId] = useState(initial?.id);
+  const selected = variants.find(v => v.id === chosenId)
+    ?? variants.find(v => v.inStock && v.price != null && v.price > 0)
+    ?? variants.find(v => v.inStock)
+    ?? variants[0];
+  const [orderOpen, setOrderOpen] = useState(Boolean(requestPrice && selected && (selected.price == null || selected.price <= 0) && (!initialVariantId || initial)));
+  const [offers, setOffers] = useState<{ filter?: VariantFilter } | null>(null);
+  const groups = groupProductSpecs(specs);
+  const text = productDescription(description);
+  const photos = images ?? [];
+  const common = !chosenId && !selected?.inStock && photos.length > 0 && usesGeneralProductGallery(productSlug);
+  const exact = Boolean(!common && selected && (colorImages?.[variantImageKey(selected)]?.length ||
+    (selected.color && colorImages?.[selected.color]?.length)));
+  const pictures = common ? photos : pickVariantImages(photos, colorImages ?? null, selected);
+  function choose(variant: Variant) {
+    setChosenId(variant.id);
+    replaceQuery(variant.id);
+    setOffers(null);
+  }
+
+  return (
+    <>
+      <section className={styles.product} aria-labelledby="product-name">
+        <Gallery key={pictures.join("|")} name={productName} slug={productSlug} selected={selected}
+          pictures={[...new Set(pictures)]} exact={exact} />
+        <div className={styles.configuration}>
+          <h1 id="product-name">{productName}</h1>
+          {initialVariantId && !initial && !chosenId && (
+            <p role="alert" className={styles.error}>Варианта по этой ссылке больше нет. Проверьте выбранную комплектацию.</p>
+          )}
+          {selected ? (
+            <>
+              <div className={styles.priceRow} aria-live="polite" aria-atomic="true">
+                <span className="sr-only">{variantLabel(selected, productSlug)}</span>
+                {selected.price != null && selected.price > 0
+                  ? <strong>{formatPrice(selected.price)}</strong>
+                  : <span className={styles.ask}>{PRICE_ON_REQUEST}</span>}
+                <span className={selected.inStock ? styles.available : styles.hint}>
+                  {selected.inStock && <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor"
+                    strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="9" cy="9" r="7.3" /><path d="m5.5 9 2.4 2.4 4.6-5" />
+                  </svg>}
+                  {selected.inStock ? "В наличии" : "Нет в наличии"}
+                </span>
+              </div>
+              <div className={styles.options}>
+                <VariantControls slug={productSlug} selected={selected} variants={variants} onSelect={choose}
+                  onResolve={filter => setOffers({ filter })} />
+              </div>
+              {variants.length > 1 && (
+                <button className={styles.all} type="button" aria-haspopup="dialog" onClick={() => setOffers({})}>
+                  Все варианты ({variants.length})
+                  <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" strokeWidth="1.7"
+                    strokeLinecap="round" strokeLinejoin="round" fill="none" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
+                </button>
+              )}
+              <Actions key={selected.id} selected={selected} editId={editId} slug={productSlug}
+                onRequest={() => setOrderOpen(true)} alternative={variants.length > 1 ? () => setOffers({}) : undefined} />
+              {offers && <ProductDialog title="Все варианты" onClose={() => setOffers(null)} wide>
+                <VariantGrid slug={productSlug} variants={variants} initialFilter={offers.filter}
+                  selectedId={selected.id} editId={editId} onSelect={choose} />
+              </ProductDialog>}
+              {orderOpen && <ProductOrder productName={productName} productSlug={productSlug} selected={selected}
+                onClose={() => { setOrderOpen(false); if (requestPrice) replaceQuery(); }} />}
+            </>
+          ) : <p className={styles.hint}>Эта модель сейчас не в продаже. <Link href="/catalog">Вернуться в каталог</Link></p>}
+        </div>
+      </section>
+      {(text || Boolean(highlights?.length)) && (
+        <section className={styles.about}>
+          <div>
+            <h2>О модели</h2>
+            {text && <p>{text}</p>}
+          </div>
+          {Boolean(highlights?.length) && <ul>{highlights?.map(item => <li key={item}>{item}</li>)}</ul>}
+        </section>
+      )}
+      {previousGenLabel && Boolean(previousGenHighlights?.length) && (
+        <section className={styles.about}>
+          <h2>Отличия от {previousGenLabel}</h2>
+          <ul>{previousGenHighlights?.map(item => <li key={item}>{item}</li>)}</ul>
+        </section>
+      )}
+      {groups.length > 0 && (
+        <section className={styles.specs}>
+          <h2>Характеристики</h2>
+          {["iphone-17-pro-max", "iphone-18-pro-max", "iphone-18-pro", "iphone-duo"].includes(productSlug) ? (
+            <ProductSpecsAccordion groups={groups} />
+          ) : groups.map(group => (
+            <section key={group.title}>
+              <h3>{group.title}</h3>
+              <dl className="grid md:grid-cols-2">
+                {group.entries.map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          ))}
+        </section>
+      )}
+    </>
   );
 }

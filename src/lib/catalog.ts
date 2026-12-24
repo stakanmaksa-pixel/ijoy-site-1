@@ -5,8 +5,10 @@ import { getSamsungPhoneMenuGroup, SAMSUNG_PHONE_MENU_GROUPS } from "@/lib/samsu
 import { unstable_cache } from "next/cache";
 import { directModelLink, isIpadKeyboard, isSamsungPhone, modelLineMenuNode, macbookNeoGrid, samsungMemoryColorGrid } from "@/lib/catalogPresentation";
 import { colorLabel } from "@/lib/colorSwatch";
+import { memoryLabel } from "@/lib/variantLabels";
 import { rankCatalogModel } from "@/lib/iphoneVariantOrder";
 import { usesGeneralProductGallery } from "@/lib/generalProductGallery";
+import { catalogMatcher, type FacetProduct, type Offer } from "@/lib/catalogFiltering";
 
 // ---------------------------------------------------------------------
 // Многоуровневое меню каталога (бургер-меню на мобильном / выпадающая
@@ -541,6 +543,7 @@ export type CatalogFilters = {
   productSlug?: string[];
   memory?: string[];
   color?: string[];
+  shade?: string[];
   region?: string[];
   onlyInStock?: boolean;
   minPrice?: number;
@@ -549,93 +552,72 @@ export type CatalogFilters = {
   search?: string;
 };
 
+const listingSelect = {
+  id: true, name: true, slug: true, brand: true, images: true, colorImages: true,
+  category: { select: { slug: true, name: true } },
+  variants: {
+    select: { id: true, memory: true, color: true, region: true, price: true, inStock: true },
+    orderBy: [{ price: "asc" }, { id: "asc" }],
+  },
+} satisfies Prisma.ProductSelect;
+
+type ListingProduct = Prisma.ProductGetPayload<{ select: typeof listingSelect }>;
+
 export async function getPublishedProducts(filters: CatalogFilters = {}) {
-  // Ignore obsolete regional URLs when browsing Samsung phones only.
-  const samsungOnly = filters.productSlug?.length
-    ? filters.productSlug.every(isSamsungPhone)
-    : filters.categorySlug === "telefony" && filters.brand?.length === 1 && filters.brand[0] === "Samsung";
-  const selectedRegions = samsungOnly ? undefined : filters.region;
-  const where: Prisma.ProductWhereInput = {
-    status: "PUBLISHED",
-  };
+  return (await getCatalogResults(filters, false)).products;
+}
 
-  if (filters.categorySlug) {
-    where.category = { slug: filters.categorySlug };
+// Derive the mobile count and the visible cards from one read of the category.
+// Filter by the selected attributes of a single offer, never across offers.
+export async function getCatalogResults(filters: CatalogFilters, withIndex = true) {
+  const where: Prisma.ProductWhereInput = { status: "PUBLISHED" };
+  if (filters.categorySlug) where.category = { slug: filters.categorySlug };
+  if (!withIndex && filters.productSlug?.length) where.slug = { in: filters.productSlug };
+  if (!withIndex && filters.brand?.length) where.brand = { in: filters.brand };
+  if (filters.search?.trim()) {
+    // Word order in an existing menu URL can differ from the supplier's model name.
+    where.AND = filters.search.trim().split(/\s+/).map((token) => {
+      const contains = token.replace(/[\\_%]/g, "\\$&");
+      return { OR: [
+        { name: { contains, mode: "insensitive" } },
+        { brand: { contains, mode: "insensitive" } },
+      ] };
+    });
   }
 
-  if (filters.search) {
-    where.OR = [
-      { name: { contains: filters.search, mode: "insensitive" } },
-      { brand: { contains: filters.search, mode: "insensitive" } },
-    ];
-  }
-
-  if (filters.brand?.length) {
-    where.brand = { in: filters.brand };
-  }
-
-  if (filters.productSlug?.length) {
-    where.slug = { in: filters.productSlug };
-  }
-
-  const variantWhere: Prisma.ProductVariantWhereInput = {};
-  if (filters.minPrice != null || filters.maxPrice != null) {
-    variantWhere.price = { gte: filters.minPrice, lte: filters.maxPrice };
-  }
-  if (filters.memory?.length) variantWhere.memory = { in: filters.memory };
-  if (filters.color?.length) variantWhere.color = { in: filters.color };
-  if (selectedRegions?.length) variantWhere.region = { in: selectedRegions };
-  if (filters.onlyInStock) variantWhere.inStock = true;
-
-  if (Object.keys(variantWhere).length > 0) {
-    where.variants = { some: variantWhere };
-  }
-
-  const products = await prisma.product.findMany({
-    where,
-    include: {
-      category: true,
-      variants: {
-        orderBy: { price: "asc" },
-      },
-    },
-    orderBy: { createdAt: "desc" },
-  });
-
-  // Признанные модели (iPhone, Samsung Galaxy, iPad, MacBook, Apple Watch,
-  // AirPods) идут по актуальности (новые сверху); остальные товары
-  // сохраняют прежний порядок (по дате добавления) — сортировка стабильная,
-  // так что относительный порядок среди них не меняется, они просто уходят
-  // вниз списка.
-  const sorted = [...products].sort((a, b) => {
+  const rows = await prisma.product.findMany({ where, select: listingSelect, orderBy: { createdAt: "desc" } });
+  rows.sort((a, b) => {
     const rankA = rankInList(resolveOrderList(a.category.slug, a.brand, a.name), a.name);
     const rankB = rankInList(resolveOrderList(b.category.slug, b.brand, b.name), b.name);
     return rankA - rankB;
   });
 
-  return sorted.flatMap((product) => {
-    const visibleVariants = Object.keys(variantWhere).length > 0
-      ? product.variants.filter((variant) => {
-          if (filters.minPrice != null && (variant.price === null || Number(variant.price) < filters.minPrice)) return false;
-          if (filters.maxPrice != null && (variant.price === null || Number(variant.price) > filters.maxPrice)) return false;
-          if (filters.memory?.length && (!variant.memory || !filters.memory.includes(variant.memory))) return false;
-          if (filters.color?.length && (!variant.color || !filters.color.includes(variant.color))) return false;
-          if (selectedRegions?.length && (!variant.region || !selectedRegions.includes(variant.region))) return false;
-          if (filters.onlyInStock && !variant.inStock) return false;
-          return true;
-        })
+  const index: FacetProduct[] = [];
+  const match = catalogMatcher(filters);
+  const products = rows.flatMap((product) => {
+    const { name, slug, brand } = product;
+    const offers = product.variants.map<Offer>((v) => [
+      v.memory, v.color, v.region, Number(v.price) > 0 ? Number(v.price) : null, v.inStock,
+    ]);
+    if (withIndex) index.push({ name, slug, brand, offers });
+    if (!match.model(product)) return [];
+    const visibleVariants = match.hasVariantFilters
+      ? product.variants.filter((_, i) => match.offer(offers[i]))
       : product.variants;
-    if (isIpadKeyboard(product.slug)) {
-      return [...visibleVariants].sort((a, b) => (a.color === "White" ? 0 : 1) - (b.color === "White" ? 0 : 1)).map(variant => ({
+    if (match.hasVariantFilters && !visibleVariants.length) return [];
+
+    if (isIpadKeyboard(slug)) {
+      return [...visibleVariants].sort((a, b) => Number(b.color === "White") - Number(a.color === "White")).map(variant => ({
         ...toProductSummary(product, [variant]),
-        id: `${product.id}:${variant.id}`,
-        name: `${product.name} · ${colorLabel(variant.color)}`,
+        id: product.id + ":" + variant.id,
+        name: name + " · " + colorLabel(variant.color),
         cardVariantId: variant.id,
         exactPrice: true,
       }));
     }
     return [toProductSummary(product, visibleVariants)];
   });
+  return { products, index };
 }
 
 export async function getCatalogFilterOptions(filters: Pick<CatalogFilters, "categorySlug" | "brand" | "productSlug"> = {}) {
@@ -688,6 +670,55 @@ export async function getDistinctBrands(categorySlug?: string) {
   return rows.map((r) => r.brand).filter((b): b is string => Boolean(b));
 }
 
+// Для баннера важна цена именно показанного варианта, включая тип SIM.
+export async function getPublishedOffer(
+  slug: string,
+  configuration: { memory: string; color: string; region: string },
+) {
+  const product = await prisma.product.findUnique({
+    where: { slug, status: "PUBLISHED" },
+    select: {
+      name: true,
+      variants: {
+        where: configuration,
+        select: { id: true, price: true, inStock: true },
+        orderBy: [{ inStock: "desc" }, { price: "asc" }, { id: "asc" }],
+        take: 1,
+      },
+    },
+  });
+  if (!product) return null;
+
+  const variant = product.variants[0];
+  const price = variant?.inStock && variant.price !== null ? Number(variant.price) : null;
+  return {
+    name: product.name,
+    href: `/product/${slug}` + (variant ? `?variant=${encodeURIComponent(variant.id)}` : ""),
+    price: price !== null && price > 0 ? price : null,
+  };
+}
+
+// The home banner only needs prices and links for the photographed colors.
+export async function getFeaturedOffers(slug: string, memory: string, region: string, colors: string[]) {
+  const product = await prisma.product.findUnique({
+    where: { slug, status: "PUBLISHED" },
+    select: {
+      name: true,
+      variants: {
+        where: { memory, region, inStock: true, color: { in: colors }, price: { gt: 0 } },
+        select: { id: true, color: true, price: true },
+        orderBy: [{ price: "asc" }, { id: "asc" }],
+      },
+    },
+  });
+  if (!product) return null;
+  const offers = colors.flatMap(color => {
+    const match = product.variants.find(v => v.color === color);
+    return match ? [{ id: match.id, memory, region, price: Number(match.price), color }] : [];
+  });
+  return offers.length ? { slug, name: product.name, offers } : null;
+}
+
 export async function getProductBySlug(slug: string) {
   const product = await prisma.product.findUnique({
     where: { slug },
@@ -703,14 +734,13 @@ export async function getProductBySlug(slug: string) {
     return null;
   }
 
-  const offers = product.variants.map(v => ({ id: v.id, memory: v.memory, color: v.color, region: v.region, price: v.price !== null ? Number(v.price) : null, inStock: v.inStock }));
+  const offers = product.variants.map(v => ({ id: v.id, memory: v.memory, color: v.color, region: v.region, price: Number(v.price) > 0 ? Number(v.price) : null, inStock: v.inStock }));
   let presentation = { variants: offers, aliases: {} as Record<string, string> };
   if (isSamsungPhone(slug)) presentation = samsungMemoryColorGrid(offers);
   if (slug === "macbook-neo-13") presentation = macbookNeoGrid(offers);
 
   return {
     ...toProductSummary(product),
-    variantCount: presentation.variants.length,
     description: product.description,
     images: product.images,
     colorImages: (product.colorImages as Record<string, string[]> | null) ?? null,
@@ -735,29 +765,39 @@ export type CompareModel = {
   images: string[];
   colorImages: Record<string, string[]> | null;
   specs: Record<string, string> | null;
+  offers?: { id: string; color: string | null; memory: string | null; region: string | null; price: number | null; inStock: boolean }[];
 };
 
-// Линейка iPhone для страницы /compare — только модели, которые реально
-// сейчас есть в продаже (актуальный прайс из БД), в порядке "новые сверху"
-// (тот же MODEL_DISPLAY_ORDER.iphone, что и в каталоге/меню). Характеристики
-// (specs) берутся из того же поля Product.specs, что и на странице товара —
-// ключи в нём приведены к единому виду (см. prisma/seed.ts,
-// IPHONE_CONTENT_OVERRIDES), поэтому строки таблицы сравнения совпадают
-// между моделями там, где данные реально есть.
-export async function getDeviceCompareLineup(): Promise<CompareModel[]> {
+// В поиск передаём только названия. Фото, цены и характеристики нужны
+// лишь выбранным моделям. Сравнение доступно из карточек всех категорий.
+export async function getCompareChoices() {
+  const choices = await prisma.product.findMany({
+    where: { status: "PUBLISHED" },
+    select: { name: true, slug: true, brand: true },
+    orderBy: { name: "asc" },
+  });
+  return choices.sort((a, b) => rankInList(MODEL_DISPLAY_ORDER.iphone, a.name) - rankInList(MODEL_DISPLAY_ORDER.iphone, b.name));
+}
+
+export async function getDeviceCompareLineup(slugs?: string[]): Promise<CompareModel[]> {
+  if (slugs?.length === 0) return [];
   const products = await prisma.product.findMany({
     where: {
       status: "PUBLISHED",
-      OR: [
+      ...(slugs ? { slug: { in: slugs } } : { OR: [
         { category: { slug: "telefony" } },
         { category: { slug: "planshety" }, brand: "Apple", slug: { startsWith: "ipad-" } },
         { category: { slug: "planshety" }, brand: "Samsung", slug: { startsWith: "samsung-galaxy-tab-" } },
-      ],
+      ] }),
     },
-    include: { variants: true, category: true },
+    select: {
+      name: true, slug: true, images: true, colorImages: true, specs: true,
+      variants: { select: { id: true, color: true, memory: true, region: true, price: true, inStock: true } },
+    },
   });
 
   const sorted = [...products].sort((a, b) => {
+    if (slugs) return slugs.indexOf(a.slug) - slugs.indexOf(b.slug);
     const familyA = /^iphone/i.test(a.name) ? 0 : 1;
     const familyB = /^iphone/i.test(b.name) ? 0 : 1;
     if (familyA !== familyB) return familyA - familyB;
@@ -766,21 +806,35 @@ export async function getDeviceCompareLineup(): Promise<CompareModel[]> {
   });
 
   return sorted.map((product) => {
-    const priced = product.variants.filter((v) => v.price !== null);
-    const prices = priced.map((v) => Number(v.price));
-    const minPrice = prices.length > 0 ? Math.min(...prices) : null;
-    const hasStock = product.variants.some((v) => v.inStock);
-    const colors = [...new Set(product.variants.map((v) => v.color).filter((c): c is string => Boolean(c)))];
+    const offers = product.variants.map((v) => ({
+      id: v.id, color: v.color, memory: v.memory, region: v.region,
+      price: Number(v.price) > 0 ? Number(v.price) : null,
+      inStock: v.inStock,
+    })).sort((a, b) =>
+      Number(b.inStock && !!b.price) - Number(a.inStock && !!a.price) ||
+      Number(!!b.price) - Number(!!a.price) ||
+      Number(b.inStock) - Number(a.inStock) ||
+      Number(a.price) - Number(b.price)
+    );
+    const colors = [...new Set(offers.map((v) => v.color).filter((c): c is string => Boolean(c)))];
+    // У части устройств нет развёрнутого описания. Показываем только
+    // подтверждённые варианты, не принимая размер ремешка или корпуса за память.
+    const sizes = [...new Set(offers.map((v) => memoryLabel(v.memory))
+      .filter((size) => /^(?:\d+(?: ГБ)?\s*[/+]\s*)?\d+ (ГБ|ТБ)$/.test(size)))];
+    const specs = { ...(product.specs as Record<string, string> | null) };
+    if (!specs["Память"] && !specs["Накопитель"] && sizes.length) specs["Память"] = sizes.join(", ");
+    if (!specs["Цвета"] && colors.length) specs["Цвета"] = colors.join(", ");
 
     return {
       slug: product.slug,
       name: product.name,
-      minPrice,
-      hasStock,
+      minPrice: offers[0]?.price ?? null,
+      hasStock: offers.some((v) => v.inStock),
+      offers,
       colors,
       images: product.images,
       colorImages: (product.colorImages as Record<string, string[]> | null) ?? null,
-      specs: (product.specs as Record<string, string> | null) ?? null,
+      specs,
     };
   });
 }
@@ -796,10 +850,7 @@ export async function getProductsBySlugs(slugs: string[]) {
 
   const products = await prisma.product.findMany({
     where: { slug: { in: slugs }, status: "PUBLISHED" },
-    include: {
-      category: true,
-      variants: true,
-    },
+    select: listingSelect,
   });
 
   const bySlug = new Map(products.map((p) => [p.slug, toProductSummary(p)]));
@@ -830,16 +881,12 @@ export async function getFavoriteVariants(variantIds: string[]) {
           memory: v.memory,
           color: v.color,
           region: isSamsungPhone(v.product.slug) ? null : v.region,
-          price: v.price !== null ? Number(v.price) : null,
+          price: Number(v.price) > 0 ? Number(v.price) : null,
           inStock: v.inStock,
           productSlug: v.product.slug,
           productName: v.product.name,
           brand: v.product.brand,
-          imageUrl: pickCoverImage(
-            v.product.images,
-            (v.product.colorImages as Record<string, string[]> | null) ?? null,
-            v.color,
-          ),
+          imageUrl: pickVariantImages(v.product.images, v.product.colorImages as Record<string, string[]> | null, v)[0] ?? null,
         },
       ]),
   );
@@ -855,27 +902,19 @@ export async function getFavoriteVariants(variantIds: string[]) {
 // импорты `from "@/lib/catalog"` продолжали работать без изменений.
 export { pickCoverImage } from "@/lib/pickCoverImage";
 
-function toProductSummary(
-  product: Prisma.ProductGetPayload<{
-    include: { category: true; variants: true };
-  }>,
-  variants = product.variants,
-) {
-  // Модификации с ценой "уточняйте у менеджера" (price: null) не участвуют
-  // в подсчёте минимальной цены на карточке товара.
-  const priced = variants.filter((v) => v.price !== null);
-  const prices = priced.map((v) => Number(v.price));
-  const minPrice = prices.length > 0 ? Math.min(...prices) : null;
-  const hasStock = variants.some((v) => v.inStock);
-
-  // "Представительская" модификация карточки товара (сетка каталога/Новинки)
-  // — самая дешёвая (та же, что определяет minPrice выше), либо просто
-  // первая, если цены нет ни у одной. Именно её id получает сердечко
-  // избранного на карточке товара, где нет собственного выбора модификации.
-  const cheapest =
-    priced.length > 0
-      ? priced.reduce((min, v) => (Number(v.price) < Number(min.price) ? v : min))
-      : variants[0];
+function toProductSummary(product: ListingProduct, variants = product.variants) {
+  // Tie the photo, link, favorite and starting price to the same actual offer.
+  // Never use a missing or placeholder price to advertise a free product.
+  const priced = variants.filter(v => Number(v.price) > 0);
+  const available = priced.filter(v => v.inStock);
+  const cheapest = (available.length ? available : priced)
+    .reduce<(typeof variants)[number] | undefined>(
+      (best, v) => !best || Number(v.price) < Number(best.price) ? v : best, undefined,
+    ) ?? variants.find(v => v.inStock) ?? variants[0];
+  const minPrice = Number(cheapest?.price) > 0 ? Number(cheapest.price) : null;
+  const colorImages = product.colorImages as Record<string, string[]> | null;
+  const useGroupPhoto = variants.length === product.variants.length && variants.length > 1 &&
+    usesGeneralProductGallery(product.slug);
 
   return {
     id: product.id,
@@ -885,17 +924,19 @@ function toProductSummary(
     categoryName: product.category.name,
     categorySlug: product.category.slug,
     minPrice,
-    hasStock,
+    hasStock: cheapest?.inStock ?? false,
     variantCount: variants.length,
     defaultVariantId: cheapest?.id ?? null,
     cardVariantId: null as string | null,
-    exactPrice: false,
-    coverImage: usesGeneralProductGallery(product.slug)
-      ? pickCoverImage(product.images, (product.colorImages as Record<string, string[]> | null) ?? null)
-      : pickVariantImages(
-          product.images,
-          (product.colorImages as Record<string, string[]> | null) ?? null,
-          cheapest,
-        )[0] ?? null,
+    exactPrice: variants.length === 1,
+    configuration: cheapest ? {
+      id: cheapest.id, memory: cheapest.memory, color: cheapest.color,
+      region: isSamsungPhone(product.slug) ? null : cheapest.region,
+      price: minPrice, inStock: cheapest.inStock,
+    } : null,
+    colors: Array.from(new Set(variants.flatMap(v => v.color ? [v.color] : []))).slice(0, 5),
+    coverImage: useGroupPhoto
+      ? pickCoverImage(product.images, colorImages)
+      : pickVariantImages(product.images, colorImages, cheapest)[0] ?? null,
   };
 }

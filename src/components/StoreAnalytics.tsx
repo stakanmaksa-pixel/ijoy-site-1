@@ -101,16 +101,16 @@ export function StoreAnalytics({ counter }: { counter: number }) {
 
   if (!publicPage) return null;
   return (
-    <div className="bg-brand-dark px-4 pb-4 text-center text-sm text-white">
+    <div className="bg-(--surface) px-4 pb-4 text-center text-sm text-foreground">
       <button type="button" className="underline" onClick={() => setSettings(true)}>Настройки аналитики</button>
       {(settings || choice === null) && (
-        <section aria-label="Настройки аналитики" className="fixed inset-x-3 bottom-3 z-[70] mx-auto max-w-xl rounded-2xl border border-zinc-300 bg-white p-5 text-left text-foreground shadow-lg">
+        <section aria-label="Настройки аналитики" className="fixed inset-x-3 bottom-3 z-[70] mx-auto max-w-xl rounded-2xl border border-(--line) bg-(--surface) p-5 text-left text-foreground shadow-lg">
           <h2 className="font-display font-semibold">Разрешить Яндекс Метрику?</h2>
           <p className="mt-2">Мы считаем посещения страниц, чтобы улучшать каталог. Метрика использует cookies. Выбор можно изменить внизу страницы.</p>
           <Link className="mt-2 inline-block underline" href="/legal/privacy">Политика конфиденциальности</Link>
           <div className="mt-4 flex flex-wrap gap-3">
             {(["deny", "allow"] as const).map(value => (
-              <button key={value} type="button" onClick={() => choose(value)} className="rounded-full border border-brand px-4 py-2 font-semibold text-brand hover:bg-zinc-100">
+              <button key={value} type="button" onClick={() => choose(value)} className="min-h-11 rounded-xl border border-brand px-4 py-2 font-semibold text-brand hover:bg-(--selected)">
                 {value === "allow" ? "Разрешить" : "Только необходимые"}
               </button>
             ))}

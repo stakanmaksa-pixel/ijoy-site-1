@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { PageHero, SectionKicker } from "@/components/PageHero";
+import { PageHero } from "@/components/PageHero";
 import { InfoCards } from "@/components/InfoCards";
-import { StorePhone } from "@/components/StorePhone";
+import { CallbackForm } from "@/components/CallbackForm";
 import { FaqAccordion, type FaqItem } from "@/components/FaqAccordion";
 
 export const metadata: Metadata = { title: "Trade-In" };
@@ -56,22 +56,18 @@ const FAQ_ITEMS: FaqItem[] = [
 
 export default function TradeInPage() {
   return (
-    <div>
-      <PageHero title="Trade In Услуга Айджой" highlight="Trade In" />
-
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <SectionKicker lines={["Как это", "работает"]} />
-        <InfoCards items={STEPS} ctaLabel="Уточнить условия по телефону" ctaHref="#tradein-form" />
-
-        <div className="mt-16">
-          <div id="tradein-form"><StorePhone /></div>
+    <>
+      <PageHero title="Trade-In" />
+      <div className="shop-wrap space-y-8 pb-12 sm:space-y-12 sm:pb-16">
+        <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-14">
+          <InfoCards title="Как обменять устройство" items={STEPS} ctaLabel="Уточнить условия" ctaHref="#tradein-form" />
+          <div className="lg:pt-7">
+            <FaqAccordion items={FAQ_ITEMS} />
+          </div>
         </div>
-
-        <div className="mt-20 max-w-3xl">
-          <SectionKicker lines={["Важно", "знать"]} />
-          <FaqAccordion items={FAQ_ITEMS} />
-        </div>
+        <CallbackForm id="tradein-form" title="Оценка устройства" source="Trade-In"
+          subtitle="Сообщите менеджеру модель и состояние устройства, чтобы обсудить примерную стоимость и время визита." />
       </div>
-    </div>
+    </>
   );
 }

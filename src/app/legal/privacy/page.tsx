@@ -7,9 +7,9 @@ export default function PrivacyPage() {
   const operator = process.env.LEGAL_SELLER_NAME?.trim();
   const address = process.env.LEGAL_REGISTERED_ADDRESS?.trim();
   return (
-    <article className="mx-auto max-w-3xl space-y-8 px-4 py-12 leading-7 text-foreground sm:px-6 [&_h2]:mb-2 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_a]:underline">
+    <article className="shop-wrap max-w-3xl space-y-8 pt-6 pb-12 leading-7 text-foreground wrap-anywhere sm:pt-9 sm:pb-16 [&_h2]:mb-3 [&_h2]:font-display [&_h2]:text-lg [&_h2]:leading-snug [&_h2]:font-medium sm:[&_h2]:text-xl [&_p+p]:mt-3 [&_a]:text-accent [&_a]:underline [&_a]:underline-offset-4">
       <header>
-        <h1 className="font-display text-3xl font-semibold">Политика конфиденциальности</h1>
+        <h1 className="shop-title">Политика конфиденциальности</h1>
         <p className="mt-3">Эта политика относится к посещению айджой.рф и обращению в магазин «Айджой». Редакция от 6 декабря 2026 года.</p>
       </header>
       <section>

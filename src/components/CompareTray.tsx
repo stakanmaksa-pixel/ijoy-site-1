@@ -1,24 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useComparisonSlugs } from "@/lib/comparison";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { comparisonHref, MAX_COMPARISON_ITEMS, useComparisonSlugs } from "@/lib/comparison";
+import { CloseIcon } from "./ComparisonDialog";
+import styles from "./comparisonControls.module.css";
 
 export function CompareTray() {
+  const path = usePathname();
   const slugs = useComparisonSlugs();
-  if (slugs.length === 0) return null;
+  const [dismissed, setDismissed] = useState("");
+  const href = comparisonHref(slugs);
+  if (!slugs.length || dismissed === href || !/^\/(catalog|favorites|product\/[^/]+)?\/?$/.test(path)) return null;
 
-  const href = `/compare?models=${encodeURIComponent(slugs.join(","))}`;
   return (
-    <div className="fixed inset-x-0 bottom-4 z-40 px-4">
-      <div className="mx-auto flex max-w-lg items-center justify-between gap-3 rounded-2xl border border-zinc-200 bg-white/95 px-4 py-3 shadow-xl backdrop-blur">
-        <div>
-          <div className="text-sm font-semibold text-foreground">Сравнение</div>
-          <div className="text-xs text-zinc-500">Выбрано моделей: {slugs.length} из 3</div>
-        </div>
-        <Link href={href} className="rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-brand-dark">
-          {slugs.length < 2 ? "Добавить ещё" : "Сравнить"}
-        </Link>
-      </div>
-    </div>
+    <aside aria-label="Сравнение" className={styles.tray} data-product={path.startsWith("/product/")}>
+      <span aria-live="polite">В сравнении {slugs.length} из {MAX_COMPARISON_ITEMS}</span>
+      <Link href={href} prefetch={false}>{slugs.length < 2 ? "Добавить ещё" : "Сравнить"}</Link>
+      <button type="button" onClick={() => setDismissed(href)} aria-label="Скрыть панель сравнения"><CloseIcon /></button>
+    </aside>
   );
 }

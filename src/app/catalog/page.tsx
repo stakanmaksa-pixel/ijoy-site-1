@@ -1,220 +1,85 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { ProductCard } from "@/components/ProductCard";
-import { PageHero } from "@/components/PageHero";
-import { StorePhone } from "@/components/StorePhone";
+import { CallbackForm } from "@/components/CallbackForm";
 import { CatalogAutoForm } from "@/components/CatalogAutoForm";
-import { colorLabel } from "@/lib/colorSwatch";
-import { gamingLifestyleAxisLabel, isGamingLifestyleCategory } from "@/lib/catalogAxes";
-import {
-  getCategoriesWithCounts,
-  getCatalogFilterOptions,
-  getDistinctBrands,
-  getPublishedProducts,
-} from "@/lib/catalog";
+import { getCategoriesWithCounts, getCatalogResults } from "@/lib/catalog";
+import { byPrice, catalogHref, readCatalogQuery } from "@/lib/catalogFiltering";
+import styles from "./catalog.module.css";
 
-export const metadata: Metadata = {
-  title: "Каталог",
-};
+export const metadata: Metadata = { title: "Каталог" };
 
-function toSingle(value: string | string[] | undefined) {
-  return Array.isArray(value) ? value[0] : value;
-}
-function toList(value: string | string[] | undefined) { return (Array.isArray(value) ? value : value ? [value] : []).filter(Boolean); }
+// Keep long categories navigable without hydrating hundreds of card actions.
+const pageSize = 36;
 
-export default async function CatalogPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const params = await searchParams;
-  const categorySlug = toSingle(params.category);
-  const brand = toList(params.brand);
-  const productSlug = toList(params.product);
-  const memory = toList(params.memory);
-  const color = toList(params.color);
-  const region = toList(params.region);
-  const onlyInStock = toSingle(params.inStock) === "1";
-  const minPrice = toSingle(params.minPrice);
-  const maxPrice = toSingle(params.maxPrice);
-  const search = toSingle(params.q);
-
-  const [categories, brands, products, modelOptions, attributeOptions] = await Promise.all([
-    getCategoriesWithCounts(),
-    getDistinctBrands(categorySlug || undefined),
-    getPublishedProducts({
-      categorySlug: categorySlug || undefined,
-      brand: brand.length ? brand : undefined,
-      productSlug: productSlug.length ? productSlug : undefined,
-      memory: memory.length ? memory : undefined,
-      color: color.length ? color : undefined,
-      region: region.length ? region : undefined,
-      onlyInStock,
-      minPrice: minPrice ? Number(minPrice) : undefined,
-      maxPrice: maxPrice ? Number(maxPrice) : undefined,
-      search: search || undefined,
-    }),
-    getCatalogFilterOptions({
-      categorySlug: categorySlug || undefined,
-      brand: brand.length ? brand : undefined,
-    }),
-    getCatalogFilterOptions({
-      categorySlug: categorySlug || undefined,
-      brand: brand.length ? brand : undefined,
-      productSlug: productSlug.length ? productSlug : undefined,
-    }),
+export default async function CatalogPage({ searchParams }: PageProps<"/catalog">) {
+  const { filters, sort, page } = readCatalogQuery(await searchParams);
+  const [categories, { products, index }] = await Promise.all([
+    getCategoriesWithCounts(), getCatalogResults(filters),
   ]);
-  const isWatchCategory = categorySlug === "chasy";
-  const isGamingLifestyle = isGamingLifestyleCategory(categorySlug);
-  const showAllSamsungModels = categorySlug === "telefony" && brand.includes("Samsung");
+  if (sort) products.sort(byPrice(sort));
+  else products.sort((a, b) => Number(a.minPrice == null) - Number(b.minPrice == null)
+    || Number(b.hasStock) - Number(a.hasStock));
+  const category = categories.find(c => c.slug === filters.categorySlug);
+  const { search } = filters;
+  const pageCount = Math.ceil(products.length / pageSize);
+  const currentPage = Math.min(page, pageCount || 1);
+  const heading = search ? "Результаты поиска" : category?.name ?? "Каталог";
+  const request = catalogHref(filters, sort, currentPage);
+  const reset = catalogHref({ categorySlug: category?.slug });
+  const showCategories = request === "/catalog";
 
   return (
-    <div>
-      <PageHero title="Каталог Гаджетов Айджой" highlight="Гаджетов" />
-
-      <div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6">
-        {search && (
-          <p className="mb-6 text-sm text-zinc-500">
-            Результаты поиска по запросу «{search}» — {products.length}{" "}
-            {products.length === 1 ? "товар" : "товаров"}.{" "}
-            <a href="/catalog" className="text-accent hover:underline">
-              Сбросить
-            </a>
-          </p>
+    <div className={`shop-wrap ${styles.page}`}>
+      {showCategories ? (
+        <nav id="categories" aria-label="Все категории" className={styles.categories}>
+          <div className={styles.categoriesHeading}>
+            <h2>Все категории</h2>
+            <Link href="/catalog#products">К товарам</Link>
+          </div>
+          <div className={styles.categoryGrid}>
+            {categories.filter(c => c.productCount > 0).map(c => (
+              <Link key={c.id} href={catalogHref({ categorySlug: c.slug })} prefetch={false}>
+                <span>{c.name}</span><span>{c.productCount}</span>
+              </Link>
+            ))}
+          </div>
+        </nav>
+      ) : (
+        <nav aria-label="Хлебные крошки" className={styles.breadcrumbs}>
+          <Link href="/">Главная</Link>
+          <span aria-hidden="true">/</span>
+          <Link href="/catalog#categories">Каталог</Link>
+          {category && search && <><span aria-hidden="true">/</span><Link href={reset}>{category.name}</Link></>}
+        </nav>
+      )}
+      <CatalogAutoForm key={request} heading={heading} count={products.length}
+        filters={filters} sort={sort} index={index}>
+        {products.length ? (
+          <div className={styles.grid}>
+            {products.slice((currentPage - 1) * pageSize, currentPage * pageSize).map(product => (
+              <ProductCard key={product.id} {...product} singleResult={products.length === 1} />
+            ))}
+          </div>
+        ) : (
+          <div className={styles.empty}>
+            <h2>Ничего не найдено</h2>
+            <p>{search
+              ? "Проверьте название или попробуйте указать только модель."
+              : "Попробуйте убрать часть фильтров или расширить диапазон цен."}</p>
+            <Link href={reset}>{search ? "Сбросить поиск" : "Сбросить фильтры"}</Link>
+          </div>
         )}
-
-        <div className="grid min-w-0 grid-cols-1 gap-6 md:grid-cols-[220px_minmax(0,1fr)]">
-          <aside className="min-w-0">
-            <CatalogAutoForm>
-              {search && <input type="hidden" name="q" value={search} />}
-              <div>
-                <div className="mb-3 text-sm font-medium text-foreground">
-                  Категория
-                </div>
-                <div className="flex flex-col gap-1.5 text-sm">
-                  <label className="flex cursor-pointer items-center gap-2 rounded-full px-1 py-1 text-zinc-600 has-[:checked]:text-accent">
-                    <input
-                      type="radio"
-                      name="category"
-                      value=""
-                      defaultChecked={!categorySlug}
-                      className="accent-accent"
-                    />
-                    Все категории
-                  </label>
-                  {categories.map((c) => (
-                    <label
-                      key={c.id}
-                      className="flex cursor-pointer items-center gap-2 rounded-full px-1 py-1 text-zinc-600 has-[:checked]:text-accent"
-                    >
-                      <input
-                        type="radio"
-                        name="category"
-                        value={c.slug}
-                        defaultChecked={categorySlug === c.slug}
-                        className="accent-accent"
-                      />
-                      {c.name} ({c.productCount})
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              {brands.length > 0 && (
-                <div>
-                  <div className="mb-3 text-sm font-medium text-foreground">Бренд</div>
-                  <div className="space-y-2">{brands.map((b) => <label key={b} className="flex cursor-pointer items-center gap-2 text-sm text-zinc-700"><input type="checkbox" name="brand" value={b} defaultChecked={brand.includes(b)} className="h-4 w-4 accent-accent" />{b}</label>)}</div>
-                </div>
-              )}
-
-              {modelOptions.products.length > 1 && (
-                <div>
-                  <div className="mb-3 text-sm font-medium text-foreground">Модель</div>
-                  <div className={showAllSamsungModels ? "space-y-2" : "scrollbar-none max-h-52 space-y-2 overflow-y-auto pr-1"}>{modelOptions.products.map((product) => <label key={product.slug} className="flex cursor-pointer items-center gap-2 text-sm text-zinc-700"><input type="checkbox" name="product" value={product.slug} defaultChecked={productSlug.includes(product.slug)} className="h-4 w-4 accent-accent" />{product.name}</label>)}</div>
-                </div>
-              )}
-
-              {attributeOptions.memory.length > 0 && (
-                <div>
-                  <label className="mb-3 block text-sm font-medium text-foreground">{isWatchCategory ? "Размер корпуса" : isGamingLifestyle ? gamingLifestyleAxisLabel("memory", attributeOptions.memory, categorySlug) : "Память"}</label>
-                  <div className="space-y-2">{attributeOptions.memory.map((value) => <label key={value} className="flex cursor-pointer items-center gap-2 text-sm text-zinc-700"><input type="checkbox" name="memory" value={value} defaultChecked={memory.includes(value)} className="h-4 w-4 accent-accent" />{value}</label>)}</div>
-                </div>
-              )}
-
-              {attributeOptions.colors.length > 0 && (
-                <div>
-                  <label className="mb-3 block text-sm font-medium text-foreground">{isWatchCategory ? "Цвет корпуса" : isGamingLifestyle ? gamingLifestyleAxisLabel("color", attributeOptions.colors, categorySlug) : "Цвет"}</label>
-                  <div className="space-y-2">{attributeOptions.colors.map((value) => <label key={value} className="flex cursor-pointer items-center gap-2 text-sm text-zinc-700"><input type="checkbox" name="color" value={value} defaultChecked={color.includes(value)} className="h-4 w-4 accent-accent" />{colorLabel(value)}</label>)}</div>
-                </div>
-              )}
-
-              {attributeOptions.regions.length > 0 && (
-                <div>
-                  <label className="mb-3 block text-sm font-medium text-foreground">{isWatchCategory ? "Ремешок" : isGamingLifestyle ? gamingLifestyleAxisLabel("region", attributeOptions.regions, categorySlug) : "Регион / SIM"}</label>
-                  <div className="max-h-52 space-y-2 overflow-y-auto pr-1">{attributeOptions.regions.map((value) => <label key={value} className="flex cursor-pointer items-center gap-2 text-sm text-zinc-700"><input type="checkbox" name="region" value={value} defaultChecked={region.includes(value)} className="h-4 w-4 accent-accent" />{value}</label>)}</div>
-                </div>
-              )}
-
-              <div>
-                <div className="mb-3 text-sm font-medium text-foreground">
-                  Цена, ₽
-                </div>
-                <div className="flex gap-2">
-                  <input
-                    type="number"
-                    name="minPrice"
-                    placeholder="от"
-                    defaultValue={minPrice || ""}
-                    className="w-full rounded-full border border-zinc-300 px-4 py-2.5 text-sm focus:border-accent focus:outline-none"
-                  />
-                  <input
-                    type="number"
-                    name="maxPrice"
-                    placeholder="до"
-                    defaultValue={maxPrice || ""}
-                    className="w-full rounded-full border border-zinc-300 px-4 py-2.5 text-sm focus:border-accent focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <label className="flex cursor-pointer items-center gap-2 text-sm text-zinc-700">
-                <input type="checkbox" name="inStock" value="1" defaultChecked={onlyInStock} className="h-4 w-4 accent-accent" />
-                Только в наличии
-              </label>
-
-              <a href="/catalog" className="text-center text-sm text-zinc-500 hover:text-accent">Сбросить фильтры</a>
-            </CatalogAutoForm>
-          </aside>
-
-          <section className="min-w-0">
-            {products.length === 0 ? (
-              <p className="text-sm text-zinc-500">
-                По вашему запросу ничего не найдено.
-              </p>
-            ) : (
-              <div className="catalog-product-grid">
-                {products.map((p) => (
-                  <ProductCard
-                    key={p.id}
-                    name={p.name}
-                    slug={p.slug}
-                    brand={p.brand}
-                    minPrice={p.minPrice}
-                    hasStock={p.hasStock}
-                    defaultVariantId={p.defaultVariantId}
-                    coverImage={p.coverImage}
-                    cardVariantId={p.cardVariantId}
-                    exactPrice={p.exactPrice}
-                  />
-                ))}
-              </div>
-            )}
-          </section>
-        </div>
-
-        <div className="mt-20">
-          <StorePhone label="Подобрать технику" />
-        </div>
-      </div>
+        {pageCount > 1 && (
+          <nav aria-label="Страницы каталога" className={styles.pages}>
+            {Array.from({ length: pageCount }, (_, i) => i + 1).map(n => (
+              <Link key={n} prefetch={false} href={catalogHref(filters, sort, n)}
+                aria-current={n === currentPage ? "page" : undefined} aria-label={`Страница ${n}`}>{n}</Link>
+            ))}
+          </nav>
+        )}
+      </CatalogAutoForm>
+      <CallbackForm title="Помочь с выбором?" source="Не нашли нужный гаджет" />
     </div>
   );
 }

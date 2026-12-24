@@ -1,53 +1,40 @@
 import Link from "next/link";
 import { NAV_LINKS } from "@/lib/nav";
-import { CONTACTS, FOUNDED_YEAR } from "@/lib/contacts";
+import { CONTACTS, FOUNDED_YEAR, MESSENGERS, STORE_ADDRESS, STORE_HOURS } from "@/lib/contacts";
 import { Logo } from "@/components/Logo";
-
 
 export function Footer() {
   return (
-    <footer className="bg-brand-dark text-white">
-      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
-        <div className="space-y-3">
+    <footer className="bg-brand-dark pt-9 pb-24 text-sm text-(--muted) wrap-anywhere sm:pt-12 md:pb-10 [&_a:hover]:text-accent [&_a:hover]:underline [&_a]:underline-offset-4 [&_nav_a]:inline-flex [&_nav_a]:min-h-11 [&_nav_a]:items-center">
+      <div className="shop-wrap">
+        <div className="grid gap-8 md:grid-cols-[1.4fr_1fr_1fr] lg:gap-14">
           <div>
-            <a
-              href={CONTACTS.phoneHref}
-              className="mt-2 block font-display text-2xl font-semibold text-accent transition-colors hover:text-white sm:text-3xl"
-            >
-              {CONTACTS.phone}
-            </a>
-
-            <div className="mt-5 text-sm text-white/70">
-              <p>г. Москва, Багратионовский проезд, 7к2</p>
-              <p>Пн–Вс. с 10:00 до 21:00</p>
+            <Logo className="mb-4 min-h-11 w-fit" />
+            <a className="inline-flex min-h-11 items-center text-xl font-semibold text-foreground sm:text-2xl"
+              href={CONTACTS.phoneHref}>{CONTACTS.phone}</a>
+            <p className="mt-3 leading-relaxed">{STORE_ADDRESS}</p>
+            <p className="mt-1">Ежедневно {STORE_HOURS}</p>
+          </div>
+          <nav aria-label="Магазин">
+            <h2 className="mb-2 text-base font-semibold text-foreground">Магазин</h2>
+            <div className="grid grid-cols-2 gap-x-4 md:grid-cols-1 lg:grid-cols-2">
+              <Link href="/catalog">Каталог</Link>
+              {NAV_LINKS.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}
             </div>
-          </div>
-
-        </div>
-
-        <div className="mt-10 border-t border-white/10 pt-8">
-          <div className="flex flex-wrap items-center justify-between gap-6">
-            <Logo variant="light" />
-            <nav className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/70">
-              <Link href="/legal/privacy" className="hover:text-accent">Политика конфиденциальности</Link>
-              {NAV_LINKS.map((link) => (
-                <Link key={link.href} href={link.href} className="transition-colors hover:text-accent">
-                  {link.label}
-                </Link>
+          </nav>
+          <nav aria-label="Telegram">
+            <h2 className="mb-2 text-base font-semibold text-foreground">На связи</h2>
+            <div className="grid">
+              {MESSENGERS.map(m => (
+                <a key={m.href} href={m.href} target="_blank" rel="noopener noreferrer">{m.label}</a>
               ))}
-              <a href={CONTACTS.telegramChatUrl} className="transition-colors hover:text-accent">
-                Чат для заказов в Telegram
-              </a>
-              <a href={CONTACTS.telegramChannelUrl} className="transition-colors hover:text-accent">
-                Канал Айджой в Telegram
-              </a>
-            </nav>
-          </div>
+            </div>
+          </nav>
         </div>
-      </div>
-
-      <div className="border-t border-white/10 px-4 py-4 text-center text-xs text-white/50 sm:px-6">
-        © {FOUNDED_YEAR}–{new Date().getFullYear()} «Айджой». Все права защищены.
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-(--line) pt-4 sm:mt-8">
+          <Link className="inline-flex min-h-11 items-center" href="/legal/privacy">Политика конфиденциальности</Link>
+          <p>© {FOUNDED_YEAR}–{new Date().getFullYear()} «Айджой». Все права защищены.</p>
+        </div>
       </div>
     </footer>
   );

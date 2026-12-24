@@ -1,36 +1,23 @@
-// Три карточки "как это работает" с кнопкой-якорем на форму заявки ниже
-// по странице — тот же паттерн, что на реальных страницах Доставки/
-// Trade-In/Гарантии на Тильде.
 export function InfoCards({
-  items,
-  ctaLabel,
-  ctaHref,
+  title, items, ctaLabel, ctaHref,
 }: {
+  title: string;
   items: { title: string; text: string }[];
   ctaLabel: string;
   ctaHref: string;
 }) {
   return (
-    <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-3">
-      {items.map((item) => (
-        <div
-          key={item.title}
-          className="flex flex-col rounded-2xl border border-zinc-200 p-6"
-        >
-          <div className="font-display text-lg font-medium text-foreground">
-            {item.title}
+    <section className="shop-panel p-5 sm:p-8">
+      <h2 className="font-display text-xl font-medium text-balance tracking-tight sm:text-2xl">{title}</h2>
+      <dl className="mt-1 mb-2 divide-y divide-(--line)">
+        {items.map(item => (
+          <div key={item.title} className="py-4">
+            <dt className="font-semibold">{item.title}</dt>
+            <dd className="mt-1 max-w-[64ch] leading-relaxed text-(--muted)">{item.text}</dd>
           </div>
-          <p className="mt-3 flex-1 text-sm leading-6 text-zinc-600">
-            {item.text}
-          </p>
-          <a
-            href={ctaHref}
-            className="mt-5 inline-flex items-center justify-center rounded-full bg-brand px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-brand-dark"
-          >
-            {ctaLabel}
-          </a>
-        </div>
-      ))}
-    </div>
+        ))}
+      </dl>
+      <a className="shop-primary w-full sm:w-auto" href={ctaHref}>{ctaLabel}</a>
+    </section>
   );
 }

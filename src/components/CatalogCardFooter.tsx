@@ -1,18 +1,53 @@
+import Link from "next/link";
 import { CartButton } from "@/components/CartButton";
-import { PRICE_ON_REQUEST } from "@/lib/format";
+import { CatalogInquiry } from "@/components/CatalogInquiry";
+import { formatPrice } from "@/lib/format";
+import { variantLabel } from "@/lib/variantLabels";
 
-/** Общая нижняя часть карточки модели и конкретной модификации. */
-export function CatalogCardFooter({ priceLabel, variantId, canBuy, inStock }: {
-  priceLabel: string;
-  variantId: string | null;
-  canBuy: boolean;
+export type CardConfiguration = {
+  id: string;
+  price: number | null;
   inStock: boolean;
+  memory: string | null;
+  color: string | null;
+  region: string | null;
+};
+
+const action = "flex min-h-11 w-full max-w-[320px] items-center justify-center rounded-xl px-1.5 py-2 text-center text-sm leading-tight font-semibold transition-colors @[212px]:text-[15px]";
+const primary = action + " bg-accent text-(--on-accent) hover:bg-(--accent-hover)";
+const secondary = action + " bg-(--selected) text-accent hover:bg-accent hover:text-(--on-accent) hover:shadow-(--lime-edge)";
+
+export function CatalogCardFooter({ href, name, slug, price, hasStock, exactPrice, configuration }: {
+  href: string; name: string; slug: string; price: number | null;
+  hasStock: boolean; exactPrice: boolean; configuration?: CardConfiguration | null;
 }) {
-  return <div className="mt-auto pt-3">
-    <div className="flex min-h-8 flex-col items-center justify-center gap-1 text-center">
-      <span className="text-base font-semibold text-foreground">{priceLabel}</span>
-      {!inStock && priceLabel !== PRICE_ON_REQUEST && <span className="text-xs text-zinc-400">{PRICE_ON_REQUEST}</span>}
+  const priced = price != null && price > 0;
+  const details = exactPrice && configuration && (configuration.memory || configuration.color || configuration.region)
+    ? variantLabel(configuration, slug)
+    : null;
+  return (
+    <div className="flex flex-col items-center px-2.5 pb-3 @[212px]:px-4 @[212px]:pb-4">
+      {details && !name.includes(details) && <p className="mb-1.5 text-center text-sm leading-snug wrap-anywhere text-(--card-muted)">{details}</p>}
+      <div className="flex min-h-7 items-center">
+        {priced
+          ? <p className="text-[17px] font-bold tabular-nums @[212px]:text-[21px]">
+              {!exactPrice && <span className="text-sm font-medium">от </span>}{formatPrice(price)}
+            </p>
+          : <p className="text-sm font-medium text-(--card-muted) @[212px]:text-base">Цена по запросу</p>}
+      </div>
+      <p className={`mb-3 min-h-5 text-sm ${hasStock ? "font-medium text-(--page)" : "text-(--card-muted)"}`}>
+        {hasStock ? "В наличии" : "Нет в наличии"}
+      </p>
+      {!priced && configuration ? (
+        <CatalogInquiry className={secondary} name={name} slug={slug} configuration={configuration} showProductLink={!exactPrice} />
+      ) : priced && exactPrice && hasStock && configuration?.inStock && configuration.price === price ? (
+        <CartButton variantId={configuration.id} compact className={primary} />
+      ) : (
+        <Link prefetch={false} href={!priced ? href + (href.includes("?") ? "&" : "?") + "request=price" : href}
+          className={priced && hasStock ? primary : secondary}>
+          {!priced ? "Уточнить цену" : exactPrice ? "Подробнее" : "Выбрать вариант"}
+        </Link>
+      )}
     </div>
-    {variantId && canBuy && <CartButton variantId={variantId} compact className="mt-3 min-h-10 w-full" />}
-  </div>;
+  );
 }

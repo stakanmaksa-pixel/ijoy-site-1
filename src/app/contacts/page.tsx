@@ -1,37 +1,30 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/PageHero";
-import { CONTACTS } from "@/lib/contacts";
+import { CONTACTS, MESSENGERS, STORE_ADDRESS, STORE_HOURS } from "@/lib/contacts";
 
 export const metadata: Metadata = { title: "Контакты" };
 
-
 export default function ContactsPage() {
   return (
-    <div>
-      <PageHero title="Контакты Магазина Айджой" highlight="Магазина" />
-
-      <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-        <a
-          href={CONTACTS.phoneHref}
-          className="mt-2 block font-display text-2xl font-semibold text-accent transition-colors hover:text-brand sm:text-3xl"
-        >
-          {CONTACTS.phone}
-        </a>
-
-        <div className="mt-5 text-sm text-zinc-500">
-          <p>г. Москва, Багратионовский проезд, 7к2</p>
-          <p>Работаем каждый день с 10:00 до 21:00</p>
-        </div>
-
-        <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
-          <a href={CONTACTS.telegramChatUrl} className="underline underline-offset-4 hover:text-brand">
-            Чат для заказов в Telegram
-          </a>
-          <a href={CONTACTS.telegramChannelUrl} className="underline underline-offset-4 hover:text-brand">
-            Канал Айджой в Telegram
-          </a>
-        </div>
+    <>
+      <PageHero title="Контакты" />
+      <div className="shop-wrap shop-panel mb-10 grid items-start gap-8 p-5 wrap-anywhere sm:mb-14 sm:p-8 lg:grid-cols-2 lg:gap-14">
+        <address className="not-italic">
+          <a className="inline-flex min-h-11 items-center text-xl font-bold tracking-tight hover:underline sm:text-3xl"
+            href={CONTACTS.phoneHref}>{CONTACTS.phone}</a>
+          <p className="mt-4 text-balance leading-relaxed">{STORE_ADDRESS}</p>
+          <p className="mt-1 text-(--muted)">Ежедневно {STORE_HOURS}</p>
+        </address>
+        <nav className="divide-y divide-(--line)" aria-label="Telegram">
+          {MESSENGERS.map(m => (
+            <a key={m.href} href={m.href} target="_blank" rel="noopener noreferrer"
+              className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
+              <span className="font-semibold">{m.label}</span>
+              <span className="text-sm text-(--card-muted)">{m.value}</span>
+            </a>
+          ))}
+        </nav>
       </div>
-    </div>
+    </>
   );
 }

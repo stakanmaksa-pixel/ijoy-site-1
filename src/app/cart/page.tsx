@@ -3,33 +3,40 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { PageHero } from "@/components/PageHero";
-import { StorePhone } from "@/components/StorePhone";
 import { removeFromCart, setCartQuantity, useCart } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
+import { variantLabel } from "@/lib/variantLabels";
+import { OrderContacts } from "@/components/ProductOrder";
+import { ShopIcon } from "@/components/ShopIcon";
+import { ProductPhoto } from "@/components/ProductPhoto";
+import { ProductPlaceholder } from "@/components/ProductPlaceholder";
 
 type CartItem = {
   variantId: string; memory: string | null; color: string | null; region: string | null;
   price: number | null; inStock: boolean; productSlug: string; productName: string; brand: string | null; imageUrl: string | null;
 };
 
-const label = (item: CartItem) => [item.memory, item.color, item.region].filter(Boolean).join(" · ") || "Стандарт";
-
 export default function CartPage() {
   const lines = useCart();
   const idsKey = lines.map((line) => line.variantId).join(",");
-  const [items, setItems] = useState<CartItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [snapshot, setSnapshot] = useState<{ key: string; items: CartItem[]; error: boolean }>({ key: "", items: [], error: false });
+  const items = snapshot.key === idsKey ? snapshot.items : [];
+  const loading = Boolean(idsKey && snapshot.key !== idsKey);
+
   useEffect(() => {
     let cancelled = false;
-    if (!idsKey) { setItems([]); setLoading(false); return; }
-    setLoading(true);
-    fetch(`/api/cart?ids=${encodeURIComponent(idsKey)}`).then((res) => res.json()).then((data) => {
-      if (!cancelled) setItems(data.items ?? []);
-    }).catch(() => { if (!cancelled) setItems([]); }).finally(() => { if (!cancelled) setLoading(false); });
+    if (!idsKey) return;
+    fetch(`/api/cart?ids=${encodeURIComponent(idsKey)}`).then((res) => {
+      if (!res.ok) throw new Error("cart_unavailable");
+      return res.json();
+    }).then((data) => {
+      if (!cancelled) setSnapshot({ key: idsKey, items: data.items ?? [], error: false });
+    }).catch(() => { if (!cancelled) setSnapshot({ key: idsKey, items: [], error: true }); });
     return () => { cancelled = true; };
   }, [idsKey]);
 
   const lineById = new Map(lines.map((line) => [line.variantId, line]));
+  const unavailable = items.filter((item) => !item.inStock || !item.price || item.price <= 0);
   const total = items.reduce((sum, item) => sum + (item.price ?? 0) * (lineById.get(item.variantId)?.quantity ?? 0), 0);
   const itemCount = lines.reduce((sum, line) => sum + line.quantity, 0);
   const itemWord = itemCount % 10 === 1 && itemCount % 100 !== 11
@@ -38,25 +45,91 @@ export default function CartPage() {
       ? "товара"
       : "товаров";
 
-  return <div>
-    <PageHero title="Корзина Айджой" highlight="Корзина" />
-    <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-      {loading ? <p className="text-sm text-zinc-500">Загружаем корзину…</p> : items.length === 0 ? <section className="rounded-3xl border border-zinc-200 bg-zinc-50 px-6 py-12 text-center sm:px-10"><div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-2xl shadow-sm">🛍️</div><h2 className="mt-5 font-display text-2xl font-semibold text-foreground">Корзина пока пуста</h2><p className="mx-auto mt-2 max-w-md text-sm leading-6 text-zinc-600">Добавьте понравившийся гаджет — здесь можно будет выбрать количество и уточнить заказ по телефону.</p><Link href="/catalog" className="mt-6 inline-flex rounded-full bg-brand px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-dark">Вернуться в каталог</Link></section> : <div className="grid gap-8 lg:grid-cols-[1fr_360px]">
-        <section className="space-y-3">
-          {items.map((item) => {
+  const missing = lines.filter(line => !items.some(item => item.variantId === line.variantId));
+  const needsCheck = Boolean(unavailable.length || missing.length);
+  const message = missing.length ? undefined : [
+    "Здравствуйте!",
+    needsCheck ? "Подскажите, пожалуйста, цены и наличие." : "Хочу оформить заказ.",
+    ...items.map(item => {
+      const quantity = lineById.get(item.variantId)?.quantity ?? 1;
+      return `${item.productName} · ${variantLabel(item)} — ${quantity} шт.`;
+    }),
+  ].join("\n");
+
+  return <>
+    <PageHero title="Корзина" />
+    <div className="shop-wrap pb-12">
+      {snapshot.key === idsKey && snapshot.error ? (
+        <p role="alert" className="rounded-2xl bg-(--surface) p-5 text-(--error)">Не удалось загрузить товары. Корзина сохранена в браузере. Обновите страницу, чтобы попробовать ещё раз.</p>
+      ) : loading ? <p role="status">Загружаем корзину…</p> : !lines.length ? (
+        <section className="shop-panel px-5 py-12 text-center">
+          <div className="mb-5 flex justify-center"><ShopIcon name="cart" size={40} /></div>
+          <h2 className="font-display text-xl font-medium">Корзина пока пуста</h2>
+          <p className="mt-2 text-(--muted)">Выберите устройство и добавьте нужную комплектацию.</p>
+          <Link href="/catalog" className="shop-primary mt-6">В каталог</Link>
+        </section>
+      ) : <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(365px,1fr)] lg:gap-7">
+        <section className="min-w-0 space-y-4" aria-label="Выбранные товары">
+          {items.map(item => {
             const quantity = lineById.get(item.variantId)?.quantity ?? 1;
-            return <article key={item.variantId} className="flex gap-4 rounded-2xl border border-zinc-200 p-3 sm:p-4">
-              <Link href={`/product/${item.productSlug}?variant=${item.variantId}`} className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-zinc-50">{item.imageUrl ? <img src={item.imageUrl} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain" /> : <span className="text-xs text-zinc-400">Фото</span>}</Link>
-              <div className="min-w-0 flex-1"><div className="text-xs uppercase tracking-wide text-zinc-400">{item.brand}</div><Link href={`/product/${item.productSlug}?variant=${item.variantId}`} className="font-medium text-foreground hover:text-accent">{item.productName}</Link><div className="mt-1 text-sm text-zinc-500">{label(item)}</div>{(!item.inStock || item.price == null) && <div className="mt-1 text-xs text-[#d86451]">Эту позицию сейчас можно уточнить по телефону.</div>}<div className="mt-3 flex flex-wrap items-center justify-between gap-3"><div className="flex items-center rounded-full border border-zinc-200"><button type="button" onClick={() => setCartQuantity(item.variantId, quantity - 1)} className="px-3 py-1.5 text-lg text-zinc-600">−</button><span className="min-w-8 text-center text-sm">{quantity}</span><button type="button" onClick={() => setCartQuantity(item.variantId, quantity + 1)} className="px-3 py-1.5 text-lg text-zinc-600">+</button></div><div className="flex items-center gap-4"><span className="font-semibold">{item.price != null ? formatPrice(item.price * quantity) : "Уточняйте у менеджера"}</span><button type="button" onClick={() => removeFromCart(item.variantId)} className="text-sm text-zinc-500 hover:text-[#f95d51]">Удалить</button></div></div></div>
+            const href = "/product/" + item.productSlug + "?variant=" + encodeURIComponent(item.variantId);
+            return <article key={item.variantId} className="grid grid-cols-[25%_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-[20px] shop-card p-4 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-x-6 sm:p-6">
+              <Link href={href} aria-label={item.productName} className="shop-photo relative aspect-square sm:row-span-2">
+                {item.imageUrl ? <ProductPhoto src={item.imageUrl} alt="" slug={item.productSlug} region={item.region} /> : <ProductPlaceholder slug={item.productSlug} compact />}
+              </Link>
+              <div className="min-w-0 wrap-anywhere">
+                <h2 className="-mt-2 text-[17px] leading-tight font-bold sm:text-xl"><Link href={href} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{item.productName}</Link></h2>
+                <p className="text-sm text-(--card-muted)">{variantLabel(item)}</p>
+                {!item.inStock && <p className="mt-1 text-sm font-semibold text-(--page)">Нет в наличии</p>}
+                <Link href={href + "&edit=" + encodeURIComponent(item.variantId)} className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4 hover:decoration-2">
+                  Изменить вариант
+                </Link>
+              </div>
+              <div className="col-span-2 flex flex-wrap items-center justify-between gap-1 border-t border-(--page)/20 pt-3 sm:col-span-1">
+                <div data-quantity className="inline-flex items-center rounded-xl bg-(--page) text-foreground">
+                  <button type="button" className="size-11 text-xl hover:text-accent disabled:opacity-40" aria-label="Уменьшить количество"
+                    disabled={quantity <= 1} onClick={() => setCartQuantity(item.variantId, quantity - 1)}>−</button>
+                  <span className="min-w-5 text-center font-semibold tabular-nums" aria-live="polite">{quantity}</span>
+                  <button type="button" className="size-11 text-xl hover:text-accent disabled:opacity-40" aria-label="Увеличить количество"
+                    disabled={quantity >= 20} onClick={() => setCartQuantity(item.variantId, quantity + 1)}>+</button>
+                </div>
+                <strong className="ml-auto text-base tabular-nums sm:text-xl">{item.price && item.price > 0 ? formatPrice(item.price * quantity) : "Цена по запросу"}</strong>
+                <button type="button" aria-label={"Удалить " + item.productName}
+                  className="flex size-11 items-center justify-center text-(--card-muted) hover:text-(--page) sm:ml-3" onClick={() => removeFromCart(item.variantId)}>
+                  <ShopIcon name="trash" size={20} />
+                </button>
+              </div>
             </article>;
           })}
+          {missing.map(line => <div key={line.variantId} className="shop-panel p-4">
+            <p data-feedback="error">Позиция недоступна или в корзине больше 50 разных товаров.</p>
+            <button type="button" className="min-h-11 font-semibold underline underline-offset-4" onClick={() => removeFromCart(line.variantId)}>Удалить из корзины</button>
+          </div>)}
+          <Link href="/catalog" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-accent hover:underline"><ShopIcon name="back" size={18} />Продолжить покупки</Link>
         </section>
-        <aside className="h-fit rounded-3xl border border-zinc-200 bg-white p-6 shadow-sm lg:sticky lg:top-28 sm:p-7">
-          <div className="flex items-end justify-between gap-4 border-b border-zinc-100 pb-5"><div><span className="font-display text-xl font-semibold">Итого</span><p className="mt-1 text-sm text-zinc-500">{itemCount} {itemWord} в корзине</p></div><span className="font-display text-2xl font-semibold text-brand">{formatPrice(total)}</span></div>
-          <div className="mt-4 grid gap-2 rounded-2xl bg-zinc-50 p-3 text-xs leading-5 text-zinc-600"><p><span className="font-semibold text-foreground">Самовывоз:</span> подтвердим наличие и время с менеджером.</p><p><span className="font-semibold text-foreground">Доставка:</span> адрес и точную стоимость согласуем по телефону.</p></div>
-          <div className="mt-5"><StorePhone label="Заказать по телефону" /></div>
+        <aside className="min-w-0 rounded-[20px] bg-(--surface) p-5 sm:p-7">
+          <h2 className="font-display text-xl font-medium">Оформление заказа</h2>
+          <div className="mt-5 flex flex-wrap items-baseline justify-between gap-2">
+            <span>{itemCount} {itemWord}</span>
+            <strong aria-live="polite" className="text-2xl tabular-nums">{needsCheck ? "Нужно уточнить" : formatPrice(total)}</strong>
+          </div>
+          <p className="mt-2 text-sm text-(--muted)">Доставка рассчитывается отдельно.</p>
+          <Link href="/delivery" className="inline-flex min-h-11 items-center text-sm font-medium text-accent underline underline-offset-4">
+            Условия получения
+          </Link>
+          {needsCheck && <p role="alert" className="mt-3 text-sm">
+            {missing.length
+              ? "Проверьте недоступные позиции. Чтобы скопировать весь список, удалите их из корзины."
+              : "Уточните у менеджера стоимость и доступность выбранных товаров."}
+          </p>}
+          <p className="my-4 text-sm leading-relaxed">
+            {missing.length
+              ? "Обсудите заказ с менеджером в Telegram или по телефону."
+              : "Скопируйте список и отправьте его менеджеру в Telegram или оформите заказ по телефону."}
+          </p>
+          <OrderContacts key={message} message={message} label="Скопировать список товаров" />
         </aside>
       </div>}
     </div>
-  </div>;
+  </>;
 }

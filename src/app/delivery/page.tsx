@@ -1,69 +1,68 @@
 import type { Metadata } from "next";
-import { PageHero, SectionKicker } from "@/components/PageHero";
+import Link from "next/link";
+import { PageHero } from "@/components/PageHero";
 import { InfoCards } from "@/components/InfoCards";
-import { StorePhone } from "@/components/StorePhone";
+import { CallbackForm } from "@/components/CallbackForm";
 import { FaqAccordion, type FaqItem } from "@/components/FaqAccordion";
+import { MOSCOW_DELIVERY } from "@/lib/contacts";
 
-export const metadata: Metadata = { title: "Доставка" };
+export const metadata: Metadata = { title: "Доставка и оплата" };
 
-// Реальные условия доставки Айджой (согласованы с владельцем 22.08.2026) —
-// заменяют временный текст-заглушку с Тильды.
-const STEPS = [
+const TERMS = [
   {
-    title: "Приём заказа",
-    text: "Заказы, оформленные до 19:00, отправляются в доставку в тот же день. Позже — на следующий.",
+    title: "В пределах МКАД — 800 ₽",
+    text: MOSCOW_DELIVERY,
   },
   {
-    title: "По Москве",
-    text: "В пределах МКАД — 800 ₽. За МКАД до ЦКАД — 1000 ₽ + 50 ₽ за каждый километр от МКАД.",
+    title: "От МКАД до ЦКАД",
+    text: "1 000 ₽ и ещё 50 ₽ за каждый километр от МКАД.",
   },
   {
-    title: "Срочная доставка",
-    text: "Доставим от 1 часа — точную стоимость и время уточняет менеджер индивидуально под ваш адрес.",
+    title: "Срочная доставка — от 1 часа",
+    text: "Менеджер рассчитает стоимость и уточнит время для вашего адреса.",
   },
 ];
 
 const FAQ_ITEMS: FaqItem[] = [
   {
-    question: "Сроки доставки",
-    answer:
-      "Заказ, оформленный до 19:00, доставим в тот же день. Точное время согласует менеджер после оформления.",
+    question: "Когда привезут заказ?",
+    answer: `${MOSCOW_DELIVERY} Более поздние заказы передаём в доставку на следующий день. Точное время согласует менеджер.`,
   },
   {
-    question: "Стоимость по Москве и области",
-    answer:
-      "В пределах МКАД — 800 ₽. От МКАД до ЦКАД — 1000 ₽ + 50 ₽ за каждый километр. Срочная доставка (от 1 часа) — индивидуально.",
+    question: "Можно забрать заказ самостоятельно?",
+    answer: "Да, вы можете забрать товар со склада. Менеджер согласует с вами место и время получения заказа.",
   },
   {
-    question: "Другие регионы и города",
-    answer:
-      "Доставка за пределами Москвы и Московской области оформляется через менеджера — способ и сроки уточняются при оформлении заказа.",
+    question: "Как получить заказ в другом регионе?",
+    answer: "Доставку за пределы Москвы и Московской области оформляет менеджер. Способ и сроки согласуем при оформлении заказа.",
   },
   {
-    question: "Гарантия",
-    answer:
-      "Убедитесь, что гарантия на технику начинается с момента доставки и что вы получили все необходимые документы.",
+    question: "Как оплатить заказ?",
+    answer: "Позвоните в магазин, чтобы подтвердить наличие, цену и время доставки. При получении можно расплатиться картой любого банка или наличными.",
+  },
+  {
+    question: "Что проверить при получении?",
+    answer: "Убедитесь, что гарантия на технику начинается с момента доставки и что вы получили все необходимые документы.",
   },
 ];
 
 export default function DeliveryPage() {
   return (
-    <div>
-      <PageHero title="Доставка Заказов Айджой" highlight="Заказов" />
-
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <SectionKicker lines={["Как это", "работает"]} />
-        <InfoCards items={STEPS} ctaLabel="Доставка заказов" ctaHref="#delivery-form" />
-
-        <div className="mt-16">
-          <div id="delivery-form"><StorePhone /></div>
+    <>
+      <PageHero title="Доставка и оплата" />
+      <div className="shop-wrap space-y-8 pb-12 sm:space-y-12 sm:pb-16">
+        <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-14">
+          <InfoCards title="Москва и область" items={TERMS} ctaLabel="Уточнить доставку" ctaHref="#delivery-form" />
+          <div className="lg:pt-7">
+            <FaqAccordion items={FAQ_ITEMS} />
+            <Link href="/warranty" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-accent hover:underline">
+              Возврат и гарантия
+            </Link>
+          </div>
         </div>
-
-        <div className="mt-20 max-w-3xl">
-          <SectionKicker lines={["Важно", "знать"]} />
-          <FaqAccordion items={FAQ_ITEMS} />
-        </div>
+        <CallbackForm id="delivery-form" title="Вопрос о доставке" source="Доставка заказов"
+          subtitle="Свяжитесь с менеджером, чтобы уточнить способ получения, сроки и стоимость доставки." />
       </div>
-    </div>
+    </>
   );
 }

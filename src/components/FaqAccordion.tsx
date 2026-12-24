@@ -1,47 +1,24 @@
-"use client";
-
-import { useState } from "react";
-
 export type FaqItem = { question: string; answer: string };
 
 export function FaqAccordion({ items }: { items: FaqItem[] }) {
-  // На реальном сайте все пункты аккордеона свёрнуты по умолчанию
-  // (aria-expanded="false" у каждого) — открываются только по клику.
-  const [openIndex, setOpenIndex] = useState<number | null>(null);
-
   return (
-    <div className="mt-8 flex flex-col divide-y divide-zinc-200 border-t border-zinc-200">
-      {items.map((item, i) => {
-        const isOpen = openIndex === i;
-        return (
-          <div key={item.question}>
-            <button
-              type="button"
-              onClick={() => setOpenIndex(isOpen ? null : i)}
-              className="flex w-full items-center justify-between gap-4 py-5 text-left"
-            >
-              <span className="flex items-baseline gap-3">
-                <span className="font-display text-sm text-accent">
-                  {i + 1}.
-                </span>
-                <span className="font-display text-base font-medium text-foreground">
-                  {item.question}
-                </span>
-              </span>
-              <span
-                className={`shrink-0 text-xl text-zinc-400 transition-transform ${isOpen ? "rotate-45" : ""}`}
-              >
-                +
-              </span>
-            </button>
-            {isOpen && (
-              <p className="pb-5 pl-9 pr-8 text-sm leading-6 text-zinc-600">
-                {item.answer}
-              </p>
-            )}
-          </div>
-        );
-      })}
-    </div>
+    <section>
+      <h2 className="mb-4 font-display text-xl font-medium tracking-tight sm:text-2xl">Частые вопросы</h2>
+      <div className="divide-y divide-(--line)">
+        {items.map(item => (
+          <details name="faq" key={item.question} className="group">
+            <summary className="flex min-h-14 list-none items-center justify-between gap-4 py-4 font-semibold hover:text-accent [&::-webkit-details-marker]:hidden">
+              {item.question}
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"
+                className="shrink-0 text-accent transition-transform group-open:rotate-180">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
+            <p className="max-w-[65ch] pb-5 leading-relaxed text-(--muted)">{item.answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
   );
 }

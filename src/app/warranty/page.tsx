@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { PageHero, SectionKicker } from "@/components/PageHero";
+import { PageHero } from "@/components/PageHero";
 import { InfoCards } from "@/components/InfoCards";
-import { StorePhone } from "@/components/StorePhone";
+import { WarrantyClaimForm } from "@/components/WarrantyClaimForm";
 import { FaqAccordion, type FaqItem } from "@/components/FaqAccordion";
 
 export const metadata: Metadata = { title: "Гарантия" };
@@ -47,26 +47,17 @@ const FAQ_ITEMS: FaqItem[] = [
 
 export default function WarrantyPage() {
   return (
-    <div>
-      <PageHero title="Гарантия Товаров Айджой" highlight="Товаров" />
-
-      <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <SectionKicker lines={["Как это", "работает"]} />
-        <InfoCards
-          items={INFO_CARDS}
-          ctaLabel="Гарантийный случай"
-          ctaHref="#warranty-form"
-        />
-
-        <div className="mt-16">
-          <div id="warranty-form"><StorePhone label="Вопрос по гарантии" /></div>
+    <>
+      <PageHero title="Гарантия" />
+      <div className="shop-wrap space-y-8 pb-12 sm:space-y-12 sm:pb-16">
+        <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-14">
+          <InfoCards title="Возврат и обслуживание" items={INFO_CARDS} ctaLabel="Вопрос по гарантии" ctaHref="#warranty-form" />
+          <div className="lg:pt-7">
+            <FaqAccordion items={FAQ_ITEMS} />
+          </div>
         </div>
-
-        <div className="mt-20 max-w-3xl">
-          <SectionKicker lines={["Важно", "знать"]} />
-          <FaqAccordion items={FAQ_ITEMS} />
-        </div>
+        <WarrantyClaimForm />
       </div>
-    </div>
+    </>
   );
 }

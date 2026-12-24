@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ReviewWidget } from "@/components/ReviewWidget";
+import { ExternalReviews } from "@/components/ExternalReviews";
 import { PageHero } from "@/components/PageHero";
 
 export const metadata: Metadata = { title: "Отзывы" };
@@ -14,25 +14,19 @@ const YANDEX_WIDGET_URL = `https://yandex.ru/maps-reviews-widget/${YANDEX_ORG_ID
 
 export default function ReviewsPage() {
   return (
-    <div>
-      <PageHero title="Отзывы Магазина Айджой" highlight="Магазина" />
-
-      <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-        <p className="text-sm leading-6 text-zinc-600">
-          Будем рады вашему отзыву на маркетплейсе — это помогает нам
-          становиться лучше и помогает другим покупателям сделать выбор.
-        </p>
-        <a
-          href={YANDEX_REVIEWS_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-6 inline-block rounded-full bg-brand px-6 py-3 font-display text-sm font-medium text-white transition-colors hover:bg-brand-dark"
-        >
-          Оставить отзыв на Яндекс Картах
-        </a>
-
-        <ReviewWidget src={YANDEX_WIDGET_URL} />
+    <>
+      <PageHero title="Отзывы" />
+      <div className="shop-wrap mb-10 sm:mb-14">
+        <div className="shop-panel flex flex-wrap items-center justify-between gap-5 p-5 sm:p-8">
+          <p className="max-w-[62ch] leading-relaxed">
+            Расскажите о покупке в «Айджой» на Яндекс Картах. Ваш отзыв поможет другим покупателям выбрать магазин.
+          </p>
+          <a href={YANDEX_REVIEWS_URL} target="_blank" rel="noopener noreferrer" className="shop-primary text-center">
+            Оставить отзыв на Яндекс Картах
+          </a>
+        </div>
+        <ExternalReviews url={YANDEX_WIDGET_URL} />
       </div>
-    </div>
+    </>
   );
 }

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="850" height="520" viewBox="7.5 16.05 85 52">
+  <title>Айджой</title>
+  <path d="M14.5 64.75V19.1Q14.5 16.25 17.35 16.25H82.65Q85.5 16.25 85.5 19.1V64.75ZM16.15 62.9V19.35Q16.15 17.9 17.6 17.9H45.8V18.85Q45.8 19.45 46.4 19.45H53.6Q54.2 19.45 54.2 18.85V17.9H82.4Q83.85 17.9 83.85 19.35V62.9Z" fill="#F1EBFF" fill-rule="evenodd"/>
+  <path d="M7.5 65.65H42.35Q42.45 66.53 43.45 66.53H56.55Q57.55 66.53 57.65 65.65H92.5V66.47Q92.5 67.85 91.12 67.85H8.88Q7.5 67.85 7.5 66.47Z" fill="#F1EBFF"/>
+  <g transform="translate(20 30.75) scale(0.21505376344086022 0.24333333333333332)">
+  <g fill="#CCF711" fill-rule="evenodd">
+  <path transform="translate(0 0)" d="M0 80 L11 7 Q12 1 18 1 H27 Q33 1 34 7 L45 80 H31 L29 64 H16 L14 80 Z M17 52 H28 L24 13 H21 Z"/>
+  <path transform="translate(50 0)" d="M0 20 H11 V56 L26 20 H38 V80 H27 V44 L12 80 H0 Z"/>
+  <g transform="translate(49 -2.35) scale(0.86 .797)">
+  <g transform="rotate(-8 23 9)">
+  <path d="M0 5.3C0-.9 4.65-5 10.85-5C15.9-5 19.55-2.85 21.64 1.65C22.88 4.32 23.7 5.16 27 5.16H41.8C44.65 5.16 46.36 7.03 46.36 9.84C46.36 12.57 44.65 14.5 41.8 14.5H22.85C18.07 14.5 16.56 16.72 11.66 16.72C4.88 16.72 0 12.33 0 5.3Z" fill="#CCF711" fill-rule="evenodd"/>
+  <g transform="rotate(-22 7.25 4.8)">
+  <rect x="4.21" y="-0.75" width="6.08" height="11.1" rx="3.04" fill="#5B3DC4"/>
+  </g>
+  <circle cx="15.85" cy="5.87" r="1.98" fill="#5B3DC4"/>
+  <rect x="38.85" y="5.16" width="1.52" height="9.34" rx="0" fill="#5B3DC4"/>
+  </g>
+  </g>
+  <path transform="translate(94 0)" d="M0 69 Q5 69 5 55 L6 20 H36 V69 H40 V90 H30 V80 H10 V90 H0 Z M13 69 H25 V31 H16 L15 55 Q15 66 13 69 Z"/>
+  <path transform="translate(140 0)" d="M0 80 L9 49 L1 20 H13 L20 44 H21 V20 H32 V44 H33 L40 20 H52 L44 49 L53 80 H41 L33 55 H32 V80 H21 V55 H20 L12 80 Z"/>
+  <path transform="translate(198 0)" d="M18 19 Q36 19 36 37 V63 Q36 81 18 81 Q0 81 0 63 V37 Q0 19 18 19 Z M18 30 Q12 30 12 37 V63 Q12 70 18 70 Q24 70 24 63 V37 Q24 30 18 30 Z"/>
+  <path transform="translate(241 0)" d="M0 20 H11 V56 L26 20 H38 V80 H27 V44 L12 80 H0 Z"/>
+  <g transform="translate(280 -2.35) scale(-0.86 .797)">
+  <g transform="rotate(-8 23 9)">
+  <path d="M0 5.3C0-.9 4.65-5 10.85-5C15.9-5 19.55-2.85 21.64 1.65C22.88 4.32 23.7 5.16 27 5.16H41.8C44.65 5.16 46.36 7.03 46.36 9.84C46.36 12.57 44.65 14.5 41.8 14.5H22.85C18.07 14.5 16.56 16.72 11.66 16.72C4.88 16.72 0 12.33 0 5.3Z" fill="#CCF711" fill-rule="evenodd"/>
+  <g transform="rotate(-22 7.25 4.8)">
+  <rect x="4.21" y="-0.75" width="6.08" height="11.1" rx="3.04" fill="#5B3DC4"/>
+  </g>
+  <circle cx="15.85" cy="5.87" r="1.98" fill="#5B3DC4"/>
+  <rect x="38.85" y="5.16" width="1.52" height="9.34" rx="0" fill="#5B3DC4"/>
+  </g>
+  </g>
+  </g>
+  </g>
+</svg>

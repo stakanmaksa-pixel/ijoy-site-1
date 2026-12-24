@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test:storefront": "node --require ./scripts/test-css.cjs --import tsx --test prisma/tests/iphone18-prices.test.tsx prisma/tests/macbook-neo-navigation.test.tsx prisma/tests/apple-keyboard-samsung-catalog.test.ts prisma/tests/storefront-contacts.test.tsx",
     "catalog:sync-price-list-products": "tsx prisma/scripts/sync-price-list-products.ts"
   },
   "dependencies": {
@@ -14,11 +15,13 @@
     "@prisma/client": "^7.9.1",
     "bcryptjs": "^3.0.3",
     "dotenv": "^17.4.2",
+    "gsap": "3.15.1",
     "next": "16.3.1",
     "pg": "^8.23.0",
     "prisma": "^7.9.1",
     "react": "19.2.8",
     "react-dom": "19.2.8",
+    "three": "0.186.1",
     "tsx": "^4.23.12",
     "zod": "^4.4.3"
   },
@@ -29,6 +32,7 @@
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "0.186.0",
     "eslint": "^9",
     "eslint-config-next": "16.3.1",
     "tailwindcss": "^4",

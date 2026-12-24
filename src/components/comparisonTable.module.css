@@ -1,0 +1,259 @@
+.page {
+  padding-block: clamp(24px, 3.2vw, 46px) clamp(36px, 6vw, 88px);
+  color: var(--ink);
+  --column-padding: clamp(10px, 2.4vw, 34px);
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 22px;
+  row-gap: 10px;
+  margin-bottom: clamp(16px, 2vw, 26px);
+}
+.toolbar h1 {
+  margin-right: auto;
+  font: 550 clamp(25px, 3vw, 38px)/1.2 var(--font-heading), sans-serif;
+  letter-spacing: -.025em;
+}
+.differences, .primary, .secondary, .add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  gap: 8px;
+  line-height: 1.3;
+  font-size: 15px;
+  font-weight: 600;
+}
+.differences {
+  cursor: pointer;
+  font-weight: 500;
+}
+.differences input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+.primary, .secondary, .add {
+  border-radius: 12px;
+  padding: 8px 18px;
+  text-align: center;
+}
+.primary, .add {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+.primary {
+  box-shadow: var(--lime-edge);
+  width: min(100%, 240px);
+}
+.secondary {
+  color: var(--accent);
+  background: var(--selected);
+}
+.search {
+  width: 100%;
+  min-width: 0;
+  background: var(--surface);
+  border: 1px solid var(--muted);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 16px;
+  caret-color: var(--accent);
+}
+.search::placeholder { color: var(--muted); }
+.table {
+  width: 100%;
+  overflow: clip;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--surface);
+  border-radius: 20px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.table thead {
+  position: sticky;
+  top: var(--header-height);
+  z-index: 3;
+  color: var(--page);
+  background: var(--card);
+}
+.table thead th {
+  padding: 18px var(--column-padding);
+  background: var(--card);
+  font-weight: 650;
+  font-size: clamp(16px, 1.6vw, 22px);
+  letter-spacing: -.015em;
+  line-height: 1.3;
+  text-wrap: balance;
+  border-bottom: 1px solid var(--card-line);
+}
+.table td + td, .table th + th {
+  border-inline-start: 1px solid var(--line);
+}
+.table .device + .device, .table thead th + th { border-color: var(--card-line); }
+.device {
+  background: var(--card);
+  color: var(--page);
+  position: relative;
+  padding: 10px var(--column-padding) 24px;
+  vertical-align: top;
+}
+.remove {
+  width: 44px;
+  height: 44px;
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-end: 4px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--page);
+  background: transparent;
+}
+.image:has(img) { isolation: isolate; background: var(--photo); border-radius: 14px; overflow: hidden; }
+.image {
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: var(--card-muted);
+  aspect-ratio: 1;
+  width: min(100%, 190px);
+  margin: 0 auto;
+}
+.price {
+  font-size: clamp(18px, 1.7vw, 24px);
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -.02em;
+}
+.availability {
+  margin-top: 3px;
+  color: var(--card-muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+.availability[data-available="true"] { color: var(--page); font-weight: 600; }
+.colorSlot {
+  min-height: 44px;
+  margin: 6px auto 10px;
+  max-width: 240px;
+}
+.color {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  max-width: 100%;
+  font-size: 14px;
+  border-radius: 8px;
+}
+.dot {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--card-line);
+}
+.color svg { flex: none; transform: rotate(90deg); }
+.color:has(select:focus-visible) {
+  outline: 3px solid var(--page);
+  outline-offset: 2px;
+}
+.color select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  font-size: 16px;
+  opacity: 0;
+  cursor: pointer;
+}
+.group {
+  padding: 14px var(--column-padding);
+  background: var(--selected);
+  font: 500 clamp(15px, 1.25vw, 17px)/1.4 var(--font-heading), sans-serif;
+  letter-spacing: -.015em;
+}
+.field {
+  padding: 18px 8px 6px;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--muted);
+}
+.value {
+  padding: 5px var(--column-padding) 21px;
+  line-height: 1.5;
+  vertical-align: top;
+  text-wrap: pretty;
+}
+.value span { color: var(--muted); }
+.table tr:not(:last-child) .value { border-bottom: 1px solid var(--line); }
+.notice {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+  padding-block: 12px;
+}
+.device :focus-visible, .empty :focus-visible { outline-color: var(--page); }
+.empty {
+  background: var(--card);
+  color: var(--page);
+  padding: clamp(30px, 6vw, 80px) 20px;
+  text-align: center;
+  border-radius: 20px;
+}
+.empty h2 {
+  font: 500 clamp(18px, 2vw, 24px)/1.4 var(--font-heading), sans-serif;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+.empty p {
+  max-width: 48ch;
+  margin: 12px auto 22px;
+  color: var(--card-muted);
+  line-height: 1.55;
+}
+.page button:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+@media (hover: hover) {
+  .primary:hover, .add:hover { background-color: var(--accent-hover); }
+  .secondary:hover, .remove:hover { color: var(--accent-hover); background: var(--selected); }
+}
+@media (width < 768px) {
+  .toolbar {
+    column-gap: 8px;
+    row-gap: 6px;
+  }
+  .toolbar h1 { flex: 1 0 100%; }
+  .toolbar .differences { margin-right: auto; }
+  .toolbar .secondary { order: 2; width: 100%; }
+  .add, .secondary, .differences { font-size: 14px; gap: 6px; }
+  .add { padding-inline: 10px; }
+  .table thead th { padding-block: 14px; font-size: 15px; }
+  .device { padding-block: 24px 18px; }
+  .image { width: min(88%, 144px); }
+  .remove {
+    inset-block-start: 0;
+    inset-inline-end: 0;
+  }
+  .remove svg { width: 17px; height: 17px; }
+  .price { font-size: clamp(15px, 4.3vw, 18px); }
+  .primary { padding-inline: 5px; font-size: 14px; min-height: 54px; text-wrap: balance; }
+  .value { font-size: 14px; }
+}
+@media (width < 375px) {
+  .toolbar .add { width: 100%; }
+  .toolbar .secondary { width: auto; padding-inline: 5px; order: 0; }
+  .toolbar .differences { font-size: 13px; }
+  .page { --column-padding: 7px; }
+}

@@ -1,218 +1,272 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { Fragment, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { formatPrice } from "@/lib/format";
-import { pickCoverImage } from "@/lib/pickCoverImage";
+import { pickVariantImages } from "@/lib/pickCoverImage";
 import type { CompareModel } from "@/lib/catalog";
 import { colorLabel, colorToHex } from "@/lib/colorSwatch";
-import { groupSpecKeys, PRODUCT_SPEC_ORDER } from "@/lib/productSpecs";
-import { ProductPhoto } from "@/components/ProductPhoto";
+import { groupSpecKeys } from "@/lib/productSpecs";
+import { comparisonSlugs, MAX_COMPARISON_ITEMS, type ComparisonChoice } from "@/lib/comparisonSelection";
+import { ProductPhoto } from "./ProductPhoto";
+import { ProductPlaceholder } from "./ProductPlaceholder";
+import { ShopIcon } from "./ShopIcon";
+import { CloseIcon, ComparisonDialog, ReplacementDialog } from "./ComparisonDialog";
+import dialog from "./comparisonDialog.module.css";
+import styles from "./comparisonTable.module.css";
 
-// Порядок строк характеристик — как на apple.com/iphone/compare/: сначала
-// самое важное (экран, процессор, камеры, автономность), потом память и
-// корпус. Ключи ровно те, что после нормализации (см. IPHONE_CONTENT_OVERRIDES
-// в prisma/seed.ts) используются во всех 16 моделях единообразно.
-const MAX_COLUMNS = 3;
+const narrow = "(max-width: 767px)";
+function listenForResize(notify: () => void) {
+  const media = window.matchMedia(narrow);
+  media.addEventListener("change", notify);
+  return () => media.removeEventListener("change", notify);
+}
 
-function screenSize(specs: Record<string, string> | null): string | null {
-  const value = specs?.["Дисплей"];
-  if (!value) return null;
-  const match = value.match(/^(\d+(?:[.,]\d+)?)/);
-  if (!match) return null;
-  return `${match[1].replace(",", ".")}″`;
+function comparisonGroups(columns: CompareModel[], differencesOnly: boolean) {
+  const keys = new Set(columns.flatMap((model) => Object.keys(model.specs ?? {})));
+  return groupSpecKeys([...keys].filter((key) => {
+    const values = columns.map((model) =>
+      String(model.specs?.[key] ?? "").trim().replace(/\s+/g, " ").toLocaleLowerCase("ru"),
+    );
+    return values.some(Boolean) && (!differencesOnly || new Set(values).size > 1);
+  }));
+}
+
+function Device({ model, disabled, onRemove, picked, onPick }: {
+  model: CompareModel; disabled: boolean; onRemove: () => void;
+  picked?: string; onPick: (color: string) => void;
+}) {
+  const color = picked && model.colors.includes(picked) ? picked : model.colors[0];
+  const variants = model.offers?.filter((offer) => !color || offer.color === color);
+  const offer = variants?.[0];
+  const price = offer ? offer.price : model.minPrice;
+  const stock = offer ? offer.inStock : model.hasStock;
+  const image = pickVariantImages(model.images, model.colorImages, offer ?? { color })[0];
+  const href = `/product/${model.slug}` + (offer ? `?variant=${encodeURIComponent(offer.id)}` : "");
+
+  return (
+    <td className={styles.device}>
+      <div className={styles.image}>
+        {image ? (
+          <ProductPhoto src={image} alt={model.name} slug={model.slug} region={offer?.region} />
+        ) : <ProductPlaceholder slug={model.slug} compact />}
+      </div>
+      <button
+        type="button" className={styles.remove} onClick={onRemove} disabled={disabled}
+        aria-label={`Убрать ${model.name} из сравнения`} title="Убрать из сравнения"
+      ><CloseIcon /></button>
+      <div className={styles.price}>
+        {price && price > 0
+          ? `${variants?.length === 1 ? "" : "от "}${formatPrice(price)}`
+          : "По запросу"}
+      </div>
+      <div className={styles.availability} data-available={stock}>
+        {stock ? "В наличии" : "Нет в наличии"}
+      </div>
+      <div className={styles.colorSlot}>
+        {color && (
+          <label className={styles.color} title={colorLabel(color)}>
+            <span className={styles.dot} style={{ backgroundColor: colorToHex(color) }} />
+            <span>{color}</span>
+            {model.colors.length > 1 && <>
+              <ShopIcon name="next" size={16} />
+              <select
+                aria-label={`Цвет ${model.name}`}
+                value={color}
+                onChange={(event) => onPick(event.currentTarget.value)}
+              >
+                {model.colors.map((item) => <option key={item} value={item}>{colorLabel(item)}</option>)}
+              </select>
+            </>}
+          </label>
+        )}
+      </div>
+      <Link href={href} className={styles.primary}>
+        {price && price > 0 ? "Выбрать вариант" : "Уточнить цену"}
+      </Link>
+    </td>
+  );
+}
+
+function ModelSearch({ choices, onSelect, onClose }: {
+  choices: ComparisonChoice[]; onSelect: (model: ComparisonChoice) => void; onClose: () => void;
+}) {
+  const [query, setQuery] = useState("");
+  const words = query.trim().toLowerCase().split(/\s+/);
+  const results = choices.filter((model) => {
+    const label = `${model.brand ?? ""} ${model.name} ${model.slug}`.toLowerCase();
+    return words.every((word) => label.includes(word));
+  });
+
+  return (
+    <ComparisonDialog title="Добавить модель" onClose={onClose}>
+      <input
+        type="search" aria-label="Найти модель" placeholder="Название или бренд"
+        value={query} onChange={(event) => setQuery(event.target.value)} className={styles.search}
+      />
+      <div key={query} className={dialog.list}>
+        {results.map((model) => (
+          <button type="button" key={model.slug} onClick={() => onSelect(model)}>
+            {model.name}
+            <Plus />
+          </button>
+        ))}
+        {!results.length && <p role="status">Других моделей не найдено. Проверьте название или укажите только бренд.</p>}
+      </div>
+    </ComparisonDialog>
+  );
+}
+
+function Plus() {
+  return <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+    <path d="M5 12h14M12 5v14" />
+  </svg>;
 }
 
 export function CompareTable({
-  models,
-  initialSlugs = [],
+  models: lineup, initialSlugs, choices = lineup, updating = false, unavailable = false, onSelectionChange,
 }: {
   models: CompareModel[];
   initialSlugs?: string[];
+  choices?: ComparisonChoice[];
+  updating?: boolean;
+  unavailable?: boolean;
+  onSelectionChange?: (items: ComparisonChoice[]) => void;
 }) {
-  const [selected, setSelected] = useState<string[]>(() =>
-    initialSlugs.length > 0 ? initialSlugs : models.slice(0, MAX_COLUMNS).map((m) => m.slug),
-  );
-  const [activeColors, setActiveColors] = useState<Record<string, string>>({});
-  const [modelSearch, setModelSearch] = useState("");
-  const visibleModels = models.filter(m => m.name.toLocaleLowerCase().includes(modelSearch.trim().toLocaleLowerCase()));
+  const [selection, setSelection] = useState(() => comparisonSlugs(initialSlugs?.length ? initialSlugs : lineup.map((model) => model.slug)));
+  const models = onSelectionChange ? lineup : selection.flatMap((slug) => lineup.filter((model) => model.slug === slug));
+  const update = onSelectionChange ?? ((items: ComparisonChoice[]) => setSelection(items.map((model) => model.slug)));
+  const mobile = useSyncExternalStore(listenForResize, () => window.matchMedia(narrow).matches, () => false);
+  const [differences, setDifferences] = useState(false);
+  const [hidden, setHidden] = useState("");
+  const [colors, setColors] = useState<Record<string, string>>({});
+  const [picker, setPicker] = useState<"search" | "pair" | ComparisonChoice | null>(null);
+  const pairMode = mobile && models.length === MAX_COMPARISON_ITEMS;
+  const excluded = models.find((model) => model.slug === hidden) ?? models[2];
+  const columns = pairMode ? models.filter((model) => model !== excluded) : models;
+  const filtered = differences && columns.length > 1;
+  const groups = comparisonGroups(columns, filtered);
 
-  function toggle(slug: string) {
-    setSelected((prev) => {
-      if (prev.includes(slug)) {
-        // Хотя бы одна модель должна оставаться выбранной.
-        return prev.length > 1 ? prev.filter((s) => s !== slug) : prev;
-      }
-      if (prev.length >= MAX_COLUMNS) {
-        return [...prev.slice(1), slug];
-      }
-      return [...prev, slug];
-    });
-  }
-
-  const columns = models.filter((m) => selected.includes(m.slug));
-
-  // Строки таблицы: сначала фиксированный набор ключевых характеристик,
-  // потом — все остальные ключи, что реально встретились у выбранных
-  // моделей (например "Зум", "Зарядка", "Видео" — они есть не у всех
-  // моделей, поэтому в основной список не входят).
-  const extraKeys: string[] = [];
-  for (const col of columns) {
-    if (!col.specs) continue;
-    for (const key of Object.keys(col.specs)) {
-      if (!PRODUCT_SPEC_ORDER.includes(key as (typeof PRODUCT_SPEC_ORDER)[number]) && !extraKeys.includes(key)) {
-        extraKeys.push(key);
-      }
+  function choose(model: ComparisonChoice) {
+    if (models.length >= MAX_COMPARISON_ITEMS) {
+      setPicker(model);
+      return;
     }
+    // When adding a third device on a phone, include it in the visible pair.
+    setHidden(mobile ? models[1]?.slug ?? "" : "");
+    update([...models, model]);
+    setPicker(null);
   }
-  const rows = [...PRODUCT_SPEC_ORDER, ...extraKeys];
-  const rowsWithData = rows.filter((row) => columns.some((c) => c.specs?.[row]));
-  const rowGroups = groupSpecKeys(rowsWithData);
 
   return (
-    <div className="flex flex-col gap-8">
-      {/* Выбор моделей — до 4 одновременно; выбор новой сверх лимита сдвигает
-          самую "старую" из уже выбранных, а не блокируется молча. */}
-      <div>
-        <h2 className="font-display text-2xl font-semibold text-foreground">Выберите модели</h2>
-        <p className="mt-2 text-sm text-zinc-500">До трёх моделей одновременно.</p>
-        <label className="mt-4 block max-w-md text-sm text-zinc-600">
-          Найти модель
-          <input type="search" value={modelSearch} onChange={event => setModelSearch(event.target.value)} placeholder="Например, Samsung Galaxy Tab" className="mt-2 w-full rounded-xl border border-zinc-200 px-4 py-3 text-foreground" />
-        </label>
-        <div className="mt-4 flex flex-wrap gap-2">
-        {visibleModels.map((m) => {
-          const isActive = selected.includes(m.slug);
-          return (
-            <button
-              key={m.slug}
-              type="button"
-              onClick={() => toggle(m.slug)}
-              className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
-                isActive
-                  ? "border-accent bg-accent text-white"
-                  : "border-zinc-200 text-zinc-600 hover:border-accent hover:text-accent"
-              }`}
-            >
-              {m.name}
-            </button>
-          );
-        })}
-        {!visibleModels.length && <p className="text-sm text-zinc-500">Модели не найдены.</p>}
-        </div>
+    <div className={`shop-wrap ${styles.page}`} aria-busy={updating}>
+      <div className={styles.toolbar}>
+        <h1>Сравнение</h1>
+        {models.length > 1 && (
+          <label className={styles.differences}>
+            <input type="checkbox" checked={differences} onChange={(event) => setDifferences(event.target.checked)} />
+            Только различия
+          </label>
+        )}
+        {pairMode && (
+          <button type="button" className={styles.secondary} onClick={() => setPicker("pair")}>Выбрать пару</button>
+        )}
+        <button
+          className={styles.add} type="button" title="Найти модель для сравнения"
+          onClick={() => setPicker("search")} disabled={updating || !choices.length}
+        ><Plus />Добавить модель</button>
       </div>
-
-      {/* На мобильном колонки не ужимаются до нечитаемого размера: их можно
-          плавно пролистать по горизонтали, а на широком экране всё остаётся
-          в одном ряду. */}
-      <div className="-mx-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
-        <div
-          className="grid gap-6"
-          style={{
-            gridTemplateColumns: `repeat(${columns.length}, minmax(0, 1fr))`,
-            minWidth: `${Math.max(columns.length * 230, 460)}px`,
-          }}
-        >
-          {columns.map((m) => {
-          const activeColor = activeColors[m.slug] ?? m.colors[0];
-          const cover = pickCoverImage(m.images, m.colorImages, activeColor);
-          const size = screenSize(m.specs);
-
-          return (
-            <div key={m.slug} className="flex flex-col items-center text-center">
-              <Link href={`/product/${m.slug}`} className="relative mb-3 flex aspect-square w-full max-w-[220px] items-center justify-center rounded-2xl bg-white text-zinc-300">
-                {cover ? (
-                  <ProductPhoto src={cover} alt={m.name} slug={m.slug} />
-                ) : (
-                  <span className="text-sm">Фото</span>
-                )}
-              </Link>
-
-              <Link href={`/product/${m.slug}`} className="font-display text-lg font-semibold text-foreground hover:text-accent">
-                {m.name}
-              </Link>
-
-              {size && <div className="mt-1 text-2xl font-semibold text-foreground">{size}</div>}
-
-              <div className="mt-2 text-sm text-zinc-500">
-                {m.minPrice != null ? `от ${formatPrice(m.minPrice)}` : "Уточняйте у менеджера"}
-              </div>
-
-              {m.colors.length > 0 && (
-                <div className="mt-3 flex flex-col items-center">
-                  <div className="flex flex-wrap justify-center gap-2">
-                    {m.colors.map((color) => (
-                      <button
-                        key={color}
-                        type="button"
-                        title={colorLabel(color)}
-                        aria-label={colorLabel(color)}
-                        onClick={() => setActiveColors((prev) => ({ ...prev, [m.slug]: color }))}
-                        className={`h-7 w-7 rounded-full border transition-transform ${
-                          activeColor === color
-                            ? "scale-110 border-white ring-2 ring-accent"
-                            : "border-zinc-300 hover:scale-105"
-                        }`}
-                        style={{ backgroundColor: colorToHex(color) }}
-                      />
-                    ))}
-                  </div>
-                  {activeColor && <div className="mt-2 text-xs font-medium text-zinc-600">{colorLabel(activeColor)}</div>}
-                </div>
-              )}
-
-              <div className="mt-5 flex w-full max-w-[220px] flex-col gap-2">
-                <Link
-                  href={`/product/${m.slug}`}
-                  className="rounded-full bg-accent px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
-                >
-                  Купить
-                </Link>
-                <Link
-                  href={`/product/${m.slug}`}
-                  className="rounded-full border border-zinc-200 px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-accent hover:text-accent"
-                >
-                  Подробнее
-                </Link>
-              </div>
-            </div>
-          );
-          })}
+      {unavailable && !updating && (
+        <p className={styles.notice}>Некоторые модели уже сняты с публикации. Вы можете добавить другие устройства.</p>
+      )}
+      {!columns.length && (
+        <div className={styles.empty}>
+          {updating ? <p role="status">Загружаем сравнение…</p> : <>
+            <h2>{choices.length ? "Какие устройства сравнить?" : "Пока нет моделей для сравнения"}</h2>
+            <p>Добавьте до трёх моделей из каталога, чтобы сравнить стоимость и характеристики.</p>
+            <Link href="/catalog" className={styles.secondary}>Перейти в каталог</Link>
+          </>}
         </div>
-      </div>
-
-      {/* Таблица характеристик */}
-      <div>
-        <h2 className="font-display text-2xl font-semibold text-foreground">Характеристики</h2>
-        <p className="mt-2 text-sm text-zinc-500">Сравните главное и выберите подходящую модель.</p>
-        <div className="mt-5 overflow-x-auto rounded-2xl border border-zinc-100">
-        <table className="w-full min-w-[620px] border-collapse text-sm">
+      )}
+      {columns.length > 0 && (
+        <table className={styles.table} aria-label="Сравнение характеристик">
+          <thead>
+            <tr>
+              {columns.map((model) => <th key={model.slug} scope="col" id={`name-${model.slug}`}>{model.name}</th>)}
+            </tr>
+          </thead>
           <tbody>
-            {rowGroups.map((group) => (
-              <Fragment key={group.title}>
-                <tr className="border-y border-zinc-100 bg-zinc-100/80 first:border-t-0">
-                  <th colSpan={columns.length + 1} className="px-4 py-3 text-left font-display text-base font-semibold text-foreground">
-                    {group.title}
-                  </th>
-                </tr>
-                {group.keys.map((row, idx) => (
-                  <tr key={row} className={idx % 2 === 0 ? "bg-white" : "bg-zinc-50/60"}>
-                    <td className="w-44 shrink-0 border-r border-zinc-100 px-4 py-4 align-top font-semibold text-zinc-600">
-                      {row}
-                    </td>
-                    {columns.map((m) => (
-                      <td key={m.slug} className="px-4 py-4 align-top leading-6 text-foreground">
-                        {m.specs?.[row] ?? <span className="text-zinc-300">–</span>}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </Fragment>
-            ))}
+            <tr>
+              {columns.map((model) => (
+                <Device
+                  key={model.slug} model={model} disabled={updating}
+                  picked={colors[model.slug]}
+                  onPick={(color) => setColors((current) => ({ ...current, [model.slug]: color }))}
+                  onRemove={() => update(models.filter((item) => item.slug !== model.slug))}
+                />
+              ))}
+            </tr>
           </tbody>
+          {groups.map((group) => (
+            <tbody key={group.title}>
+              <tr><th colSpan={columns.length} scope="rowgroup" className={styles.group}>{group.title}</th></tr>
+              {group.keys.map((key) => {
+                const row = `spec-${encodeURIComponent(key)}`;
+                return (
+                  <Fragment key={key}>
+                    <tr><th colSpan={columns.length} id={row} className={styles.field}>{key}</th></tr>
+                    <tr>
+                      {columns.map((model) => (
+                        <td key={model.slug} headers={`name-${model.slug} ${row}`} className={styles.value}>
+                          {model.specs?.[key] || <span aria-label="Нет данных">—</span>}
+                        </td>
+                      ))}
+                    </tr>
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          ))}
         </table>
-        </div>
-      </div>
+      )}
+      {columns.length > 0 && !groups.length && (
+        <p className={styles.notice} role="status">
+          {filtered ? "Различий в опубликованных характеристиках нет." : "Подробные характеристики пока не опубликованы."}
+        </p>
+      )}
+      {updating && !!columns.length && <p className="sr-only" role="status">Обновляем сравнение…</p>}
+
+      {picker === "search" && (
+        <ModelSearch
+          choices={choices.filter((choice) => !models.some((model) => model.slug === choice.slug))}
+          onSelect={choose} onClose={() => setPicker(null)}
+        />
+      )}
+      {picker === "pair" && (
+        <ComparisonDialog title="Выбрать пару" onClose={() => setPicker(null)}>
+          <div className={dialog.list}>
+            {models.map((other) => (
+              <button
+                type="button" key={other.slug} aria-pressed={excluded === other}
+                onClick={() => { setHidden(other.slug); setPicker(null); }}
+              >
+                <span>{models.filter((model) => model !== other).map(({ name }) => name).join(" и ")}</span>
+                {excluded === other && <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m4 12 5 5L20 6" /></svg>}
+              </button>
+            ))}
+          </div>
+        </ComparisonDialog>
+      )}
+      {picker && typeof picker !== "string" && (
+        <ReplacementDialog
+          next={picker} selected={models} onClose={() => setPicker(null)}
+          onReplace={(slug) => {
+            if (pairMode && excluded.slug === slug) setHidden(columns[1].slug);
+            update(models.map((model) => model.slug === slug ? picker : model));
+            setPicker(null);
+          }}
+        />
+      )}
     </div>
   );
 }

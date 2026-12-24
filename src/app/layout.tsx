@@ -1,22 +1,26 @@
-import type { Metadata } from "next";
-import { Montserrat, Unbounded } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Header } from "@/components/Header";
-import { StoreAnalytics } from "@/components/StoreAnalytics";
 import { Footer } from "@/components/Footer";
+import { SiteFeedback } from "@/components/SiteFeedback";
 import { CompareTray } from "@/components/CompareTray";
+import { StoreAnalytics } from "@/components/StoreAnalytics";
 
 // Те же шрифты, что и на прежнем сайте на Тильде: Unbounded — для
-// заголовков и кнопок, Montserrat — для основного текста.
-const bodyFont = Montserrat({
+// заголовков, Montserrat — для основного текста и кнопок.
+const bodyFont = localFont({
+  src: "../../public/fonts/Montserrat.woff2",
   variable: "--font-body",
-  subsets: ["latin", "cyrillic"],
+  display: "swap",
+  weight: "100 900",
 });
 
-const headingFont = Unbounded({
+const headingFont = localFont({
+  src: "../../public/fonts/Unbounded.woff2",
   variable: "--font-heading",
-  subsets: ["latin", "cyrillic"],
-  weight: ["500", "600", "700"],
+  display: "swap",
+  weight: "200 900",
 });
 
 // Шапка сайта (Header) на каждой странице читает меню каталога из базы,
@@ -26,6 +30,8 @@ const headingFont = Unbounded({
 // чтобы меню каталога всегда читалось "живьём" при заходе пользователя —
 // это и правильно с точки зрения актуальности каталога после апдейта цен.
 export const dynamic = "force-dynamic";
+
+export const viewport: Viewport = { themeColor: "#241C40", colorScheme: "dark" };
 
 export const metadata: Metadata = {
   title: {
@@ -41,18 +47,32 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="ru"
-      // scroll-pt компенсирует высоту закреплённой (sticky) шапки — без
-      // этого блоки со snap-start "прилипали" бы наполовину под шапкой.
-      // Значения разные для мобильных/десктопа, т.к. на мобильных у шапки
-      // ещё одна строка меню (см. Header.tsx).
-      className={`${bodyFont.variable} ${headingFont.variable} h-full antialiased snap-y snap-proximity scroll-pt-[184px] md:scroll-pt-[132px]`}
+      className={`${bodyFont.variable} ${headingFont.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-white text-foreground">
+      <body className="flex min-h-full flex-col text-foreground">
+        {/* Drop the neutral white matte on supplier shots without tinting the device. */}
+        <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
+          <defs>
+            <filter id="shop-matte" colorInterpolationFilters="sRGB" x="0" y="0" width="100%" height="100%">
+              <feColorMatrix in="SourceGraphic" type="matrix" result="matte"
+                values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -12 -24 -6 0 41.55" />
+              {/* Close small holes so bright lettering and metal highlights survive. */}
+              <feComposite in="matte" in2="SourceAlpha" operator="in" result="masked" />
+              <feGaussianBlur in="masked" stdDeviation="3" />
+              <feComponentTransfer result="interior">
+                <feFuncA type="linear" slope="8" intercept="-4.2" />
+              </feComponentTransfer>
+              <feComposite in="interior" in2="masked" operator="over" result="silhouette" />
+              <feComposite in="SourceGraphic" in2="silhouette" operator="in" />
+            </filter>
+          </defs>
+        </svg>
         <Header />
         <main className="flex-1">{children}</main>
+        <SiteFeedback />
         <Footer />
-        {Number.isSafeInteger(counter) && counter > 0 && <StoreAnalytics counter={counter} />}
         <CompareTray />
+        {Number.isSafeInteger(counter) && counter > 0 && <StoreAnalytics counter={counter} />}
       </body>
     </html>
   );

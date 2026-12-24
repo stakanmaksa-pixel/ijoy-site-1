@@ -1,11 +1,12 @@
-"use client";
-
-import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
-import { VariantCard } from "@/components/VariantCard";
-import { colorLabel } from "@/lib/colorSwatch";
-import { sortIphoneVariants } from "@/lib/iphoneVariantOrder";
-import { isSmartGlassesSlug } from "@/lib/smartGlasses";
+import { useMemo, useState } from "react";
+import { FavoriteButton } from "@/components/FavoriteButton";
 import { gamingLifestyleAxisLabel, gamingLifestyleCategoryForProduct } from "@/lib/catalogAxes";
+import { colorLabel, colorToHex } from "@/lib/colorSwatch";
+import { formatPrice, PRICE_ON_REQUEST } from "@/lib/format";
+import { isHeadphoneProduct as isHeadphone } from "@/lib/headphonePhotos";
+import { isSmartGlassesSlug } from "@/lib/smartGlasses";
+import { memoryLabel, regionLabel, variantLabel } from "@/lib/variantLabels";
+import styles from "./product.module.css";
 
 export type ProductVariantForGrid = {
   id: string;
@@ -16,196 +17,231 @@ export type ProductVariantForGrid = {
   inStock: boolean;
 };
 
-function valuesOf(variants: ProductVariantForGrid[], field: "memory" | "color" | "region") {
-  return [...new Set(variants.map((variant) => variant[field]).filter((value): value is string => Boolean(value)))];
+type Variant = ProductVariantForGrid;
+type Value = string | null;
+type Choice = { label: string; value: Value };
+type Axis = {
+  name: string;
+  values: Choice[];
+  read: (variant: Variant) => Value;
+  swatches?: boolean;
+  sim?: boolean;
+};
+export type VariantFilter = { axis: string; choice: Choice };
+
+function capacity(value: Value) {
+  const match = value?.match(/^(\d+(?:[.,]\d+)?)\s*(GB|TB|ГБ|ТБ|MM|ММ)?/i);
+  if (!match) return Infinity;
+  return Number(match[1].replace(",", ".")) * (/TB|ТБ/i.test(match[2]) ? 1024 : 1);
 }
 
-function isPresent<T>(value: T | null | undefined): value is T {
-  return value != null;
+function strap(region: Value) {
+  const size = region?.match(/\s+(XS\/S|S\/M|M\/L|S|M|L)$/i);
+  const band = size ? region!.slice(0, size.index).trim() : region;
+  const color = band?.match(/\s*\(([^()]+)\)$/);
+  return {
+    style: color ? band!.slice(0, color.index) : band,
+    color: color?.[1] ?? null,
+    size: size?.[1] ?? null,
+  };
 }
 
-function strapMaterial(region: string | null, isUltra: boolean) {
+function strapMaterial(region: Value, slug: string) {
   if (!region) return null;
   if (/trail loop/i.test(region)) return "Нейлон";
   if (/alpine loop|sport loop/i.test(region)) return "Текстиль";
   if (/ocean band|sport band/i.test(region)) return "Силикон";
-  if (/milanese loop/i.test(region)) return isUltra ? "Титан" : "Нержавеющая сталь";
+  if (/milanese loop/i.test(region)) return slug.includes("ultra") ? "Титан" : "Нержавеющая сталь";
   return null;
 }
 
-function strapSize(region: string | null) {
-  if (!region) return null;
-  const match = region.trim().match(/(?:^|\s)(XS\/S|S\/M|M\/L|S|M|L)$/i);
-  return match?.[1].toUpperCase() ?? "Универсальный";
+// Эти признаки нужны и переключателям, и списку предложений. Для точного
+// совпадения сравниваем исходные значения, в том числе null, а не подписи.
+function buildAxes(slug: string, variants: Variant[], filters = false): Axis[] {
+  const axes: Axis[] = [];
+  const glasses = isSmartGlassesSlug(slug);
+  const gaming = gamingLifestyleCategoryForProduct(slug);
+  const regions = variants.flatMap(v => v.region ? [v.region] : []);
+  const watch = /^apple-watch-/.test(slug) && regions.some(v => /loop|band|ремешок/i.test(v));
+  const tablet = /^(ipad-|samsung-galaxy-tab-)/.test(slug) && regions.every(v => /Wi.?Fi|Cellular/i.test(v));
+  const sim = regions.length > 0 && regions.every(region => /^(?:eSIM|SIM \+ eSIM|2 SIM|Dual SIM)$/i.test(regionLabel(region)));
+  const sizes = variants.flatMap(v => v.memory ? [v.memory] : []);
+  const isWatchSize = sizes.length && sizes.every(v => /(?:mm|мм)$/i.test(v));
+  const connection = regions.every(v => /^(?:Bluetooth|LTE|Bluetooth \+ LTE|Wi.?Fi.*)$/i.test(v));
+  const regional = regions.some(value => /\p{Regional_Indicator}/u.test(value));
+  function add(
+    name: string, read: Axis["read"], format = (value: string) => value,
+    props: { swatches?: boolean; sim?: boolean; ordered?: boolean } = {},
+  ) {
+    const raw = [...new Set(variants.map(read))];
+    if (!raw.some(Boolean)) return;
+    if (props.ordered) raw.sort((a, b) => capacity(a) - capacity(b));
+    const values = raw.map(value => ({ value, label: value ? format(value) : "Не указано" }));
+    axes.push({ name, read, values, swatches: props.swatches, sim: props.sim });
+  }
+
+  add(glasses ? "Оправа" : watch ? "Цвет корпуса" : gaming ? gamingLifestyleAxisLabel("color", [], gaming) : "Цвет",
+    v => v.color, glasses ? undefined : colorLabel, { swatches: !glasses && !gaming });
+  add(glasses ? "Размер" : isWatchSize ? "Размер корпуса" : gaming ? gamingLifestyleAxisLabel("memory", sizes, gaming) :
+    isHeadphone(slug) ? "Версия" : "Память", v => v.memory, memoryLabel, { ordered: true });
+  if (watch) {
+    add("Модель ремешка", v => strap(v.region).style);
+    add("Цвет ремешка", v => strap(v.region).color, colorLabel);
+    add("Размер ремешка", v => strap(v.region).size);
+    if (filters) add("Материал ремешка", v => strapMaterial(v.region, slug));
+  } else if (tablet) {
+    add("Подключение", v => v.region?.split(" · ")[0] ?? null);
+    add("Стекло дисплея", v => v.region?.split(" · ")[1] ?? null);
+  } else {
+    add(glasses ? "Линзы" : gaming ? gamingLifestyleAxisLabel("region", regions, gaming) :
+      sim ? "Тип SIM" : connection ? "Подключение" : regional ? "Регион" : "Комплектация",
+      v => v.region, regionLabel, { sim });
+  }
+  return axes;
 }
 
-function bandChoice(region: string | null) {
-  if (!region) return null;
-  // Размер уже выбирается отдельным фильтром, поэтому не дублируем одну и
-  // ту же модель ремешка строками S/M, M/L, S, M и L.
-  const choice = region.trim().replace(/\s+(?:XS\/S|S\/M|M\/L|S|M|L)$/i, "").trim();
-  return choice || null;
+function simHelp(value: Value) {
+  switch (regionLabel(value)) {
+    case "eSIM": return "Электронная SIM без пластиковой карты.";
+    case "SIM + eSIM": return "Одна физическая SIM-карта и одна электронная eSIM.";
+    case "2 SIM": return "Две физические SIM-карты.";
+    default: return "Тип SIM уточнит менеджер.";
+  }
 }
 
-function bandChoiceLabel(value: string) {
-  const translations: Array<[RegExp, string]> = [
-    [/Black\/Charcoal/gi, "чёрный/угольный"],
-    [/Blue\/Bright Blue/gi, "синий/ярко-синий"],
-    [/Black Titanium/gi, "чёрный титан"],
-    [/Natural Titanium/gi, "натуральный титан"],
-    [/Light Blue/gi, "светло-голубой"],
-    [/Anchor Blue/gi, "синий Anchor"],
-    [/Neon Green/gi, "неоново-зелёный"],
-    [/Purple Fog/gi, "сиреневый туман"],
-    [/Light Blush/gi, "светло-розовый"],
-    [/\(Black\)/gi, "(чёрный)"],
-    [/\(Gold\)/gi, "(золотой)"],
-    [/\(Natural\)/gi, "(натуральный)"],
-    [/\(Slate\)/gi, "(графитовый)"],
-  ];
-  const translated = translations.reduce((label, [pattern, replacement]) => label.replace(pattern, replacement), value);
-  return translated.replace(" (", " · ").replace(/\)$/, "");
-}
-
-function ipadRegion(region: string | null) {
-  if (!region) return null;
-  const [connectivity, glass] = region.split(" · ").map((value) => value.trim());
-  return connectivity && /(?:Wi.?Fi|Cellular)/i.test(connectivity)
-    ? { connectivity, glass: glass || null }
-    : null;
-}
-
-function ipadConnectivityOrder(value: string) {
-  return value === "Wi‑Fi" ? 0 : value === "Wi‑Fi + Cellular" ? 1 : 2;
-}
-
-function toggleValue(value: string, setter: Dispatch<SetStateAction<string[]>>) {
-  setter((current) => current.includes(value) ? current.filter((item) => item !== value) : [...current, value]);
-}
-
-function FilterGroup({
-  label,
-  selected,
-  values,
-  onChange,
-  anyLabel,
-  formatLabel = (value: string) => value,
-}: {
-  label: string;
-  selected: string[];
-  values: string[];
-  onChange: Dispatch<SetStateAction<string[]>>;
-  anyLabel: string;
-  formatLabel?: (value: string) => string;
-}) {
-  return <div>
-    <h3 className="text-sm font-semibold text-foreground">{label}</h3>
-    <div className="mt-2 flex flex-wrap gap-2 lg:flex-col lg:items-stretch">
-      <button type="button" onClick={() => onChange([])} className={`rounded-lg border px-3 py-2 text-left text-sm transition-colors ${!selected.length ? "border-brand bg-brand text-white" : "border-zinc-200 bg-white text-zinc-700 hover:border-accent"}`}>{anyLabel}</button>
-      {values.map((item) => {
-        const active = selected.includes(item);
-        return <button key={item} type="button" aria-pressed={active} onClick={() => toggleValue(item, onChange)} className={`rounded-lg border px-3 py-2 text-left text-sm transition-colors ${active ? "border-brand bg-brand text-white" : "border-zinc-200 bg-white text-zinc-700 hover:border-accent"}`}>{formatLabel(item)}</button>;
-      })}
-    </div>
-  </div>;
-}
-
-export function VariantGrid({
-  slug,
-  variants: inputVariants,
-  imageByVariant,
-}: {
+export function VariantControls({ slug, variants, selected, onSelect, onResolve }: {
   slug: string;
-  variants: ProductVariantForGrid[];
-  imageByVariant: Record<string, string | null>;
+  variants: Variant[];
+  selected: Variant;
+  onSelect: (variant: Variant) => void;
+  onResolve: (filter: VariantFilter) => void;
 }) {
-  const variants = useMemo(() => sortIphoneVariants(slug, inputVariants), [slug, inputVariants]);
-  const memories = useMemo(() => valuesOf(variants, "memory"), [variants]);
-  const colors = useMemo(() => valuesOf(variants, "color"), [variants]);
-  const regions = useMemo(() => valuesOf(variants, "region"), [variants]);
-  const isWatch = /^apple-watch-/.test(slug) || variants.some((variant) => /(?:loop|band)/i.test(variant.region ?? ""));
-  const isGalaxyWatch = /^samsung-galaxy-watch-/.test(slug);
-  const isIpad = /^(?:ipad-|samsung-galaxy-tab-)/.test(slug);
-  const isSmartGlasses = isSmartGlassesSlug(slug);
-  const gamingLifestyleCategory = gamingLifestyleCategoryForProduct(slug);
-  const isGamingLifestyle = gamingLifestyleCategory != null;
-  const isUltra = slug.includes("ultra");
-  const bandChoices = isWatch
-    ? [...new Set(variants.map((variant) => bandChoice(variant.region)).filter(isPresent))]
-    : regions;
-  const strapMaterials = [...new Set(variants.map((variant) => strapMaterial(variant.region, isUltra)).filter(isPresent))];
-  const strapSizeOrder = ["XS/S", "S/M", "M/L", "S", "M", "L", "Универсальный"];
-  const strapSizes = [...new Set(variants.map((variant) => strapSize(variant.region)).filter(isPresent))]
-    .sort((a, b) => strapSizeOrder.indexOf(a) - strapSizeOrder.indexOf(b));
-  const ipadConnectivity = [...new Set(variants.map((variant) => ipadRegion(variant.region)?.connectivity).filter(isPresent))]
-    .sort((a, b) => ipadConnectivityOrder(a) - ipadConnectivityOrder(b));
-  const ipadGlass = [...new Set(variants.map((variant) => ipadRegion(variant.region)?.glass).filter(isPresent))];
+  const axes = useMemo(() => buildAxes(slug, variants), [slug, variants]);
+  return axes.map(axis => {
+    const current = axis.read(selected);
+    // Предложения без типа SIM доступны в общем списке для уточнения
+    // цены, но неизвестный тип не является отдельным видом SIM.
+    const options = axis.values.filter(item => !axis.sim || current === null || item.value !== null);
+    const fixed = options.length === 1;
+    return (
+      <fieldset key={axis.name} className={styles.group}>
+        <legend>
+          {axis.name}{" "}
+          {(axis.swatches || fixed) && (
+            <span>{axis.values.find(option => option.value === current)?.label}</span>
+          )}
+        </legend>
+        {!fixed && <div className={styles.choices}
+          data-storage={axis.name === "Память" && options.every(item => /^[\d.,]+ [ГТ]Б$/.test(item.label)) || undefined}
+        >
+          {options.map(choice => {
+            const active = current === choice.value;
+            const candidate = active ? selected : variants.find(v =>
+              axes.every(a => a.read(v) === (a === axis ? choice.value : a.read(selected))),
+            );
+            const title = candidate
+              ? `${choice.label} · ${candidate.price == null ? "Цена по запросу" : formatPrice(candidate.price)}${candidate.inStock ? "" : " · Нет в наличии"}`
+              : `${choice.label} · Выбрать совместимый вариант`;
+            const swatch = axis.swatches && Boolean(choice.value);
+            return (
+              <button
+                key={choice.value ?? ""}
+                type="button"
+                title={title}
+                aria-label={choice.label}
+                aria-pressed={active}
+                aria-haspopup={candidate ? undefined : "dialog"}
+                className={swatch ? styles.swatch : styles.choice}
+                data-other={candidate ? undefined : true}
+                onClick={() => candidate ? onSelect(candidate) : onResolve({ axis: axis.name, choice })}
+              >
+                {swatch ? <span style={{ backgroundColor: colorToHex(choice.value) }} /> : choice.label}
+                {active && <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor"
+                  strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 8 3.2 3.2L13 4.5" /></svg>}
+              </button>
+            );
+          })}
+        </div>}
+        {axis.sim && <p className={styles.hint}>{simHelp(current)}</p>}
+      </fieldset>
+    );
+  });
+}
 
-  const [selectedMemories, setSelectedMemories] = useState<string[]>([]);
-  const [selectedColors, setSelectedColors] = useState<string[]>([]);
-  const [selectedRegions, setSelectedRegions] = useState<string[]>([]);
-  const [selectedStrapMaterials, setSelectedStrapMaterials] = useState<string[]>([]);
-  const [selectedStrapSizes, setSelectedStrapSizes] = useState<string[]>([]);
-  const [selectedConnectivity, setSelectedConnectivity] = useState<string[]>([]);
-  const [selectedGlass, setSelectedGlass] = useState<string[]>([]);
-  const [onlyInStock, setOnlyInStock] = useState(false);
-
-  const filtered = variants.filter(
-    (variant) =>
-      (!selectedMemories.length || (variant.memory != null && selectedMemories.includes(variant.memory))) &&
-      (!selectedColors.length || (variant.color != null && selectedColors.includes(variant.color))) &&
-      (!selectedRegions.length || selectedRegions.includes(isWatch ? bandChoice(variant.region) ?? "" : variant.region ?? "")) &&
-      (!selectedStrapMaterials.length || selectedStrapMaterials.includes(strapMaterial(variant.region, isUltra) ?? "")) &&
-      (!selectedStrapSizes.length || selectedStrapSizes.includes(strapSize(variant.region) ?? "")) &&
-      (!selectedConnectivity.length || selectedConnectivity.includes(ipadRegion(variant.region)?.connectivity ?? "")) &&
-      (!selectedGlass.length || selectedGlass.includes(ipadRegion(variant.region)?.glass ?? "")) &&
-      (!onlyInStock || variant.inStock),
+export function VariantGrid({ slug, variants, selectedId, initialFilter, editId, onSelect }: {
+  slug: string;
+  variants: Variant[];
+  selectedId?: string;
+  initialFilter?: VariantFilter;
+  editId?: string;
+  onSelect?: (variant: Variant) => void;
+  imageByVariant?: Record<string, string | null>;
+}) {
+  const axes = useMemo(() => buildAxes(slug, variants, true).filter(axis => axis.values.length > 1), [slug, variants]);
+  const [filters, setFilters] = useState<Record<string, Value[]>>(
+    initialFilter ? { [initialFilter.axis]: [initialFilter.choice.value] } : {},
   );
-  const hasFilters = memories.length > 1 || colors.length > 1 || bandChoices.length > 1 || ipadConnectivity.length > 1 || ipadGlass.length > 1 || variants.some((v) => !v.inStock);
-  const hasActiveFilters = selectedMemories.length > 0 || selectedColors.length > 0 || selectedRegions.length > 0 || selectedStrapMaterials.length > 0 || selectedStrapSizes.length > 0 || selectedConnectivity.length > 0 || selectedGlass.length > 0 || onlyInStock;
-
-  function reset() {
-    setSelectedMemories([]);
-    setSelectedColors([]);
-    setSelectedRegions([]);
-    setSelectedStrapMaterials([]);
-    setSelectedStrapSizes([]);
-    setSelectedConnectivity([]);
-    setSelectedGlass([]);
-    setOnlyInStock(false);
+  const [inStock, setInStock] = useState(false);
+  const choices = variants.filter(v => (!inStock || v.inStock) && axes.every(axis => {
+    const values = filters[axis.name];
+    return !values?.length || values.includes(axis.read(v));
+  })).sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
+  const canFilter = axes.length > 0 || variants.some(v => !v.inStock);
+  const count = Object.values(filters).flat().length + Number(inStock);
+  function toggle(axis: string, value: Value) {
+    const previous = filters[axis] ?? [];
+    const next = previous.includes(value) ? previous.filter(v => v !== value) : [...previous, value];
+    setFilters({ ...filters, [axis]: next });
   }
 
   return (
-    <div className={hasFilters ? "mt-8 grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]" : "mt-8"}>
-      {hasFilters && <aside className="h-fit rounded-2xl border border-zinc-200 bg-zinc-50 p-4 sm:p-5 lg:sticky lg:top-36">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="font-display text-base font-semibold text-foreground">Фильтры</h2>
-          {hasActiveFilters && <button type="button" onClick={reset} className="text-sm text-zinc-500 hover:text-accent">Сбросить</button>}
-        </div>
-        <p className="mt-1 text-xs leading-5 text-zinc-500">Выберите нужные характеристики.</p>
-        <div className="mt-5 space-y-5">
-          {memories.length > 1 && <FilterGroup label={isSmartGlasses ? "Размер" : isWatch || isGalaxyWatch ? "Размер корпуса" : isGamingLifestyle ? gamingLifestyleAxisLabel("memory", memories, gamingLifestyleCategory) : "Память"} selected={selectedMemories} values={memories} onChange={setSelectedMemories} anyLabel="Все" />}
-          {colors.length > 1 && <FilterGroup label={isSmartGlasses ? "Оправа" : isWatch ? "Цвет корпуса" : isGamingLifestyle ? gamingLifestyleAxisLabel("color", colors, gamingLifestyleCategory) : "Цвет"} selected={selectedColors} values={colors} onChange={setSelectedColors} anyLabel="Все" formatLabel={isSmartGlasses ? undefined : colorLabel} />}
-          {isWatch && strapMaterials.length > 1 && <FilterGroup label="Материал ремешка" selected={selectedStrapMaterials} values={strapMaterials} onChange={setSelectedStrapMaterials} anyLabel="Все" />}
-          {isWatch && strapSizes.length > 1 && <FilterGroup label="Размер ремешка" selected={selectedStrapSizes} values={strapSizes} onChange={setSelectedStrapSizes} anyLabel="Все" />}
-          {isIpad && ipadConnectivity.length > 1 && <FilterGroup label="Подключение" selected={selectedConnectivity} values={ipadConnectivity} onChange={setSelectedConnectivity} anyLabel="Все" />}
-          {isIpad && ipadGlass.length > 1 && <FilterGroup label="Стекло дисплея" selected={selectedGlass} values={ipadGlass} onChange={setSelectedGlass} anyLabel="Все" />}
-          {!isIpad && bandChoices.length > 1 && <FilterGroup label={isSmartGlasses ? "Линзы" : isWatch ? "Ремешок" : isGalaxyWatch ? "Подключение" : isGamingLifestyle ? gamingLifestyleAxisLabel("region", bandChoices, gamingLifestyleCategory) : "Регион / SIM"} selected={selectedRegions} values={bandChoices} onChange={setSelectedRegions} anyLabel="Все" formatLabel={isWatch ? bandChoiceLabel : undefined} />}
-          {variants.some((variant) => !variant.inStock) && <label className="flex cursor-pointer items-center gap-2 text-sm text-zinc-700"><input type="checkbox" checked={onlyInStock} onChange={(event) => setOnlyInStock(event.target.checked)} className="h-4 w-4 accent-accent" /> Только в наличии</label>}
-        </div>
-      </aside>}
-
-      <div>
-        <p className="mb-4 text-sm text-zinc-500">Показано вариантов: {filtered.length}</p>
-        {filtered.length > 0 ? (
-        <div className="catalog-product-grid">
-          {filtered.map((variant) => <VariantCard key={variant.id} slug={slug} variant={variant} imageUrl={imageByVariant[variant.id] ?? null} />)}
-        </div>
-        ) : (
-        <p className="mt-5 text-sm text-zinc-500">Нет вариантов с такими параметрами.</p>
-      )}
-
+    <div>
+      {initialFilter && filters[initialFilter.axis]?.includes(initialFilter.choice.value) && <p className={styles.hint} role="status">
+        «{initialFilter.choice.label}» не сочетается с остальными выбранными параметрами. Выберите другую комплектацию или закройте список, чтобы оставить прежнюю.
+      </p>}
+      {canFilter && <details className={styles.filters}>
+        <summary>Фильтры{count > 0 ? ` (${count})` : ""}</summary>
+        {axes.map(axis => (
+          <fieldset className={styles.group} key={axis.name}>
+            <legend>{axis.name}</legend>
+            <div className={styles.choices}>
+              {axis.values.map(option => <button
+                key={option.value ?? ""}
+                type="button"
+                className={styles.choice}
+                aria-pressed={filters[axis.name]?.includes(option.value) ?? false}
+                onClick={() => toggle(axis.name, option.value)}
+              >{option.label}</button>)}
+            </div>
+          </fieldset>
+        ))}
+        <label><input type="checkbox" checked={inStock} onChange={event => setInStock(event.target.checked)} />Только в наличии</label>
+      </details>}
+      <div className={styles.results}>
+        <span role="status">Показано вариантов: {choices.length}</span>
+        {count > 0 && <button type="button" onClick={() => { setFilters({}); setInStock(false); }}>Сбросить</button>}
       </div>
+      {choices.length === 0 && <p>Нет вариантов с такими параметрами. Попробуйте снять часть фильтров.</p>}
+      {choices.map(v => (
+        <div key={v.id} className={styles.offer}>
+          <a
+            href={`/product/${slug}?variant=${encodeURIComponent(v.id)}${editId ? "&edit=" + encodeURIComponent(editId) : ""}`}
+            aria-current={v.id === selectedId ? "true" : undefined}
+            onClick={event => {
+              if (!onSelect || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+              event.preventDefault();
+              onSelect(v);
+            }}
+          >
+            <span>{variantLabel(v, slug)}</span>
+            <span>
+              <strong>{v.price == null ? PRICE_ON_REQUEST : formatPrice(v.price)}</strong>
+              {!v.inStock && <small>Нет в наличии</small>}
+            </span>
+          </a>
+          <FavoriteButton variantId={v.id} />
+        </div>
+      ))}
     </div>
   );
 }

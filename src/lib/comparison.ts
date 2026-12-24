@@ -1,64 +1,93 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { comparisonSlugs, MAX_COMPARISON_ITEMS, type ComparisonChoice } from "./comparisonSelection";
+export { comparisonHref, MAX_COMPARISON_ITEMS, type ComparisonChoice } from "./comparisonSelection";
 
-// Сравнение относится к модели целиком, а не к конкретной памяти или цвету:
-// покупателю важно сопоставить iPhone 17 Pro и iPhone 17 Pro Max, а не две
-// модификации одного телефона. Выбранные слаги храним в браузере, как и
-// избранное, поэтому выбор не пропадает при переходе между страницами.
+// Сохраняем прежний формат списка моделей, включая порядок. Названия
+// для диалога замены запоминаем отдельно, без цен и характеристик.
 const STORAGE_KEY = "ijoy:comparison:v1";
-export const MAX_COMPARISON_ITEMS = 3;
+const NAMES_KEY = "ijoy:comparison:names:v1";
 
-type Listener = () => void;
-const listeners = new Set<Listener>();
+const listeners = new Set<() => void>();
+let transientNames: Record<string, string> | undefined;
+let transient: string[] | undefined;
+const empty: string[] = [];
+let snapshot = empty;
+let lastRaw: string | null = null;
 
 function readSlugs(): string[] {
-  if (typeof window === "undefined") return [];
+  if (transient) return transient;
   try {
-    const value = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "[]");
-    return Array.isArray(value)
-      ? value.filter((slug): slug is string => typeof slug === "string").slice(0, MAX_COMPARISON_ITEMS)
-      : [];
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw !== lastRaw) {
+      snapshot = comparisonSlugs(JSON.parse(raw ?? "[]"));
+      lastRaw = raw;
+    }
+    return snapshot;
   } catch {
-    return [];
+    return empty;
   }
 }
 
-function writeSlugs(slugs: string[]) {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(slugs));
-  } catch {
-    // В приватном режиме сравнение просто не сохранится после закрытия вкладки.
-  }
+function notify() {
   listeners.forEach((listener) => listener());
 }
 
-function subscribe(listener: Listener) {
+function handleStorage(event: StorageEvent) {
+  if (event.key === NAMES_KEY || event.key === null) transientNames = undefined;
+  if (event.key !== STORAGE_KEY && event.key !== null) return;
+  transient = undefined;
+  notify();
+}
+
+function subscribe(listener: () => void) {
+  if (!listeners.size) window.addEventListener("storage", handleStorage);
   listeners.add(listener);
-  const onStorage = (event: StorageEvent) => {
-    if (event.key === STORAGE_KEY) listener();
-  };
-  window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(listener);
-    window.removeEventListener("storage", onStorage);
+    if (!listeners.size) window.removeEventListener("storage", handleStorage);
   };
 }
 
-function getSnapshot() {
-  return JSON.stringify(readSlugs());
+export function useComparisonSlugs() {
+  return useSyncExternalStore(subscribe, readSlugs, () => empty);
 }
 
-export function useComparisonSlugs(): string[] {
-  return JSON.parse(useSyncExternalStore(subscribe, getSnapshot, () => "[]"));
+export function comparisonName(slug: string) {
+  try {
+    const stored = transientNames ?? JSON.parse(window.localStorage.getItem(NAMES_KEY) ?? "{}");
+    if (typeof stored?.[slug] === "string") return stored[slug] as string;
+  } catch { /* Для старых подборок и при недоступном хранилище остаётся адрес модели. */ }
+  return slug.replaceAll("-", " ").replace(/^iphone\b/i, "iPhone").replace(/^ipad\b/i, "iPad");
 }
 
-export function toggleComparison(slug: string) {
-  const current = readSlugs();
-  if (current.includes(slug)) {
-    writeSlugs(current.filter((item) => item !== slug));
-    return;
+export function saveComparison(items: ComparisonChoice[]) {
+  const slugs = [...new Set(items.map((model) => model.slug))];
+  if (slugs.length > MAX_COMPARISON_ITEMS) return;
+  const names = Object.fromEntries(items.map((model) => [model.slug, model.name]));
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(slugs));
+    if (slugs.length) window.localStorage.setItem(NAMES_KEY, JSON.stringify(names));
+    else window.localStorage.removeItem(NAMES_KEY);
+    transient = undefined;
+    transientNames = undefined;
+  } catch {
+    // Без доступа к хранилищу сравнение продолжает работать в этой вкладке.
+    transient = slugs;
+    transientNames = names;
   }
-  if (current.length >= MAX_COMPARISON_ITEMS) return;
-  writeSlugs([...current, slug]);
+  notify();
+}
+
+export function toggleComparison(slug: string, name = comparisonName(slug), replace?: string) {
+  const current = readSlugs();
+  const items = current.map((key) => ({ slug: key, name: comparisonName(key) }));
+  if (current.includes(slug)) {
+    if (!replace) saveComparison(items.filter((item) => item.slug !== slug));
+  } else if (items.length < MAX_COMPARISON_ITEMS) {
+    saveComparison([...items, { slug, name }]);
+  } else if (replace && current.includes(replace)) {
+    saveComparison(items.map((model) => model.slug === replace ? { slug, name } : model));
+  }
 }

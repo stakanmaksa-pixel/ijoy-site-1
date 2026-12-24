@@ -1,0 +1,29 @@
+{
+  "downloadedAt": "2026-11-06T00:23:18.672Z",
+  "assets": [
+    {
+      "target": "public/fonts/Montserrat.ttf",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/Montserrat%5Bwght%5D.ttf",
+      "sha256": "0f7b311b2f3279e4eef9b2f968bcdbab6e28f4daeb1f049f4f278a902bcd82f7",
+      "size": 744936
+    },
+    {
+      "target": "public/fonts/Unbounded.ttf",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/unbounded/Unbounded%5Bwght%5D.ttf",
+      "sha256": "323b511be380c8d474ef030686b71aedde501f8d9cd46da558b7c40454372c3f",
+      "size": 778272
+    },
+    {
+      "target": "public/licenses/Montserrat-OFL.txt",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/montserrat/OFL.txt",
+      "sha256": "8b7141c03fa4f8d44e6345d5d4931709290f0f67875e452e95ac1fd3a027802e",
+      "size": 4400
+    },
+    {
+      "target": "public/licenses/Unbounded-OFL.txt",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/unbounded/OFL.txt",
+      "sha256": "31e5d4e83955e7103c34570dd49b0570ef490800bd65b42923c0dd02445263b3",
+      "size": 4392
+    }
+  ]
+}
