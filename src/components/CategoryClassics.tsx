@@ -10,7 +10,7 @@ type Art = { id: string; src: string };
 // The display and the chassis share a single hinge at y=558.
 function MacBook({ id, src }: Art) {
   return <span className={s.mac}>
-    <svg viewBox="0 0 980 654" className={s.display}>
+    <span className={s.display}><svg viewBox="0 0 980 654">
       <defs>
         <clipPath id={id + "panel"}>
           <path d="M142 558Q139 551 139 540V100Q139 73 166 73H814Q841 73 841 100V540Q841 551 838 558Z"/>
@@ -27,7 +27,7 @@ function MacBook({ id, src }: Art) {
           <rect x="140" y="74" width="700" height="463" fill={`url(#${id}gloss)`}/>
         </g>
       </g>
-    </svg>
+    </svg></span>
     <svg viewBox="0 0 980 654">
       <defs><clipPath id={id + "base"}>
         <path d="M69 557.5H911V563Q911 578 898 578H870L867 582H819L815 578H166L162 582H115L110 578H82Q69 578 69 563Z"/>
@@ -37,9 +37,85 @@ function MacBook({ id, src }: Art) {
   </span>;
 }
 
+const clamp = (n: number) => Math.min(1, Math.max(0, n));
+function smooth(n: number) {
+  const t = clamp(n);
+  return t * t * (3 - 2 * t);
+}
+
 function AirPods({ id, src }: Art) {
-  return <span className={s.pods}>
-    <svg viewBox="0 0 752 636" className={s.inside}>
+  const box = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const body = box.current!;
+    const root = body.closest("[data-category-motion]");
+    if (!root) return;
+    const lid = body.querySelector<HTMLElement>("." + s.lid)!;
+    const inside = body.querySelector<HTMLElement>("." + s.inside)!;
+    const buds = body.querySelectorAll<SVGGElement>("[data-earbud]");
+    const light = body.querySelector<SVGCircleElement>("." + s.status)!;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0, last = 0, progress = 0, speed = 0, goal = 0;
+
+    // Both sides of the hinge share a timeline. Reversing a partly open case
+    // also reverses the lift, so the lid can never close on an earbud.
+    function paint(t: number) {
+      const outer = clamp(t / .28);
+      const inner = clamp((t - .26) / .32);
+      const angle = 88 * (1 - Math.cos(outer * Math.PI / 2));
+      body.style.transform = "translateY(" + (-12 + 12 * smooth(t / .86)) + "%)";
+      lid.style.transform = "rotateX(" + angle + "deg)";
+      lid.style.opacity = String(1 - smooth((outer - .89) / .11));
+      inside.style.transform = "rotateX(" + (-88 * (1 - Math.sin(inner * Math.PI / 2))) + "deg)";
+      inside.style.opacity = String(smooth(inner / .12));
+      buds.forEach((bud, i) => {
+        const rise = smooth((t - .27 - i * .06) / .67);
+        const arc = Math.sin(rise * Math.PI);
+        const dx = (i ? 1 : -1) * (6 * rise + 12 * arc);
+        bud.setAttribute("transform", `translate(${dx} ${316 - 326 * rise - 25 * arc})`);
+      });
+      light.style.opacity = String(smooth((t - .43) / .23));
+    }
+
+    function step(now: number) {
+      const dt = Math.max(0, Math.min(64, now - last));
+      last = now;
+      const direction = goal ? 1 : -1;
+      speed += (direction - speed) * (1 - Math.exp(-dt / 48));
+      progress = clamp(progress + speed * dt / 965);
+      paint(progress);
+      if (progress === goal) {
+        speed = frame = 0;
+      } else {
+        frame = requestAnimationFrame(step);
+      }
+    }
+    function update() {
+      goal = root?.getAttribute("data-engaged") === "true" ? 1 : 0;
+      if (reduced.matches || document.hidden || progress === goal) {
+        cancelAnimationFrame(frame);
+        speed = frame = 0;
+        progress = goal;
+        paint(progress);
+      } else if (!frame) {
+        last = performance.now();
+        frame = requestAnimationFrame(step);
+      }
+    }
+    const observer = new MutationObserver(update);
+    observer.observe(root, { attributes: true, attributeFilter: ["data-engaged"] });
+    document.addEventListener("visibilitychange", update);
+    reduced.addEventListener("change", update);
+    update();
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      document.removeEventListener("visibilitychange", update);
+      reduced.removeEventListener("change", update);
+    };
+  }, []);
+
+  return <span className={s.pods} ref={box}>
+    <span className={s.inside}><svg viewBox="0 0 752 636">
       <defs>
         <clipPath id={id + "hinge"}>
           <path d="M192 276C192 235 223 207 277 207H475C529 207 560 235 560 276C560 324 518 361 463 361H289C234 361 192 324 192 276Z"/>
@@ -55,7 +131,7 @@ function AirPods({ id, src }: Art) {
           <path d="M218 283C218 245 245 216 280 216C306 216 329 234 358 261Q374 273 371 306Q370 322 355 322H266Q218 322 218 283Z" fill={`url(#${id}well)`}/>
         </g>)}
       </g>
-    </svg>
+    </svg></span>
     <svg viewBox="0 0 752 636">
       <defs>
         <clipPath id={id + "mouth"}><path d="M0 0H752V362H0Z"/></clipPath>
@@ -70,16 +146,16 @@ function AirPods({ id, src }: Art) {
         </clipPath>
       </defs>
       <g clipPath={`url(#${id}mouth)`}>
-        <g className={s.left}><image href={src} width="752" height="636" clipPath={`url(#${id}left)`}/></g>
-        <g className={s.right}><image href={src} width="752" height="636" clipPath={`url(#${id}right)`}/></g>
+        <g data-earbud="left" transform="translate(0 316)"><image href={src} width="752" height="636" clipPath={`url(#${id}left)`}/></g>
+        <g data-earbud="right" transform="translate(0 316)"><image href={src} width="752" height="636" clipPath={`url(#${id}right)`}/></g>
       </g>
       <image href={src} width="752" height="636" clipPath={`url(#${id}body)`}/>
       <circle cx="376" cy="394" r="8" fill="#e7e8ee"/>
       <circle cx="376" cy="394" r="8" fill="#18c877" className={s.status}/>
     </svg>
-    <svg viewBox="0 0 752 636" className={s.lid}>
+    <span className={s.lid}><svg viewBox="0 0 752 636">
       <image href="/home/airpods-lid.svg" x="191" y="236" width="370" height="126"/>
-    </svg>
+    </svg></span>
   </span>;
 }
 
@@ -90,15 +166,20 @@ function Watch({ id, src }: Art) {
   useEffect(() => {
     const root = ref.current?.closest("[data-category-motion]");
     if (!root) return;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     let timer: number | undefined;
     const update = () => {
       window.clearTimeout(timer);
-      if (root.getAttribute("data-engaged") !== "true" || document.hidden) return;
       const now = new Date();
-      const pad = (n: number) => String(n).padStart(2, "0");
-      setTime(pad(now.getHours()) + ":" + pad(now.getMinutes()));
       const seconds = now.getSeconds() + now.getMilliseconds() / 1000;
       const hand = secondHand.current;
+      if (root.getAttribute("data-engaged") !== "true" || document.hidden) {
+        // Keep the correct angle through the outgoing face crossfade.
+        hand?.setAttribute("transform", `rotate(${seconds * 6})`);
+        return;
+      }
+      const pad = (n: number) => String(n).padStart(2, "0");
+      setTime(pad(now.getHours()) + ":" + pad(now.getMinutes()));
       const sweep = hand?.getAnimations?.()[0];
       if (sweep) {
         sweep.currentTime = seconds * 1000;
@@ -112,10 +193,12 @@ function Watch({ id, src }: Art) {
     const observer = new MutationObserver(update);
     observer.observe(root, { attributes: true, attributeFilter: ["data-engaged"] });
     document.addEventListener("visibilitychange", update);
+    reduced.addEventListener("change", update);
     update();
     return () => {
       observer.disconnect();
       window.clearTimeout(timer);
+      reduced.removeEventListener("change", update);
       document.removeEventListener("visibilitychange", update);
     };
   }, []);

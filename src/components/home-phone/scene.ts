@@ -1,7 +1,6 @@
 export type PhoneScene = {
   setColor(color: string): void;
   setProgress(progress: number): void;
-  setPreview(angle: number): void;
   turn(deltaRadians: number): void;
   spin(): void;
   reset(): void;
@@ -16,8 +15,8 @@ export type PhoneRenderer = {
   dispose(): void;
 };
 
-async function loadRenderer(color: string): Promise<PhoneRenderer> {
-  if (window.WebGL2RenderingContext) {
+async function loadRenderer(color: string, framesOnly: boolean): Promise<PhoneRenderer> {
+  if (!framesOnly && window.WebGL2RenderingContext) {
     try {
       const { webGLRenderer } = await import("./webgl");
       return await webGLRenderer(color);
@@ -34,8 +33,9 @@ export async function createScene(
   color: string,
   onError: () => void,
   onFullTurn?: () => void,
+  framesOnly = false,
 ): Promise<PhoneScene> {
-  const renderer = await loadRenderer(color);
+  const renderer = await loadRenderer(color, framesOnly);
   const { canvas } = renderer;
   canvas.setAttribute("aria-hidden", "true");
   Object.assign(canvas.style, {
@@ -48,7 +48,6 @@ export async function createScene(
     && bounds.left < window.innerWidth && bounds.right > 0;
   let frame = 0;
   let progress = 0;
-  let preview = 0;
   let manual = 0;
   let from = 0;
   let target = 0;
@@ -78,9 +77,12 @@ export async function createScene(
       const t = u * u * (3 - 2 * u);
       manual = t === 1 ? target : from + (target - from) * t;
     }
-    // Category previews must not change the angle chosen in the banner, or
-    // count towards the full-turn easter egg.
-    const painting = renderer.draw(reduced.matches ? time + 250 : time, progress, manual + preview);
+    let painting: boolean;
+    try {
+      painting = renderer.draw(reduced.matches ? time + 250 : time, progress, manual);
+    } catch {
+      return fail();
+    }
     // Measure net rotation in either direction, excluding the scroll pose.
     const distance = manual - lastTurn;
     if (Math.abs(distance) >= circle - 1e-6) {
@@ -190,11 +192,6 @@ export async function createScene(
       } catch {
         fail();
       }
-    },
-    setPreview(angle) {
-      if (preview === angle) return;
-      preview = angle;
-      schedule();
     },
     setProgress(value) {
       const next = Math.max(0, Math.min(1, value));

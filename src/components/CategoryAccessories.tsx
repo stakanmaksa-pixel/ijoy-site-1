@@ -3,11 +3,18 @@ import { catalogPhotoStyle } from "@/lib/catalogPhotos";
 import s from "./CategoryAccessories.module.css";
 
 // Coordinates are in the original, uncropped product canvases.
-function Tablet() {
+function Tablet({ src }: { src: string }) {
   return <>
-    <span className={s.display} />
-    <span className={s.pencil} />
-    <span className={s.contact} />
+    <span className={s.back}>
+      <Image className={s.panel} alt="" src={src} width={1200} height={1200} unoptimized />
+    </span>
+    <span className={s.front}>
+      <span className={s.glass}>
+        <Image className={s.panel} alt="" src={src} width={1200} height={1200} unoptimized />
+        <span className={s.display} />
+      </span>
+      <span className={s.pencil}><span className={s.barrel} /></span>
+    </span>
   </>;
 }
 
@@ -44,10 +51,10 @@ export function CategoryAccessories({ slug, src }: { slug: string; src: string }
   const dryer = slug === "daisony";
   return <span className={s.canvas} aria-hidden="true">
     <span className={game ? s.console : dryer ? s.dryer : s.square}>
-      <Image className={s.photo} alt="" src={src} width={1200} height={game ? 1336 : dryer ? 900 : 1200}
-        style={catalogPhotoStyle(src)} unoptimized />
+      {slug === "planshety" ? <Tablet src={src} /> :
+        <Image className={s.photo} alt="" src={src} width={1200} height={game ? 1336 : dryer ? 900 : 1200}
+          style={catalogPhotoStyle(src)} unoptimized />}
       {dryer && <Breeze />}
-      {slug === "planshety" && <Tablet />}
       {game && <Console src={src} />}
     </span>
   </span>;

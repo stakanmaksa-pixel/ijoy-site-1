@@ -1,13 +1,14 @@
 import type { PhoneRenderer } from "./scene";
 
-// 48 views of the same model with the same lighting, in row-major order.
-// Only fetch the chosen finish on devices that cannot start WebGL.
-export async function frameRenderer(color: string): Promise<PhoneRenderer> {
+// The small upright turntable has 120 views. The larger one is the 48-view
+// fallback for the interactive banner and the product viewer.
+export async function frameRenderer(color: string, size: "large" | "tile" = "large"): Promise<PhoneRenderer> {
   const canvas = document.createElement("canvas");
   canvas.dataset.renderer = "frames";
   const context = canvas.getContext("2d");
   if (!context) throw new Error("Cannot display turntable");
-  const columns = 8, rows = 6, count = columns * rows;
+  const [columns, rows] = size === "tile" ? [15, 8] : [8, 6];
+  const count = columns * rows;
   const cache = new Map<string, HTMLImageElement>();
   let version = 0;
   let sheet: HTMLImageElement;
@@ -18,7 +19,7 @@ export async function frameRenderer(color: string): Promise<PhoneRenderer> {
     if (!/^(glacier|silver|black|burgundy)$/.test(key)) throw new Error("Unknown finish");
     const id = ++version;
     const image = cache.get(key) ?? new Image();
-    if (!image.src) image.src = "/home/turn/" + key + ".webp";
+    if (!image.src) image.src = "/home/turn/" + (size === "tile" ? "tile-" : "") + key + ".webp";
     await image.decode();
     if (id !== version) return;
     cache.delete(key);

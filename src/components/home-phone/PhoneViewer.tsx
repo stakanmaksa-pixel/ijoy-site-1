@@ -12,7 +12,7 @@ type NetworkInfo = EventTarget & { saveData?: boolean };
 
 export function PhoneViewer({ name, color }: { name: string; color: string }) {
   const [view, setView] = useState<View>("poster");
-  const [requested, setRequested] = useState(false);
+  const [requests, setRequests] = useState(0);
   const [turns, setTurns] = useState(0);
   const scene = useRef<PhoneScene | null>(null);
   const host = useRef<HTMLDivElement>(null);
@@ -29,9 +29,27 @@ export function PhoneViewer({ name, color }: { name: string; color: string }) {
     const source = origin.current!;
     const container = host.current!;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const desktop = matchMedia("(min-width: 768px)");
     const net = (navigator as Navigator & { connection?: NetworkInfo }).connection;
     let generation = 0;
     let removeMotion: (() => void) | undefined;
+
+    async function updateMotion() {
+      removeMotion?.();
+      removeMotion = undefined;
+      const viewer = scene.current;
+      if (!viewer) return;
+      viewer.setProgress(0);
+      if (reduced.matches || !desktop.matches) return;
+      try {
+        const { followScroll } = await import("./scroll");
+        if (scene.current === viewer && desktop.matches && !reduced.matches && !removeMotion) {
+          removeMotion = followScroll(source, container, viewer);
+        }
+      } catch {
+        // Rotation controls are independent of the optional scroll effect.
+      }
+    }
 
     function clear() {
       generation++;
@@ -40,13 +58,14 @@ export function PhoneViewer({ name, color }: { name: string; color: string }) {
       scene.current?.dispose();
       scene.current = null;
     }
-    async function update() {
+    async function update(framesOnly = false) {
       clear();
       const id = generation;
-      if (net?.saveData && !requested) return setView("optional");
+      if (net?.saveData && !requests) return setView("optional");
       setView("loading");
       const failed = () => {
         if (generation !== id) return;
+        if (!framesOnly) return void update(true);
         clear();
         setView("failed");
       };
@@ -56,15 +75,14 @@ export function PhoneViewer({ name, color }: { name: string; color: string }) {
         const initial = current.current;
         const viewer = await createScene(container, initial, failed, () => {
           if (id === generation && !source.closest("[data-in-motion]")) setTurns(n => n + 1);
-        });
+        }, framesOnly);
         if (id !== generation) return viewer.dispose();
         scene.current = viewer;
         if (initial !== current.current) viewer.setColor(current.current);
+        if (id !== generation) return;
         setView("ready");
-        if (requested) viewer.spin();
-        if (reduced.matches) return;
-        const { followScroll } = await import("./scroll");
-        if (id === generation) removeMotion = followScroll(source, container, viewer);
+        if (requests && !framesOnly) viewer.spin();
+        void updateMotion();
       } catch {
         failed();
       }
@@ -77,15 +95,17 @@ export function PhoneViewer({ name, color }: { name: string; color: string }) {
       saving = net?.saveData;
       update();
     }
-    reduced.addEventListener("change", update);
+    reduced.addEventListener("change", updateMotion);
+    desktop.addEventListener("change", updateMotion);
     net?.addEventListener("change", onNetworkChange);
     update();
     return () => {
       clear();
-      reduced.removeEventListener("change", update);
+      reduced.removeEventListener("change", updateMotion);
+      desktop.removeEventListener("change", updateMotion);
       net?.removeEventListener("change", onNetworkChange);
     };
-  }, [requested]);
+  }, [requests]);
 
   return <div className={s.viewer} data-view={view}>
     <div className={s.origin} ref={origin}>
@@ -97,13 +117,15 @@ export function PhoneViewer({ name, color }: { name: string; color: string }) {
       <div ref={host} data-model="" className={s.model} aria-hidden="true" />
       {view === "ready" && turns > 0 && <Sparkle key={turns} onDone={() => setTurns(0)} />}
     </div>
-    {view === "optional" && <button className={s.activate} type="button" onClick={() => setRequested(true)}>
+    {view === "optional" && <button className={s.activate} type="button" onClick={() => setRequests(n => n + 1)}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden="true">
         <path d="M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5M12 12v10" />
       </svg> Рассмотреть в 3D
     </button>}
-    {view === "loading" && requested && <span className={s.activate} role="status">Загружаем 3D…</span>}
-    {view === "failed" && requested && <span className={s.activate} role="status">3D недоступно</span>}
+    {view === "loading" && requests > 0 && <span className={s.activate} role="status">Загружаем 3D…</span>}
+    {view === "failed" && <button className={s.activate} type="button" onClick={() => setRequests(n => n + 1)}>
+      Повторить загрузку 3D
+    </button>}
     {view === "ready" && <div className={s.turn} role="group" aria-label="Вращение телефона" data-rotation=""
       onKeyDown={event => {
         if (event.altKey || event.ctrlKey || event.metaKey) return;

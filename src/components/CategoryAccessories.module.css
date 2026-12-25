@@ -30,8 +30,136 @@
   filter: none;
 }
 
-.display, .pencil, .contact, .rail, .shadow, .controller, .air {
+.pencil, .rail, .shadow, .controller, .air {
   opacity: 0;
+}
+
+/* Both views come from one 1200px Air photo. Each chassis is 726×1008.
+   The rear camera is kept intact. Continue the metal sampled at x=258
+   under the area that the front tablet covers in the photo. */
+.square {
+  height: 100%;
+  width: auto;
+  aspect-ratio: 1;
+}
+.back, .front {
+  position: absolute;
+  width: 60.5%;
+  height: 84%;
+  top: 10.5%;
+  border-radius: 7.6% / 5.5%;
+  transform-origin: 50% 68%;
+}
+.back {
+  left: 12.42%;
+  overflow: hidden;
+  background: linear-gradient(#ece6f0, #e2dce6 27%, #d2cad5 47%, #c5bdca 66%, #b2aab7);
+  box-shadow: inset 0 0 0 .45px #4e456b5c;
+}
+.front { left: 25.92%; }
+.glass {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  box-shadow: -1px 1px 2px #28153147;
+  background: #100e11;
+}
+.canvas .panel {
+  position: absolute;
+  display: block;
+  max-width: none;
+  width: 165.2893%;
+  height: 119.0476%;
+  top: -15.9722%;
+  left: -42.8375%;
+}
+.back .panel {
+  left: -20.5234%;
+  clip-path: inset(0 77.5% 0 0);
+}
+.display {
+  position: absolute;
+  inset: 4.2% 5.9%;
+  overflow: hidden;
+  border-radius: 2.8% / 2%;
+}
+.display::before, .display::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.display::before { background: linear-gradient(147deg,#241831,#070510 65%); opacity: 0; }
+.display::after {
+  background: linear-gradient(113deg,transparent 23%,#fff5 43%,#fff1 47%,transparent 73%);
+  transform: translateX(-100%);
+  opacity: 0;
+}
+.pencil {
+  position: absolute;
+  width: 8.6%;
+  min-width: 3.2px;
+  height: 74%;
+  top: 13%;
+  left: 99.8%;
+  transform-origin: 50% 65%;
+}
+.barrel, .barrel::before, .barrel::after {
+  position: absolute;
+  inset: 0;
+}
+.barrel { filter: drop-shadow(.4px .7px .8px #21132f79); }
+.barrel::before, .barrel::after { content: ""; }
+.barrel::before {
+  bottom: 9.6%;
+  background: linear-gradient(90deg, #aeacb8, #fff 34%, #fff 65%, #e8e8f0 86%, #b7b6c1);
+  border-radius: 50% 50% 15% 15% / 4% 4% 1% 1%;
+  box-shadow: inset 0 0 0 .4px #493e623d;
+}
+.barrel::after {
+  top: 90%;
+  clip-path: polygon(0 0,100% 0,67% 88%,56% 100%,44% 100%,33% 88%);
+  background: linear-gradient(90deg,#aeb0bd,#f9fafb 45%,#c7c9d0);
+}
+:global([data-engaged=true]) .pencil { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Reversible transitions also handle short hovers and interrupted autoplays. */
+  .back, .front { transition: transform .62s cubic-bezier(.32,.08,.2,1); }
+  :global([data-engaged=true]) .back {
+    transform: translate(-15%,1%) rotate(-9deg) scale(.96);
+    transition-duration: .86s;
+  }
+  :global([data-engaged=true]) .front {
+    transform: translate(10%,-4%) rotate(5deg) scale(1.035);
+    transition: transform .89s cubic-bezier(.21,.02,.17,1);
+  }
+  .display::before { opacity: .42; transition: opacity .44s ease; }
+  :global([data-engaged=true]) .display::before { opacity: 0; transition: opacity .64s .09s; }
+  .display::after { transition: opacity .22s, transform .38s .22s; }
+  :global([data-engaged=true]) .display::after {
+    opacity: 1;
+    transform: translateX(100%);
+    transition: transform 1.15s .17s cubic-bezier(.35,.03,.24,1), opacity .24s;
+  }
+  .pencil {
+    transform: translate(265%,-22%) rotate(23deg);
+    transition: opacity .25s ease-in, transform .46s cubic-bezier(.4,.02,.5,.75);
+  }
+  /* The seven-column row gives the stylus less space to approach. */
+  @media (min-width: 768px) {
+    .pencil { transform: translate(130%,-16%) rotate(9deg); }
+  }
+  :global([data-engaged=true]) .pencil {
+    transform: translate(0,0) rotate(0);
+    transition: opacity .35s .16s, transform .78s .12s cubic-bezier(.26,.05,.22,1);
+  }
+  /* The last few millimetres accelerate as the magnets meet. */
+  .barrel { transform: translateX(130%); transition: transform .35s; }
+  :global([data-engaged=true]) .barrel {
+    transform: translateX(0);
+    transition: transform .21s .68s cubic-bezier(.64,.02,.78,.62);
+  }
 }
 
 /* Preserve the complete photo if the browser cannot fit the moving layers. */
@@ -41,6 +169,7 @@
     height: auto;
     aspect-ratio: 1;
   }
+  .square { width: min(78cqw, 100cqh); }
   .console {
     width: min(100cqw, 89.82cqh);
     aspect-ratio: 1200 / 1336;
@@ -48,59 +177,6 @@
   .dryer {
     width: min(100cqw, 133.333cqh);
     aspect-ratio: 4 / 3;
-  }
-
-  /* iPad Air. The display is confined to the inside of the black bezel. */
-  .display {
-    position: absolute;
-    inset: 16.95% 17.15% 6.05% 29.3%;
-    border-radius: 2.8% / 2%;
-    overflow: hidden;
-  }
-  .display::before, .display::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-  }
-  .display::before {
-    background: linear-gradient(150deg,#241831,#070510 65%);
-  }
-  .display::after {
-    background: linear-gradient(110deg, transparent 25%, #f8edff99 46%, #fff8 47%, transparent 65%);
-    transform: translateX(-100%);
-  }
-  .pencil {
-    position: absolute;
-    width: 4.65%;
-    height: 58%;
-    top: 26.4%;
-    left: 86.4%;
-    filter: drop-shadow(.55cqh .9cqh .75cqh #21132f57);
-    transform-origin: 50% 63%;
-  }
-  .pencil::before, .pencil::after {
-    content: "";
-    position: absolute;
-    inset: 0 0 10.1%;
-    background: linear-gradient(90deg, #bebfc6, #fff 34%, #fff 61%, #e7e8f0 86%, #a9a9b5);
-    border-radius: 50% 50% 14% 14% / 4% 4% 1% 1%;
-    box-shadow: inset 0 0 0 .32cqh #493e623d;
-  }
-  .pencil::after {
-    inset: 89.65% 0 0;
-    border-radius: 0;
-    clip-path: polygon(0 0,100% 0,68% 88%,56% 100%,44% 100%,32% 88%);
-    background: linear-gradient(90deg,#aeb0bd,#f9fafb 45%,#c7c9d0);
-  }
-  .contact {
-    position: absolute;
-    top: 47%;
-    left: 79.6%;
-    width: 14%;
-    aspect-ratio: 1;
-    border: max(.6px, .75cqh) solid white;
-    border-radius: 50%;
-    box-shadow: 0 0 3cqh #9559ff;
   }
 
   /* The photo is already transparent between x=591 and x=666 of 1200. */
@@ -140,7 +216,6 @@
   .air path:nth-child(n+4) { stroke-width: 12; stroke: #d7fcff; }
   :global([data-engaged=true]) .dryer { transform: translateX(-11%); }
 
-  :global([data-engaged=true]) .pencil,
   :global([data-engaged=true]) .rail,
   :global([data-engaged=true]) .padLight { opacity: 1; }
 
@@ -150,60 +225,31 @@
     .air path:nth-child(n+4) { opacity: .4; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .display { opacity: 1; }
-    .display::before { opacity: .46; transition: opacity .32s ease; }
-    :global([data-engaged=true]) .display::before { opacity: 0; }
-    :global([data-engaged=true]) .display::after { animation: reflection .72s .25s ease-in-out; }
-    .pencil {
-      transform: translate(280%,-24%) rotate(18deg);
-      transition: opacity .18s, transform .28s ease-in;
-    }
-    :global([data-engaged=true]) .pencil {
-      transition: none;
-      transform: none;
-      animation: dock .74s both;
-    }
-    :global([data-engaged=true]) .contact { animation: snap .38s .49s ease-out; }
-    .controller { transition: transform .4s cubic-bezier(.27,.58,.34,1); }
-    .shadow, .rail, .padLight { transition: opacity .32s ease; }
-    :global([data-engaged=true]) .shadow { opacity: .75; }
+    .controller { transition: transform .59s cubic-bezier(.28,.11,.25,1); }
+    .shadow, .rail, .padLight { transition: opacity .46s; }
+    .shadow { transform: scaleX(.78); transition: opacity .45s, transform .66s; }
+    :global([data-engaged=true]) .shadow { opacity: .67; transform: scaleX(1); }
     :global([data-engaged=true]) .controller {
-      transform: translate(2%,-11%) rotate(-7deg);
-      transition: transform .59s .08s cubic-bezier(.22,1.35,.34,1);
+      transform: translate(3%,-13%) rotate(-8deg) scale(1.055);
+      transition: transform .96s .06s cubic-bezier(.22,.03,.18,1.1);
     }
-    :global([data-engaged=true]) .rail path { animation: power .56s ease-out; }
-    :global([data-engaged=true]) .padLight { transition-delay: .34s; }
-    .dryer { transition: transform .42s cubic-bezier(.2,.8,.28,1); }
-    .air { transition: opacity .2s ease-out; }
+    .rail path { stroke-dashoffset: 1; transition: stroke-dashoffset .55s; }
+    :global([data-engaged=true]) .rail path { stroke-dashoffset: 0; transition-duration: .84s; }
+    :global([data-engaged=true]) .padLight { transition-delay: .43s; }
+    .dryer { transition: transform .72s cubic-bezier(.27,.05,.22,1); }
+    .air { transition: opacity .37s ease-out; }
     :global([data-engaged=true]) .air { opacity: 1; }
-    :global([data-engaged=true]) .air path { animation: current .87s ease-out infinite; }
-    :global([data-engaged=true]) .air path:nth-child(2) { animation-delay: .13s; }
-    :global([data-engaged=true]) .air path:nth-child(3) { animation-delay: .27s; }
-    :global([data-engaged=true]) .air path:nth-child(4) { animation-delay: .42s; }
-    :global([data-engaged=true]) .air path:nth-child(5) { animation-delay: .57s; }
-    :global([data-engaged=true]) .air path:nth-child(6) { animation-delay: .71s; }
+    /* Pause the flow in place on exit so the opacity transition can finish. */
+    .air path { animation: current 1.24s linear infinite paused; }
+    .air path:nth-child(2) { animation-delay: -.42s; }
+    .air path:nth-child(3) { animation-delay: -.84s; }
+    .air path:nth-child(4) { animation-delay: -.62s; }
+    .air path:nth-child(5) { animation-delay: -.21s; }
+    .air path:nth-child(6) { animation-delay: -1.03s; }
+    :global([data-engaged=true]) .air path { animation-play-state: running; }
   }
 }
 
-@keyframes reflection {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(100%); }
-}
-@keyframes dock {
-  0% { opacity: 0; transform: translate(280%,-24%) rotate(18deg); }
-  35% { opacity: 1; transform: translate(208%,-9%) rotate(7deg); animation-timing-function: ease-in; }
-  67% { transform: translate(0,0) rotate(0); }
-  77% { transform: translate(12%,0) rotate(.65deg); }
-  90%, 100% { transform: translate(0,0) rotate(0); }
-}
-@keyframes snap {
-  from { opacity: .9; transform: scale(.2); }
-  to { opacity: 0; transform: scale(1.7); }
-}
-@keyframes power {
-  from { stroke-dashoffset: 1; }
-  to { stroke-dashoffset: 0; }
-}
 @keyframes current {
   0% { opacity: 0; stroke-dashoffset: .48; }
   25% { opacity: 1; }

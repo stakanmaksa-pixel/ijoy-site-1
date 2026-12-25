@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 const directions = [
-  ["telefony", "Телефоны", "/catalog/product-photos/september-2026/iphone-18-pro-black.jpg"],
+  ["telefony", "Телефоны", "/home/turn/still-glacier.webp"],
   ["noutbuki", "Ноутбуки", "/home/air-hero.jpg"],
   ["naushniki", "Наушники", "/catalog/product-photos/september-2026/airpods-5.jpg"],
   ["chasy", "Часы", "/catalog/product-photos/september-2026/apple-watch-series-12-night-blue.jpg"],

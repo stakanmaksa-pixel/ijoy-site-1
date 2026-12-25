@@ -133,7 +133,7 @@
   align-items:center;
   padding:16px 6px 21px;
   gap:10px;
-  transition:background .2s;
+  transition:background-color .36s cubic-bezier(.22,.6,.28,1);
 }
 .visual { display:grid; place-items:center; width:100%; height:clamp(85px,8.5vw,118px); }
 .tile[data-active], .tile:active { background:var(--lime); }

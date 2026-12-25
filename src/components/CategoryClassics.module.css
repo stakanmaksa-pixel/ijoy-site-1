@@ -27,65 +27,48 @@
   height: 100%;
   overflow: visible;
 }
-.mac, .pods {
-  transform: translateY(-12%);
-  transition: transform .53s cubic-bezier(.22,.69,.27,1) .06s;
+/* WebKit projects perspective differently on an SVG viewport. Keep hinge
+   transforms on HTML layers and leave the clipped artwork in local space. */
+.display, .inside, .lid {
+  display: block;
+  position: absolute;
+  inset: 0;
 }
-:global([data-engaged=true]) :is(.mac, .pods) {
-  transform: translateY(0);
-  transition-delay: 0s;
+.mac, .pods { transform: translateY(-12%); }
+.mac {
+  perspective: 550px;
+  perspective-origin: 50% 85.32%;
+  transition: transform .82s cubic-bezier(.33,.04,.26,1);
 }
+@supports (width: 1cqw) { .mac { perspective: 380cqw; } }
+:global([data-engaged=true]) .mac { transform: translateY(0); }
 .display {
   transform-origin: 50% 85.32%;
-  transform: perspective(350cqw) rotateX(-62deg);
-  transition: transform .62s cubic-bezier(.23,.76,.22,1);
+  transform: rotateX(-57deg);
+  transition: transform .9s cubic-bezier(.32,.02,.23,1);
 }
-.dimmer { opacity: .84; transition: opacity .25s ease; }
-:global([data-engaged=true]) .display { transform: perspective(350cqw) rotateX(0); }
-:global([data-engaged=true]) .dimmer { opacity: 0; transition: opacity .36s ease .19s; }
+.dimmer { opacity: .82; transition: opacity .47s ease-in-out; }
+:global([data-engaged=true]) .display { transform: rotateX(0); }
+:global([data-engaged=true]) .dimmer { opacity: 0; transition: opacity .62s ease-in-out .16s; }
+.pods { perspective: 380px; perspective-origin: 50% 56.76%; }
 .lid, .inside {
   transform-origin: 50% 56.76%;
-  backface-visibility: hidden;
 }
-.lid {
-  transform: perspective(160cqw) rotateX(0);
-  transition: transform .24s ease-out .29s;
-}
-.inside {
-  transform: perspective(160cqw) rotateX(-90deg);
-  transition: transform .2s ease-in .13s;
-}
-.left, .right {
-  transform: translateY(50%);
-  transition: transform .33s ease-in;
-}
-.status { opacity: 0; transition: opacity .18s; }
-:global([data-engaged=true]) .lid {
-  transform: perspective(160cqw) rotateX(91deg);
-  transition: transform .2s ease-in;
-}
-:global([data-engaged=true]) .inside {
-  transform: perspective(160cqw) rotateX(0);
-  transition: transform .28s ease-out .18s;
-}
-:global([data-engaged=true]) :is(.left, .right) {
-  transform: translateY(0);
-  transition: transform .51s cubic-bezier(.16,.88,.36,1.08) .19s;
-}
-:global([data-engaged=true]) .right { transition-delay: .27s; }
-:global([data-engaged=true]) .status { opacity: 1; transition-delay: .36s; }
+.inside, .status { opacity: 0; }
 
-.face { opacity: 0; transition: opacity .19s ease-out; }
+.watch { transition: transform .64s cubic-bezier(.28,.03,.24,1); }
+:global([data-engaged=true]) .watch { transform: scale(1.055); }
+.face { opacity: 0; transition: opacity .36s ease-in-out; }
 .time {
   font: 700 64px Arial, sans-serif;
   letter-spacing: -3px;
   font-variant-numeric: tabular-nums;
 }
-.ring { stroke-dashoffset: 100; transition: stroke-dashoffset .2s ease-in; }
+.ring { stroke-dashoffset: 100; transition: stroke-dashoffset .48s ease-in; }
 :global([data-engaged=true]) .face { opacity: 1; }
-:global([data-engaged=true]) .ring { stroke-dashoffset: 17; transition: stroke-dashoffset .68s ease-out .06s; }
-:global([data-engaged=true]) g:nth-of-type(2) > .ring { stroke-dashoffset: 31; transition-delay: .12s; }
-:global([data-engaged=true]) g:nth-of-type(3) > .ring { stroke-dashoffset: 23; transition-delay: .18s; }
+:global([data-engaged=true]) .ring { stroke-dashoffset: 17; transition: stroke-dashoffset 1.03s cubic-bezier(.26,.02,.23,1) .12s; }
+:global([data-engaged=true]) g:nth-of-type(2) > .ring { stroke-dashoffset: 31; transition-delay: .20s; }
+:global([data-engaged=true]) g:nth-of-type(3) > .ring { stroke-dashoffset: 23; transition-delay: .28s; }
 .sweep { transform-box: fill-box; transform-origin: center; }
 @keyframes seconds { from { transform: rotate(0); } to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: no-preference) {

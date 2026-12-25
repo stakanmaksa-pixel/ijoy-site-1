@@ -3,8 +3,8 @@
 .phone, .phone canvas, .phone img {
   position:absolute; inset:0; width:100%; height:100%; display:block; object-fit:contain;
 }
-.phone:has(canvas) img { opacity:0; }
-.phone canvas { transform:rotate(-12deg); filter:drop-shadow(0 3px 4px #25194729); }
+.phone[data-ready] img { visibility:hidden; }
+.phone { filter:drop-shadow(0 3px 4px #25194729); }
 
 @media (min-width:768px) and (max-width:980px) {
   .grid[data-count="7"] { gap:8px; }
