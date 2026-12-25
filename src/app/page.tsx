@@ -6,9 +6,8 @@ import { FeaturedPhone } from "@/components/FeaturedPhone";
 import { ShopIcon } from "@/components/ShopIcon";
 import { ProductCard } from "@/components/ProductCard";
 import { HomeSections } from "@/components/HomeSections";
-import { DeviceMotion } from "@/components/DeviceMotion";
+import { CategoryTiles } from "@/components/CategoryTiles";
 import s from "@/components/home.module.css";
-import categoryStyles from "@/components/CategoryTiles.module.css";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -23,7 +22,7 @@ const directions = [
   ["chasy", "Часы", "/catalog/product-photos/september-2026/apple-watch-series-12-night-blue.jpg"],
   ["planshety", "Планшеты", "/catalog/product-photos/ipad-air-11-m4/purple.jpg"],
   ["igrovye-pristavki", "Приставки", "/catalog/product-photos/gaming-lifestyle/ps5-slim-disc-v2.png"],
-  ["daisony", "Dyson", "/catalog/product-photos/september-2026/dyson-camerajet-ceramic-pink.jpg"],
+  ["daisony", "Dyson", "/home/supersonic-nural-spec.png"],
 ] as const;
 
 export default async function HomePage() {
@@ -50,17 +49,7 @@ export default async function HomePage() {
         <h2 className="shop-title" id="categories">Категории</h2>
         <Link href="/catalog#categories">Все категории <ShopIcon name="next" size={17} /></Link>
       </div>
-      <div className={s.tiles + " " + categoryStyles.grid} data-tiles="" data-count={tiles.length}>
-        {tiles.map(([slug, title, image]) =>
-          <Link key={slug} href={"/catalog?category=" + slug} className={s.tile} data-category={slug}>
-            <span className={s.visual} data-phone-target={slug === "telefony" ? "" : undefined}>
-              {slug === "noutbuki" || slug === "naushniki" || slug === "chasy"
-                ? <DeviceMotion slug={slug} src={image} />
-                : <Image alt="" src={image} width={280} height={280} sizes="(max-width:767px) 25vw, 150px" />}
-            </span>
-            <span>{title}</span>
-          </Link>)}
-      </div>
+      <CategoryTiles tiles={tiles} />
     </section>
     {!!picks.length && <section>
       <div className={s.heading}>

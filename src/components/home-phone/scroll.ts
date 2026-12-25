@@ -9,6 +9,14 @@ export function followScroll(source: HTMLElement, host: HTMLElement, scene: Phon
   const row = hero.parentElement?.querySelector<HTMLElement>("[data-tiles]");
   const target = row?.querySelector<HTMLElement>("[data-phone-target]");
   const state = { progress: 0 };
+  // Both renderers use the same angle, but only one owns the tile at a time.
+  // A continuous crossfade would leave a double image on a paused scroll.
+  let angle = 0, onTile = false;
+  const preview = (e: Event) => {
+    angle = (e as CustomEvent<number>).detail;
+    if (onTile) scene.setPreview(angle);
+  };
+  target?.addEventListener("ijoy:category-turn", preview);
   const clamp = gsap.utils.clamp(0, 1);
   let dx = 0, dy = 0, scale = 1, mobile = false;
   function measure() {
@@ -23,26 +31,28 @@ export function followScroll(source: HTMLElement, host: HTMLElement, scene: Phon
   }
   function draw() {
     const p = state.progress;
-    scene.setProgress(p);
-    if (!target || !row) return;
+    if (!target || !row) return scene.setProgress(p);
 
     // On mobile the price and buy button sit directly in the path. Keep the
-    // phone in its hero until it leaves the viewport, then crossfade in place.
+    // phone in its hero until it leaves the viewport, then switch in place.
     // The first tile sits on the far left under the section heading. End the
-    // long diagonal in the open space and blend into the tile, so pausing or
+    // long diagonal in the open space and switch into the tile, so pausing or
     // scrolling back never leaves a phone on top of text or another category.
     const acrossTitle = !mobile && dx < -hero.clientWidth * 0.33;
-    const arrival = mobile ? clamp((p - 0.88) / 0.12) : clamp((p - 0.75) / 0.14);
-    const travel = mobile ? Number(p > 0.88) : acrossTitle ? (p >= 0.75 ? 1 : p * 0.82) : p;
-    const fade = mobile ? (travel ? arrival : clamp((0.88 - p) / 0.13))
-      : acrossTitle ? (p >= 0.75 ? arrival : clamp((0.72 - p) / 0.21)) : 1;
+    onTile = p >= (mobile ? 0.88 : acrossTitle ? 0.75 : 0.95);
+    const travel = onTile ? 1 : mobile ? 0 : acrossTitle ? p * 0.82 : p;
+    scene.setProgress(onTile ? 1 : p);
+    scene.setPreview(onTile ? angle : 0);
+    const fade = onTile ? 1 : mobile ? clamp((0.88 - p) / 0.13)
+      : acrossTitle ? clamp((0.72 - p) / 0.21) : 1;
     const size = 1 - (1 - scale) * (mobile ? travel : p * (1.35 - 0.35 * p));
     const controls = mobile ? clamp((0.76 - p) * 6) : 1 - clamp(p * 5);
-    const displayScale = acrossTitle && p >= 0.75 ? scale : size;
+    const displayScale = onTile ? scale : size;
     host.style.transform = "translate3d(" + dx * travel + "px," + dy * travel + "px,0) scale(" + displayScale + ")";
     host.style.pointerEvents = controls > 0.5 ? "auto" : "none";
     host.style.opacity = String(fade);
-    target.style.opacity = String(1 - arrival);
+    host.style.transition = "none";
+    target.style.opacity = onTile ? "0" : "1";
     hero.style.setProperty("--controls", String(controls));
     hero.toggleAttribute("data-in-motion", controls < 0.05);
   }
@@ -62,9 +72,11 @@ export function followScroll(source: HTMLElement, host: HTMLElement, scene: Phon
   if (row) layout.observe(row);
   return () => {
     layout.disconnect();
+    target?.removeEventListener("ijoy:category-turn", preview);
+    scene.setPreview(0);
     tween.scrollTrigger?.kill();
     tween.kill();
-    for (const key of ["transform", "opacity", "pointer-events"]) host.style.removeProperty(key);
+    for (const key of ["transform", "opacity", "pointer-events", "transition"]) host.style.removeProperty(key);
     hero.removeAttribute("data-in-motion");
     hero.style.removeProperty("--controls");
     target?.style.removeProperty("opacity");

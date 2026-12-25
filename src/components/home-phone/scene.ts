@@ -1,6 +1,7 @@
 export type PhoneScene = {
   setColor(color: string): void;
   setProgress(progress: number): void;
+  setPreview(angle: number): void;
   turn(deltaRadians: number): void;
   spin(): void;
   reset(): void;
@@ -47,6 +48,7 @@ export async function createScene(
     && bounds.left < window.innerWidth && bounds.right > 0;
   let frame = 0;
   let progress = 0;
+  let preview = 0;
   let manual = 0;
   let from = 0;
   let target = 0;
@@ -76,7 +78,9 @@ export async function createScene(
       const t = u * u * (3 - 2 * u);
       manual = t === 1 ? target : from + (target - from) * t;
     }
-    const painting = renderer.draw(reduced.matches ? time + 250 : time, progress, manual);
+    // Category previews must not change the angle chosen in the banner, or
+    // count towards the full-turn easter egg.
+    const painting = renderer.draw(reduced.matches ? time + 250 : time, progress, manual + preview);
     // Measure net rotation in either direction, excluding the scroll pose.
     const distance = manual - lastTurn;
     if (Math.abs(distance) >= circle - 1e-6) {
@@ -186,6 +190,11 @@ export async function createScene(
       } catch {
         fail();
       }
+    },
+    setPreview(angle) {
+      if (preview === angle) return;
+      preview = angle;
+      schedule();
     },
     setProgress(value) {
       const next = Math.max(0, Math.min(1, value));
