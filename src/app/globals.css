@@ -114,6 +114,8 @@ input:autofill { -webkit-text-fill-color:var(--ink); box-shadow:inset 0 0 0 1000
   overflow:hidden;
 }
 [data-card-photo]:has(img) { width:calc(100% - 24px); margin-block:8px 14px; }
+[data-card-photo]:has(img[src*="/product-photos/dyson/"]),
+[data-card-photo]:has(img[src*="/product-photos/finishes/"]) { background:#fff; }
 [data-product-photo*="/apple-original/iphone-14-"] { padding:0; scale:1.08; translate:0 -3%; }
 .shop-wrap { width:min(calc(100% - 40px),1248px); margin-inline:auto; }
 .shop-title { font:560 clamp(24px,2.4vw,34px)/1.2 var(--font-heading); letter-spacing:-.03em; text-wrap:balance; }

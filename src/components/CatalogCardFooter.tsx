@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CartButton } from "@/components/CartButton";
 import { CatalogInquiry } from "@/components/CatalogInquiry";
+import { dysonInquiry } from "@/lib/dysonInquiry";
 import { formatPrice } from "@/lib/format";
 import { memoryLabel, variantLabel } from "@/lib/variantLabels";
 
@@ -22,6 +23,7 @@ export function CatalogCardFooter({ href, name, slug, price, hasStock, exactPric
   hasStock: boolean; exactPrice: boolean; configuration?: CardConfiguration | null;
 }) {
   const priced = price != null && price > 0;
+  const inquiry = dysonInquiry(slug, price);
   const details = exactPrice && configuration && (configuration.memory || configuration.color || configuration.region)
     ? variantLabel(configuration, slug)
     : memoryLabel(configuration?.memory);
@@ -36,9 +38,9 @@ export function CatalogCardFooter({ href, name, slug, price, hasStock, exactPric
           : <p className="text-sm font-medium text-(--card-muted) @[212px]:text-base">Цена по запросу</p>}
       </div>}
       <p className={`mb-3 min-h-5 text-sm ${hasStock ? "font-medium text-(--page)" : "text-(--card-muted)"}`}>
-        {hasStock ? "В наличии" : "Нет в наличии"}
+        {inquiry ? "По запросу" : hasStock ? "В наличии" : "Нет в наличии"}
       </p>
-      {!priced && hasStock && configuration ? (
+      {!priced && (hasStock || inquiry) && configuration ? (
         <CatalogInquiry className={secondary} name={name} slug={slug} configuration={configuration} showProductLink={!exactPrice} />
       ) : priced && exactPrice && hasStock && configuration?.inStock && configuration.price === price ? (
         <CartButton variantId={configuration.id} compact className={primary} />

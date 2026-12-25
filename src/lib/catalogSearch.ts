@@ -1,5 +1,6 @@
 import { colorFamily } from "./catalogFiltering";
 import { colorLabel } from "./colorSwatch";
+import dysonGroups from "./dysonGroups.json";
 
 type Model = { name: string; slug: string; brand: string | null; category: { name: string } };
 type Variant = { memory: string | null; color: string | null; region: string | null };
@@ -17,6 +18,9 @@ const aliases = new Map(Object.entries({
   сяоми: "xiaomi", ксиаоми: "xiaomi", сиаоми: "xiaomi", реалми: "realme", поко: "poco", редми: "redmi",
   хуавей: "huawei", хуавэй: "huawei", хонор: "honor", ванплас: "oneplus", сони: "sony",
   дайсон: "dyson", гармин: "garmin", маршалл: "marshall", мета: "meta", самсунги: "samsung",
+  стайлеры: "стайлер", фены: "фен", пылесосы: "пылесос", роботы: "робот",
+  выпрямители: "выпрямитель", очистители: "очиститель", щетки: "щетка", зубные: "зубная",
+  эйрврап: "airwrap", эйррэп: "airwrap", суперсоник: "supersonic", коанда: "coanda",
   плейстейшн: "playstation", пс: "ps", иксбокс: "xbox", нинтендо: "nintendo", свитч: "switch",
   смартфон: "телефоны", смартфоны: "телефоны", ноут: "ноутбуки",
   телефон: "телефоны", phone: "телефоны", phones: "телефоны", smartphone: "телефоны", smartphones: "телефоны",
@@ -117,6 +121,14 @@ export function catalogSearch(query?: string) {
   return (product: Model) => {
     const name = words(product.name);
     const labels = [...name, ...words(`${product.brand ?? ""} ${product.slug} ${product.category.name}`)];
+    const dyson = (dysonGroups as Record<string, string>)[product.slug];
+    if (dyson) {
+      labels.push(...words(dyson));
+      if (dyson === "Роботы") labels.push("пылесос");
+      if (product.slug.includes("co-anda")) labels.push("coanda", "coanda2x");
+      if (product.slug.includes("airsmooth")) labels.push("фен", "щетка");
+      if (product.slug === "dyson-camerajet") labels.push("ирригатор");
+    }
     const model = tokens.filter(token => !isOption(token) && labels.some(label => matchesToken(label, token)));
     const rest = tokens.filter(token => !model.includes(token));
     const exactName = name.every(word => model.includes(word) || word === "galaxy" || word === product.brand?.toLowerCase());

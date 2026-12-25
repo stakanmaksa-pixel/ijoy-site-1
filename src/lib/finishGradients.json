@@ -1,0 +1,22 @@
+{
+  "dyson-airsmooth-hb01": {"ceramic pink/rose gold":["#efd7cd","#efd7cd","#b76b62"]},
+  "dyson-airwrap-co-anda2x-hs09": {"ceramic pink/rose gold":["#efd6cf","#efd6cf","#b17775"],"plum/copper":["#472c33","#472c33","#ba7963"],"ceramic apricot/topaz":["#e79a66","#e79a66","#cf5232"]},
+  "dyson-airwrap-id-hs08": {"prussian blue/rich copper":["#252845","#252845","#ab7248"],"plum/copper":["#4e3135","#4e3135","#bf7d63"],"ceramic apricot/topaz":["#e69965","#e69965","#d25132"]},
+  "dyson-clean-wash-hygiene": {"copper/prussian blue":["#b67c49","#b67c49","#283054"]},
+  "dyson-corrale-coolshine-ht02": {"ceramic pink/rose gold":["#edd8d1","#edd8d1","#c47e66"]},
+  "dyson-corrale-hs07": {"bright copper/bright nickel":["#b76633","#b76633","#d0d1d2"]},
+  "dyson-find-follow-purifier-cool-pc3": {"white/gold":["#ededef","#ededef","#ab8970"]},
+  "dyson-gen5detect-absolute": {"iron/purple":["#6e6e6e","#6e6e6e","#53408f"],"prussian blue/rich copper":["#242247","#242247","#b5723b"]},
+  "dyson-hushjet-big-quiet-cool-pure-plus-formaldehyde": {"steel violet/deep bronze":["#574863","#574863","#513635"]},
+  "dyson-pencilvac-fluffycones": {"black/grey":["#302e2f","#302e2f","#6d6e6f"]},
+  "dyson-r1-nurovi-dry": {"light grey/vinca blue":["#cdcdcd","#cdcdcd","#443da2"]},
+  "dyson-r2-nurovi-wash-dry": {"light grey/vinca blue":["#cdcdcd","#cdcdcd","#443e99"]},
+  "dyson-r3-nurovi-spot-scrub-uv": {"light grey/vinca blue":["#cdcdcd","#cdcdcd","#434397"]},
+  "dyson-supersonic-nural-hd16": {"ceramic pink/rose gold":["#eed7ce","#eed7ce","#b06f6d"],"plum/copper":["#563234","#563234","#bd7664"],"ceramic apricot/topaz":["#e99966","#e99966","#d05035"]},
+  "dyson-supersonic-r-hd17": {"ceramic pink/rose gold":["#eed7cf","#eed7cf","#b07a78"]},
+  "dyson-v16-piston-animal": {"black/copper":["#242424","#242424","#b36b38"]},
+  "dyson-v16-piston-animal-submarine": {"black/copper":["#242424","#242424","#b46d39"]},
+  "dyson-washg1": {"ultra blue/matte black":["#273abe","#273abe","#18191a"]},
+  "huawei-pura-90s-pro": {"guava soda":["#fdd2d0","#fbe7cc","#d8f8a5"],"orange soda":["#e97947","#f4b074","#fde3a1"]},
+  "huawei-pura-90s-pro-max": {"orange ocean":["#c4e9eb","#fdd9b9","#f68537"],"blaze purple":["#9188d6","#d1a09a","#fadfc0"]}
+}

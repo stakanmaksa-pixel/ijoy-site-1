@@ -2070,14 +2070,10 @@
     ]
   },
   {
-    "model": "Dyson Airwrap Co-anda2x (HS09)",
+    "model": "Dyson Airwrap Co-anda2x HS09",
     "group": "Dyson",
-    "slug": null,
+    "slug": "dyson-airwrap-co-anda2x-hs09",
     "colors": [
-      {
-        "name": "Plum/Copper",
-        "match": "Plum/Copper"
-      },
       {
         "name": "Jasper Plum",
         "match": "Jasper Plum"
@@ -2085,6 +2081,284 @@
       {
         "name": "Ceramic Pink/Rose Gold",
         "match": "Ceramic Pink/Rose Gold"
+      },
+      {
+        "name": "Plum/Copper",
+        "match": "Plum/Copper"
+      },
+      {
+        "name": "Ceramic Apricot/Topaz",
+        "match": "Ceramic Apricot/Topaz"
+      }
+    ]
+  },
+  {
+    "model": "Dyson Airwrap i.d. HS08",
+    "group": "Dyson",
+    "slug": "dyson-airwrap-id-hs08",
+    "colors": [
+      {
+        "name": "Prussian Blue/Rich Copper",
+        "match": "Prussian Blue/Rich Copper"
+      },
+      {
+        "name": "Plum/Copper",
+        "match": "Plum/Copper"
+      },
+      {
+        "name": "Ceramic Khaki",
+        "match": "Ceramic Khaki"
+      },
+      {
+        "name": "Ceramic Apricot/Topaz",
+        "match": "Ceramic Apricot/Topaz"
+      }
+    ]
+  },
+  {
+    "model": "Dyson Airsmooth HB01",
+    "group": "Dyson",
+    "slug": "dyson-airsmooth-hb01",
+    "colors": [
+      {
+        "name": "Ceramic Pink/Rose Gold",
+        "match": "Ceramic Pink/Rose Gold"
+      }
+    ]
+  },
+  {
+    "model": "Dyson Supersonic Travel HD19",
+    "group": "Dyson",
+    "slug": "dyson-supersonic-travel-hd19",
+    "colors": [
+      {
+        "name": "Ceramic Pink",
+        "match": "Ceramic Pink"
+      }
+    ]
+  },
+  {
+    "model": "Dyson Supersonic r HD17",
+    "group": "Dyson",
+    "slug": "dyson-supersonic-r-hd17",
+    "colors": [
+      {
+        "name": "Ceramic Pink/Rose Gold",
+        "match": "Ceramic Pink/Rose Gold"
+      }
+    ]
+  },
+  {
+    "model": "Dyson Supersonic Nural HD16",
+    "group": "Dyson",
+    "slug": "dyson-supersonic-nural-hd16",
+    "colors": [
+      {
+        "name": "Ceramic Pink/Rose Gold",
+        "match": "Ceramic Pink/Rose Gold"
+      },
+      {
+        "name": "Plum/Copper",
+        "match": "Plum/Copper"
+      },
+      {
+        "name": "Ceramic Apricot/Topaz",
+        "match": "Ceramic Apricot/Topaz"
+      }
+    ]
+  },
+  {
+    "model": "Dyson Corrale CoolShine HT02",
+    "group": "Dyson",
+    "slug": "dyson-corrale-coolshine-ht02",
+    "colors": [
+      {
+        "name": "Ceramic Pink/Rose Gold",
+        "match": "Ceramic Pink/Rose Gold"
+      },
+      {
+        "name": "Jasper Plum",
+        "match": "Jasper Plum"
+      }
+    ]
+  },
+  {
+    "model": "Dyson Corrale HS07",
+    "group": "Dyson",
+    "slug": "dyson-corrale-hs07",
+    "colors": [
+      {
+        "name": "Bright Copper/Bright Nickel",
+        "match": "Bright Copper/Bright Nickel"
+      }
+    ]
+  },
+  {
+    "model": "Dyson Airstrait HT01",
+    "group": "Dyson",
+    "slug": "dyson-airstrait-ht01",
+    "colors": [
+      {
+        "name": "Ceramic Pink",
+        "match": "Ceramic Pink"
+      }
+    ]
+  },
+  {
+    "model": "Dyson V16 Piston Animal",
+    "group": "Dyson",
+    "slug": "dyson-v16-piston-animal",
+    "colors": [
+      {
+        "name": "Black/Copper",
+        "match": "Black/Copper"
+      }
+    ]
+  },
+  {
+    "model": "Dyson V16 Piston Animal Submarine",
+    "group": "Dyson",
+    "slug": "dyson-v16-piston-animal-submarine",
+    "colors": [
+      {
+        "name": "Black/Copper",
+        "match": "Black/Copper"
+      }
+    ]
+  },
+  {
+    "model": "Dyson PencilVac Fluffycones",
+    "group": "Dyson",
+    "slug": "dyson-pencilvac-fluffycones",
+    "colors": [
+      {
+        "name": "Black/Grey",
+        "match": "Black/Grey"
+      }
+    ]
+  },
+  {
+    "model": "Dyson R1 Nurovi Dry",
+    "group": "Dyson",
+    "slug": "dyson-r1-nurovi-dry",
+    "colors": [
+      {
+        "name": "Light Grey/Vinca Blue",
+        "match": "Light Grey/Vinca Blue"
+      }
+    ]
+  },
+  {
+    "model": "Dyson R2 Nurovi Wash+Dry",
+    "group": "Dyson",
+    "slug": "dyson-r2-nurovi-wash-dry",
+    "colors": [
+      {
+        "name": "Light Grey/Vinca Blue",
+        "match": "Light Grey/Vinca Blue"
+      }
+    ]
+  },
+  {
+    "model": "Dyson R3 Nurovi Spot+Scrub UV",
+    "group": "Dyson",
+    "slug": "dyson-r3-nurovi-spot-scrub-uv",
+    "colors": [
+      {
+        "name": "Light Grey/Vinca Blue",
+        "match": "Light Grey/Vinca Blue"
+      }
+    ]
+  },
+  {
+    "model": "Dyson Spot+Scrub Ai",
+    "group": "Dyson",
+    "slug": "dyson-spot-scrub-ai",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      }
+    ]
+  },
+  {
+    "model": "Dyson W1 PencilWash",
+    "group": "Dyson",
+    "slug": "dyson-w1-pencilwash",
+    "colors": [
+      {
+        "name": "Ultra Blue",
+        "match": "Ultra Blue"
+      }
+    ]
+  },
+  {
+    "model": "Dyson PencilWash",
+    "group": "Dyson",
+    "slug": "dyson-pencilwash",
+    "colors": [
+      {
+        "name": "Copper",
+        "match": "Copper"
+      }
+    ]
+  },
+  {
+    "model": "Dyson Clean+Wash Hygiene",
+    "group": "Dyson",
+    "slug": "dyson-clean-wash-hygiene",
+    "colors": [
+      {
+        "name": "Copper/Prussian Blue",
+        "match": "Copper/Prussian Blue"
+      }
+    ]
+  },
+  {
+    "model": "Dyson WashG1",
+    "group": "Dyson",
+    "slug": "dyson-washg1",
+    "colors": [
+      {
+        "name": "Ultra Blue/Matte Black",
+        "match": "Ultra Blue/Matte Black"
+      }
+    ]
+  },
+  {
+    "model": "Dyson Gen5detect Absolute",
+    "group": "Dyson",
+    "slug": "dyson-gen5detect-absolute",
+    "colors": [
+      {
+        "name": "Iron/Purple",
+        "match": "Iron/Purple"
+      },
+      {
+        "name": "Prussian Blue/Rich Copper",
+        "match": "Prussian Blue/Rich Copper"
+      }
+    ]
+  },
+  {
+    "model": "Dyson HushJet Big+Quiet Cool Pure+ Formaldehyde",
+    "group": "Dyson",
+    "slug": "dyson-hushjet-big-quiet-cool-pure-plus-formaldehyde",
+    "colors": [
+      {
+        "name": "Steel Violet/Deep Bronze",
+        "match": "Steel Violet/Deep Bronze"
+      }
+    ]
+  },
+  {
+    "model": "Dyson Find+Follow Purifier Cool PC3",
+    "group": "Dyson",
+    "slug": "dyson-find-follow-purifier-cool-pc3",
+    "colors": [
+      {
+        "name": "White/Gold",
+        "match": "White/Gold"
       }
     ]
   },

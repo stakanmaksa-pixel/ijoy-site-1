@@ -61,7 +61,11 @@ function PhoneTile({ active, src }: { active: boolean; src: string }) {
       finish = color;
       const id = generation;
       try {
-        const view = await frameRenderer(color, "tile");
+        // Keep a working turntable when the small sprite cannot be decoded.
+        const view = await frameRenderer(color, "tile").catch(error => {
+          if (id !== generation) throw error;
+          return frameRenderer(color, "large");
+        });
         if (id !== generation) return view.dispose();
         view.resize(132, 198);
         view.draw(0, 0, angle.current);
@@ -126,19 +130,28 @@ export function CategoryTiles({ tiles }: { tiles: readonly Tile[] }) {
   const played = useRef(new Set<string>());
 
   useEffect(() => {
-    const auto = matchMedia("(hover: none) and (prefers-reduced-motion: no-preference), (pointer: coarse) and (prefers-reduced-motion: no-preference)");
+    const touch = matchMedia("(hover: none), (pointer: coarse)");
+    const reduced = matchMedia(reduce);
     const root = grid.current!;
     const nodes = Array.from(root.querySelectorAll<HTMLAnchorElement>("[data-category]"));
     const visible = new Set<Element>();
     let timer = 0, current: HTMLAnchorElement | undefined;
-    function available(node: HTMLAnchorElement) {
+    function visibleTile(node: HTMLAnchorElement) {
       if (!visible.has(node)) return false;
-      if (node.dataset.category === "telefony" && !node.querySelector("[data-ready]")) return false;
       // IntersectionObserver alone cannot see a fixed consent panel over a tile.
       const rect = node.getBoundingClientRect();
-      return node.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height * .7));
+      const y = node.dataset.category === "telefony" ? .48 : .7;
+      return node.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height * y));
     }
+    function available(node: HTMLAnchorElement) {
+      const eligible = node.dataset.category === "telefony" ? node.querySelector("[data-ready]") : touch.matches;
+      return eligible && visibleTile(node);
+    }
+    const phone = nodes.find(node => node.dataset.category === "telefony");
+    // A real hover/focus already plays the turn. Do not start another one on exit.
+    if (manual === "telefony") played.current.add(manual);
     function nextReady() {
+      if (phone && !played.current.has("telefony") && available(phone)) return phone;
       return nodes.find(node => !played.current.has(node.dataset.category!) && available(node));
     }
     function finishAfter(slug: string, delay: number) {
@@ -152,49 +165,54 @@ export function CategoryTiles({ tiles }: { tiles: readonly Tile[] }) {
       if (current?.dataset.category === "telefony") finishAfter("telefony", 220);
     }
     function advance() {
-      const allowed = auto.matches && !document.hidden && !manual;
-      if (allowed && current && available(current)) return;
+      const allowed = !reduced.matches && !document.hidden && !manual;
+      const waiting = phone && !played.current.has("telefony") && visibleTile(phone);
+      // Hand off to the phone as soon as its frames arrive, including after
+      // a slow decode. Other categories are still usable if the file fails.
+      if (allowed && current && available(current) &&
+          !(waiting && current !== phone && available(phone))) return;
       window.clearTimeout(timer);
       current = undefined;
       setDemo("");
       if (!allowed) return;
       current = nextReady();
       if (!current) return;
-      // Give a fast flick time to pass. Never delay or intercept the link.
+      // Start promptly, even if the visitor pauses halfway into the row.
       timer = window.setTimeout(() => {
         // A higher-priority tile may have finished decoding during the pause.
-        // Don't interrupt another animation once it has actually started.
         current = nextReady();
         if (!current) return;
         const slug = current.dataset.category!;
         setDemo(slug);
         if (slug !== "telefony") finishAfter(slug, slug === "chasy" ? 2200 : 1760);
-      }, 300);
+      }, current === phone ? 60 : waiting ? 1100 : 300);
     }
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) {
-        if (entry.intersectionRatio >= .85) visible.add(entry.target);
-        if (entry.intersectionRatio < .5) {
+        const isPhone = entry.target === phone;
+        if (entry.intersectionRatio >= (isPhone ? .5 : .85)) visible.add(entry.target);
+        if (entry.intersectionRatio < (isPhone ? .18 : .5)) {
           visible.delete(entry.target);
           played.current.delete((entry.target as HTMLElement).dataset.category!);
         }
       }
       advance();
-    }, { rootMargin: "-66px 0px -24px", threshold: [0, .5, .85] });
+    }, { rootMargin: "-66px 0px 0px", threshold: [0, .18, .5, .85] });
     nodes.forEach(node => observer.observe(node));
     const readiness = new MutationObserver(advance);
     readiness.observe(root, { subtree: true, attributes: true, attributeFilter: ["data-ready"] });
     root.addEventListener("ijoy:turn-complete", onTurnComplete);
     let check = 0;
     const afterLayout = () => {
-      if (!auto.matches || !visible.size) return;
+      if (reduced.matches || !visible.size) return;
       window.clearTimeout(check);
       check = window.setTimeout(advance, 120);
     };
     window.addEventListener("ijoy:analytics-change", afterLayout);
     window.addEventListener("scroll", afterLayout, { passive: true });
     document.addEventListener("visibilitychange", advance);
-    auto.addEventListener("change", advance);
+    touch.addEventListener("change", advance);
+    reduced.addEventListener("change", advance);
     return () => {
       window.clearTimeout(timer);
       window.clearTimeout(check);
@@ -204,7 +222,8 @@ export function CategoryTiles({ tiles }: { tiles: readonly Tile[] }) {
       window.removeEventListener("ijoy:analytics-change", afterLayout);
       window.removeEventListener("scroll", afterLayout);
       document.removeEventListener("visibilitychange", advance);
-      auto.removeEventListener("change", advance);
+      touch.removeEventListener("change", advance);
+      reduced.removeEventListener("change", advance);
     };
   }, [manual, tiles]);
 

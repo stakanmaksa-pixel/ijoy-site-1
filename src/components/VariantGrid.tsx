@@ -1,8 +1,9 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { gamingLifestyleAxisLabel, gamingLifestyleCategoryForProduct } from "@/lib/catalogAxes";
-import { colorLabel, colorToHex } from "@/lib/colorSwatch";
+import { colorLabel, swatchStyle } from "@/lib/colorSwatch";
 import { formatPrice } from "@/lib/format";
+import { dysonInquiry } from "@/lib/dysonInquiry";
 import { isHeadphoneProduct as isHeadphone } from "@/lib/headphonePhotos";
 import { isSmartGlassesSlug } from "@/lib/smartGlasses";
 import { memoryLabel, regionLabel, variantLabel } from "@/lib/variantLabels";
@@ -37,7 +38,8 @@ export function compareOffers(a: Variant, b: Variant) {
   return Number(b.inStock) - Number(a.inStock) || priceRank(a) - priceRank(b) || 0;
 }
 
-function offerLabel(variant: Variant) {
+function offerLabel(variant: Variant, slug: string) {
+  if (dysonInquiry(slug, variant.price)) return "По запросу";
   if (!variant.inStock) return "Нет в наличии";
   return variant.price != null && variant.price > 0 ? formatPrice(variant.price) : "Цена по запросу";
 }
@@ -154,7 +156,7 @@ export function VariantControls({ slug, variants, selected, onSelect, onResolve,
               axes.every(a => a.read(v) === (a === axis ? choice.value : a.read(selected))),
             );
             const title = candidate
-              ? `${choice.label} · ${offerLabel(candidate)}`
+              ? `${choice.label} · ${offerLabel(candidate, slug)}`
               : `${choice.label} · Выбрать совместимый вариант`;
             const swatch = axis.swatches && Boolean(choice.value);
             return (
@@ -169,7 +171,7 @@ export function VariantControls({ slug, variants, selected, onSelect, onResolve,
                 data-other={candidate ? undefined : true}
                 onClick={() => candidate ? onSelect(candidate) : onResolve({ axis: axis.name, choice })}
               >
-                {swatch ? <span style={{ backgroundColor: colorToHex(choice.value, slug) }} /> : choice.label}
+                {swatch ? <span style={swatchStyle(choice.value, slug)} /> : choice.label}
                 {active && <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor"
                   strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 8 3.2 3.2L13 4.5" /></svg>}
               </button>
@@ -245,7 +247,9 @@ export function VariantGrid({ slug, variants, selectedId, initialFilter, editId,
         </button>}
       </div>}
       <div className={styles.results}>
-        <span role="status">{choices.length ? `В наличии ${available} из ${choices.length}` : "Нет совпадений"}</span>
+        <span role="status">{!choices.length ? "Нет совпадений"
+          : choices.every(v => dysonInquiry(slug, v.price)) ? "Варианты по запросу"
+          : `В наличии ${available} из ${choices.length}`}</span>
         {count > 0 && <button type="button" onClick={() => { setFilters({}); setInStock(false); }}>Сбросить</button>}
       </div>
       {choices.length === 0 && <p>Нет вариантов с такими параметрами. Попробуйте снять часть фильтров.</p>}
@@ -265,7 +269,7 @@ export function VariantGrid({ slug, variants, selectedId, initialFilter, editId,
               {v.price != null && v.price > 0
                 ? <strong>{formatPrice(v.price)}</strong>
                 : v.inStock && <strong>Цена по запросу</strong>}
-              {!v.inStock && <small>Нет в наличии</small>}
+              {!v.inStock && <small>{dysonInquiry(slug, v.price) ? "По запросу" : "Нет в наличии"}</small>}
             </span>
           </a>
           <FavoriteButton variantId={v.id} />

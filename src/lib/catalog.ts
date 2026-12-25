@@ -2,6 +2,9 @@ import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/generated/prisma/client";
 import { pickCoverImage, pickVariantImages } from "@/lib/pickCoverImage";
 import { withCatalogFallback } from "@/lib/catalogPhotos";
+import { catalogFinishes } from "@/lib/catalogFinishPhotos";
+import deviceLineup from "@/lib/deviceLineup.json";
+import dysonGroups from "@/lib/dysonGroups.json";
 import { getSamsungPhoneMenuGroup, SAMSUNG_PHONE_MENU_GROUPS } from "@/lib/samsungPhones";
 import { unstable_cache } from "next/cache";
 import { directModelLink, isIpadKeyboard, isSamsungPhone, modelLineMenuNode, macbookNeoGrid, samsungMemoryColorGrid } from "@/lib/catalogPresentation";
@@ -193,7 +196,8 @@ export const MODEL_DISPLAY_ORDER = {
     "Док-станция для Steam Deck",
   ],
   fitness: ["Garmin CIRQA Smart Band", "Google Fitbit Air", "WHOOP"],
-  dyson: ["Dyson CameraJet", "Dyson Airwrap Complete Long HS05 Copper/Nickel", "Dyson V15 Detect"],
+  dyson: [...deviceLineup.filter(item => item.group === "Dyson").map(item => item.model),
+    "Dyson Airwrap Complete Long HS05 Copper/Nickel", "Dyson V15 Detect"],
   portableAudio: [
     "Marshall Kilburn III",
     "Marshall Emberton III",
@@ -432,8 +436,17 @@ function visibleMemory(slug: string, memory: string | null) {
 }
 
 // Применяем до поиска, расчёта цены и выбора варианта по умолчанию.
-function storefrontProducts<T extends { slug: string; variants: { memory: string | null }[] }>(rows: T[]): T[] {
+const dysonCovers = new Map(deviceLineup.flatMap(item =>
+  item.group === "Dyson" && item.slug && item.colors.length ? [[item.slug, item.colors[0].match] as const] : []));
+
+function storefrontProducts<T extends { slug: string; variants: { memory: string | null; color?: string | null; price?: unknown }[] }>(rows: T[]): T[] {
   return rows.flatMap(product => {
+    // Prefer the clean manufacturer frame among equally unpriced options.
+    const cover = dysonCovers.get(product.slug);
+    if (cover && product.variants.every(offer => offer.price == null)) {
+      const variants = [...product.variants].sort((a, b) => Number(b.color === cover) - Number(a.color === cover));
+      return [{ ...product, variants }];
+    }
     if (!storefrontMemory.has(product.slug)) return [product];
     const variants = product.variants.filter(v => visibleMemory(product.slug, v.memory));
     return variants.length ? [{ ...product, variants }] : [];
@@ -627,7 +640,9 @@ export async function getCatalogResults(filters: CatalogFilters, withIndex = tru
   if (filters.categorySlug) where.category = { slug: filters.categorySlug };
   if (!withIndex && filters.productSlug?.length) where.slug = { in: filters.productSlug };
   if (!withIndex && filters.brand?.length) where.brand = { in: filters.brand };
-  const search = catalogSearch(filters.search);
+  const group = filters.categorySlug === "daisony" && filters.search && Object.values(dysonGroups).includes(filters.search)
+    ? filters.search : undefined;
+  const search = group ? null : catalogSearch(filters.search);
   const rows = await prisma.product.findMany({ where, select: listingSelect, orderBy: { createdAt: "desc" } });
   const candidates = storefrontProducts(rows).map(product => ({
     product, query: search?.(product),
@@ -646,6 +661,7 @@ export async function getCatalogResults(filters: CatalogFilters, withIndex = tru
   let alternative: string | null = null;
   const products = candidates.flatMap(({ product, query }) => {
     const { name, slug, brand } = product;
+    if (group && (dysonGroups as Record<string, string>)[slug] !== group) return [];
     let displayed = product.variants;
     if (isSamsungPhone(slug) || slug === "macbook-neo-13") {
       const { aliases } = presentedOffers(product);
@@ -803,7 +819,7 @@ export async function getProductBySlug(slug: string) {
     ...toProductSummary(product),
     description: product.description,
     images: withCatalogFallback(product.slug, product.images),
-    colorImages: (product.colorImages as Record<string, string[]> | null) ?? null,
+    colorImages: catalogFinishes(product.slug, product.colorImages),
     // Характеристики/особенности/сравнение с предыдущим поколением —
     // пока заполнены точечно (пилот iPhone 17 Pro Max, см. prisma/seed.ts),
     // у остальных товаров эти поля пустые и блок на странице не показывается.
@@ -893,7 +909,7 @@ export async function getDeviceCompareLineup(slugs?: string[]): Promise<CompareM
       offers,
       colors,
       images: withCatalogFallback(product.slug, product.images),
-      colorImages: (product.colorImages as Record<string, string[]> | null) ?? null,
+      colorImages: catalogFinishes(product.slug, product.colorImages),
       specs,
     };
   });
@@ -946,7 +962,7 @@ export async function getFavoriteVariants(variantIds: string[]) {
           productSlug: v.product.slug,
           productName: v.product.name,
           brand: v.product.brand,
-          imageUrl: pickVariantImages(withCatalogFallback(v.product.slug, v.product.images), v.product.colorImages as Record<string, string[]> | null, v)[0] ?? null,
+          imageUrl: pickVariantImages(withCatalogFallback(v.product.slug, v.product.images), catalogFinishes(v.product.slug, v.product.colorImages), v)[0] ?? null,
         },
       ]),
   );
@@ -972,9 +988,10 @@ function toProductSummary(product: ListingProduct, variants = product.variants) 
       (best, v) => !best || Number(v.price) < Number(best.price) ? v : best, undefined,
     ) ?? preferred[0];
   const minPrice = Number(cheapest?.price) > 0 ? Number(cheapest.price) : null;
-  const colorImages = product.colorImages as Record<string, string[]> | null;
+  const colorImages = catalogFinishes(product.slug, product.colorImages);
   const useGroupPhoto = variants.length === product.variants.length && variants.length > 1 &&
-    usesGeneralProductGallery(product.slug);
+    (usesGeneralProductGallery(product.slug) ||
+      (product.slug.startsWith("macbook-") && /\/(air|pro)-hero\.jpg$/.test(product.images[0] ?? "")));
 
   return {
     id: product.id,

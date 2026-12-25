@@ -4,8 +4,20 @@
 // заглушка, если ничего не подошло.
 
 import { PHONE_COLORS } from "./phoneColors";
+import modelSwatches from "./modelSwatches.json";
+import finishGradients from "./finishGradients.json";
+
+// Brand finish selectors and sRGB samples of the exact product, see docs/finishes.md.
+const samples: Record<string, Record<string, string>> = modelSwatches;
+const gradients: Record<string, Record<string, string[]>> = finishGradients;
 
 const EXACT: Record<string, string> = {
+  "copper/nickel": "#ab7257", "pitch black": "#000000", "dark tortoise": "#583820",
+  "shiny cosmic blue": "#203447", "shiny asteroid grey": "#757475", "shiny transparent grey": "#9b9b9d",
+  "matte black": "#272727", "shiny black": "#171717", camo: "#737371", neon: "#00b8dc",
+  "slate titanium": "#565456", "awesome lilac": "#dccce1", "blush": "#e8d0d0", "indigo": "#596680",
+  citrus: "#dddc8c", turquoise: "#35b6b9", "chroma indigo": "#554aa0", brown: "#6b4332",
+  sage: "#b4c294", "mist blue": "#a2b9dc", "cosmic orange": "#f77e2d", ultramarine: "#93a5eb",
   burgundy: "#6f3444", glacier: "#cadfe8", "night sky": "#222c3b", "star white": "#f0efed",
   blueberry: "#46558f", "french gray": "#928f86", "captain blue": "#182c4c", mauve: "#8b6670",
   "ceramic ultra blue": "#243ccb", "ceramic pink": "#e7c8c2", "dark bronze": "#59412f",
@@ -176,11 +188,19 @@ const BY_MODEL: Record<string, Record<string, string>> = {
 export function colorToHex(name: string | null | undefined, slug?: string): string {
   if (!name) return "#c7c7cc";
   const key = name.trim().toLowerCase();
-  const sample = slug && BY_MODEL[slug]?.[key];
+  const sample = slug && (samples[slug]?.[key] ?? BY_MODEL[slug]?.[key]);
   if (typeof sample === "string" && sample) return sample;
   if (EXACT[key]) return EXACT[key];
   for (const [re, hex] of KEYWORDS) {
     if (re.test(key)) return hex;
   }
   return "#c7c7cc"; // не удалось распознать цвет — серая заглушка
+}
+
+export function swatchStyle(name: string | null | undefined, slug?: string) {
+  const stops = slug && name && gradients[slug]?.[name.trim().toLowerCase()];
+  return {
+    backgroundColor: colorToHex(name, slug),
+    backgroundImage: stops ? `linear-gradient(165deg, ${stops.join(", ")})` : undefined,
+  };
 }

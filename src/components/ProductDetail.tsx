@@ -16,9 +16,10 @@ import { addToCart, replaceCartVariant, useCart } from "@/lib/cart";
 import { catalogPhotoBounds, catalogPhotoStyle, resolveCatalogPhoto } from "@/lib/catalogPhotos";
 import { colorLabel } from "@/lib/colorSwatch";
 import { formatPrice } from "@/lib/format";
+import { dysonInquiry, inquiryLabel } from "@/lib/dysonInquiry";
 import { usesGeneralProductGallery } from "@/lib/generalProductGallery";
 import { headphonePhotoPadding, isHeadphoneProduct } from "@/lib/headphonePhotos";
-import { pickVariantImages, variantImageKey } from "@/lib/pickCoverImage";
+import { hasColorPhoto, pickVariantImages } from "@/lib/pickCoverImage";
 import { groupProductSpecs } from "@/lib/productSpecs";
 import { variantLabel } from "@/lib/variantLabels";
 import styles from "./product.module.css";
@@ -89,6 +90,8 @@ function Gallery({ name, slug, selected, pictures, exact, preview }: {
           </button>
           ) : <ProductPlaceholder slug={slug} />}
       </div>
+      {!exact && selected?.color && photo &&
+        <p className={styles.generalPhoto}>Общее фото модели. Цвет на фото может отличаться.</p>}
       {thumbnails}
       {zoom && photo && <ProductDialog title={alt} wide onClose={() => setZoom(false)}>
         <div className={styles.zoom}>
@@ -125,6 +128,7 @@ function Actions({ selected, slug, editId, onRequest, alternative }: {
   const added = lines.find(line => line.variantId === selected.id);
   const ask = !selected.price || selected.price <= 0;
   const canBuy = selected.inStock && !ask;
+  const inquiry = dysonInquiry(slug, selected.price);
   const [failedReplacement, setFailedReplacement] = useState<string>();
   const [pinned, setPinned] = useState(false);
   const slot = useRef<HTMLDivElement>(null);
@@ -148,12 +152,14 @@ function Actions({ selected, slug, editId, onRequest, alternative }: {
         <div ref={slot} className={styles.slot}>
           <div className={styles.buy} data-pinned={pinned} aria-live="polite" aria-atomic="true">
             <div className={styles.total}>
-              <strong>{!selected.inStock ? "Нет в наличии" : ask ? "Цена по запросу" : formatPrice(selected.price!)}</strong>
+              <strong>{inquiry ? "По запросу" : !selected.inStock ? "Нет в наличии" : ask ? "Цена по запросу" : formatPrice(selected.price!)}</strong>
               <span>{slug.startsWith("iphone-")
                 ? variantLabel(selected, slug).replace(/ \([^)]+\)/, "").replace("SIM + eSIM", "SIM+eSIM")
                 : variantLabel(selected, slug)}</span>
             </div>
-            {!selected.inStock ? (
+            {inquiry ? (
+              <button type="button" className={styles.primary} onClick={onRequest} aria-haspopup="dialog">{inquiryLabel}</button>
+            ) : !selected.inStock ? (
               <button type="button" className={styles.primary} onClick={alternative ?? onRequest} aria-haspopup="dialog">
                 {alternative ? "Другие варианты" : "Уточнить поступление"}
               </button>
@@ -220,8 +226,7 @@ export function ProductDetail({
   const text = productDescription(description);
   const photos = images ?? [];
   const common = !chosenId && !selected?.inStock && photos.length > 0 && usesGeneralProductGallery(productSlug);
-  const exact = Boolean(!common && selected && (colorImages?.[variantImageKey(selected)]?.length ||
-    (selected.color && colorImages?.[selected.color]?.length)));
+  const exact = Boolean(!common && selected && hasColorPhoto(colorImages, selected));
   const catalogPictures = common ? photos : pickVariantImages(photos, colorImages ?? null, selected);
   // The storefront ships a matching photo for all four finishes, even when a
   // particular SKU lacks its own gallery. Prefer the seller's exact images.
@@ -267,13 +272,13 @@ export function ProductDetail({
                 {selected.price != null && selected.price > 0
                   ? <strong>{formatPrice(selected.price)}</strong>
                   : selected.inStock && <span className={styles.ask}>Цена по запросу</span>}
-                <span className={selected.inStock ? styles.available : styles.hint}>
+                {!dysonInquiry(productSlug, selected.price) && <span className={selected.inStock ? styles.available : styles.hint}>
                   {selected.inStock && <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor"
                     strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <circle cx="9" cy="9" r="7.3" /><path d="m5.5 9 2.4 2.4 4.6-5" />
                   </svg>}
                   {selected.inStock ? "В наличии" : "Нет в наличии"}
-                </span>
+                </span>}
               </div>
               <div className={styles.options}>
                 <VariantControls slug={productSlug} selected={selected} variants={ranked} onSelect={choose}

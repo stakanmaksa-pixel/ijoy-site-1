@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { ProductVariantForGrid } from "@/components/VariantGrid";
 import { ManagerContacts } from "@/components/CallbackForm";
 import { formatPrice } from "@/lib/format";
+import { dysonInquiry, inquiryLabel } from "@/lib/dysonInquiry";
 import { variantLabel } from "@/lib/variantLabels";
 import styles from "./product.module.css";
 
@@ -88,8 +89,9 @@ export function ProductOrder({ productSlug, productName, selected, onClose, show
 }) {
   const ask = selected.price == null || selected.price <= 0;
   const details = variantLabel(selected, productSlug);
-  const title = !selected.inStock ? "Уточнить поступление" : ask ? "Уточнить цену" : "Связаться с менеджером";
-  const question = !selected.inStock
+  const inquiry = dysonInquiry(productSlug, selected.price);
+  const title = inquiry ? inquiryLabel : !selected.inStock ? "Уточнить поступление" : ask ? "Уточнить цену" : "Связаться с менеджером";
+  const question = !selected.inStock && !inquiry
     ? "Подскажите, пожалуйста, ожидается ли поступление этой комплектации?"
     : ask
       ? "Подскажите, пожалуйста, цену и наличие."
@@ -102,11 +104,11 @@ export function ProductOrder({ productSlug, productName, selected, onClose, show
         <strong>{productName}</strong>
         <p>{details}</p>
         {!ask && <strong>{formatPrice(selected.price!)}</strong>}
-        {!selected.inStock && <p>Нет в наличии</p>}
+        {!selected.inStock && !inquiry && <p>Нет в наличии</p>}
         {showProductLink && <Link href={`/product/${productSlug}?variant=${encodeURIComponent(selected.id)}`}>Выбрать другой вариант</Link>}
       </div>
       <p className="mb-4 text-sm leading-relaxed">
-        {!selected.inStock
+        {!selected.inStock && !inquiry
           ? "Спросите в Telegram или по телефону, когда эта комплектация может появиться в продаже."
           : ask
             ? "Уточните цену и наличие в Telegram или по телефону. Назовите менеджеру выбранную комплектацию."

@@ -15,26 +15,13 @@ function resolveProductImage(url: string): string {
     : resolveCatalogPhoto(url);
 }
 
-// Фото "по умолчанию" для карточки без выбора конкретного цвета: фото цвета
-// приоритетного варианта (обычно самого дешёвого — с ним же связано
-// сердечко избранного на карточке), иначе первое общее фото, иначе первое
-// фото хоть какого-то цвета — лучше показать реальное фото не того цвета,
-// чем пустую заглушку.
+// Только у модели без выбранного цвета обложкой может стать первый вариант.
 export function pickCoverImage(
   images: string[],
   colorImages: Record<string, string[]> | null,
   preferredColor?: string | null,
 ): string | null {
-  if (preferredColor && colorImages?.[preferredColor]?.length) {
-    return resolveProductImage(colorImages[preferredColor][0]);
-  }
-  if (images.length > 0) return resolveProductImage(images[0]);
-  if (colorImages) {
-    for (const list of Object.values(colorImages)) {
-      if (list?.length) return resolveProductImage(list[0]);
-    }
-  }
-  return null;
+  return pickVariantImages(images, colorImages, { color: preferredColor })[0] ?? null;
 }
 
 export type VariantImageSelector = {
@@ -51,17 +38,45 @@ export function variantImageKey(variant: VariantImageSelector): string {
   return `variant:${variant.memory ?? ""}::${variant.color ?? ""}::${variant.region ?? ""}`;
 }
 
+const normalize = (color?: string | null) => color?.trim().toLowerCase();
+
+function colorKey(key: string) {
+  return normalize(key.startsWith("variant:") ? key.split("::")[1] : key);
+}
+
+function variantPhotos(gallery: Record<string, string[]>, variant: VariantImageSelector) {
+  const exact = gallery[variantImageKey(variant)];
+  if (exact?.length) return exact;
+  const color = normalize(variant.color);
+  if (!color) return [];
+  return Object.entries(gallery).find(([key, list]) => normalize(key) === color && list?.length)?.[1] ?? [];
+}
+
+// Several legacy imports assigned a single model photo to every colour.
+// Such a photo may illustrate the model, but cannot confirm the finish.
+export function hasColorPhoto(gallery: Record<string, string[]> | null | undefined, variant: VariantImageSelector) {
+  if (!gallery || !variant.color) return false;
+  const photo = variantPhotos(gallery, variant)[0];
+  if (!photo) return false;
+  return !Object.entries(gallery).some(([key, list]) =>
+    colorKey(key) && colorKey(key) !== normalize(variant.color) && list?.[0] === photo);
+}
+
 export function pickVariantImages(
   images: string[],
   colorImages: Record<string, string[]> | null,
   variant?: VariantImageSelector | null,
 ): string[] {
   const resolveVariantImage = (url: string) => resolveCatalogPhoto(resolveProductImage(url), undefined, variant?.region);
-  if (variant) {
-    const exact = colorImages?.[variantImageKey(variant)];
-    if (exact?.length) return exact.map(resolveVariantImage);
-    if (variant.color && colorImages?.[variant.color]?.length) {
-      return colorImages[variant.color].map(resolveVariantImage);
+  if (variant && colorImages) {
+    const matches = variantPhotos(colorImages, variant);
+    if (matches.length) return matches.map(resolveVariantImage);
+    if (variant.color) {
+      // Some old "general" covers are copied from a specific colour.
+      const other = new Set(Object.entries(colorImages)
+        .filter(([key]) => colorKey(key) && colorKey(key) !== normalize(variant.color))
+        .flatMap(([, urls]) => urls ?? []).map(resolveVariantImage));
+      return images.map(resolveVariantImage).filter(url => !other.has(url));
     }
   }
   if (images.length) return images.map(resolveVariantImage);

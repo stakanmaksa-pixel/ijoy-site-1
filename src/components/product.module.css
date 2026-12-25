@@ -73,6 +73,17 @@
 }
 
 .enlarge:hover > svg { transform: scale(1.1); }
+.gallery :is(.enlarge, .thumbs button):has(img:is([src*="/product-photos/dyson/"], [src*="/product-photos/finishes/"])),
+.zoom:has(img:is([src*="/product-photos/dyson/"], [src*="/product-photos/finishes/"])) { background:#fff; }
+
+.generalPhoto {
+  margin: 8px auto 0;
+  color: var(--card-muted);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
 
 .enlarge, .thumbs button, .zoom {
   isolation: isolate;
@@ -129,7 +140,8 @@
 
 .thumbs button {
   position: relative;
-  flex: 0 0 62px;
+  flex: none;
+  width: 62px;
   height: 62px;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -616,7 +628,7 @@
   .tools { top: 5px; right: 5px; gap: 6px; }
   .enlarge > svg { left: 4px; }
   .thumbs { gap: 8px; margin-top: 4px; }
-  .thumbs button { flex-basis: 46px; height: 46px; }
+  .thumbs button { width: 46px; height: 46px; }
   .thumbs img { padding: 5px; }
   .configuration h1 { font-size: clamp(19px, 5.2vw, 25px); }
   .priceRow { margin: 8px 0 13px; gap: 4px 12px; }

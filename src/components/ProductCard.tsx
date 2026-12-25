@@ -7,7 +7,7 @@ import { CardMotion } from "@/components/DeviceMotion";
 import { ProductPlaceholder } from "@/components/ProductPlaceholder";
 import { catalogPhotoBounds, resolveCatalogPhoto } from "@/lib/catalogPhotos";
 import { catalogTitle } from "@/lib/catalogLabels";
-import { colorToHex } from "@/lib/colorSwatch";
+import { swatchStyle } from "@/lib/colorSwatch";
 
 type Props = {
   name: string;
@@ -47,7 +47,7 @@ export function ProductCard({
         </div>
         <span className="mx-auto -mt-2 mb-2 flex min-h-4 items-center gap-1" aria-hidden="true">
           {colors.length > 1 && colors.map(color => <span key={color} className="size-3 rounded-full border border-(--page)/30"
-            style={{ backgroundColor: colorToHex(color, slug) }} />)}
+            title={color} style={swatchStyle(color, slug)} />)}
         </span>
         {!singleResult && <h3 className="my-1 min-h-[2.6em] px-3 text-center text-[15px] leading-[1.3] font-semibold text-balance wrap-anywhere transition-colors @[212px]:px-4 @[212px]:text-lg">
           {catalogTitle(name)}

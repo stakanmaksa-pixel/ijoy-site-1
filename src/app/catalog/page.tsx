@@ -7,6 +7,7 @@ import { getCategoriesWithCounts, getCatalogResults } from "@/lib/catalog";
 import { byPrice, catalogHref, readCatalogQuery } from "@/lib/catalogFiltering";
 import styles from "./catalog.module.css";
 import collection from "./collections.module.css";
+import dysonGroups from "@/lib/dysonGroups.json";
 
 export const metadata: Metadata = { title: "Каталог" };
 
@@ -25,7 +26,8 @@ export default async function CatalogPage({ searchParams }: PageProps<"/catalog"
   const { search } = filters;
   const pageCount = Math.ceil(products.length / pageSize);
   const currentPage = Math.min(page, pageCount || 1);
-  const heading = search ? "Результаты поиска" : category?.name ?? "Каталог";
+  const isDyson = category?.slug === "daisony";
+  const heading = search ? "Результаты поиска" : isDyson ? "Dyson" : category?.name ?? "Каталог";
   const request = catalogHref(filters, sort, currentPage);
   const reset = catalogHref({ categorySlug: category?.slug });
   const showCategories = request === "/catalog";
@@ -91,6 +93,13 @@ export default async function CatalogPage({ searchParams }: PageProps<"/catalog"
           {(showCategories || phone || special) &&
             <Link prefetch={false} href="/catalog/iphone-special">iPhone CPO, REPACK и ASIS</Link>}
         </nav>}
+      {isDyson && <nav className={collection.brands + " mb-4"} aria-label="Виды техники Dyson">
+        <Link prefetch={false} href={reset} aria-current={!search ? "page" : undefined}>Все Dyson</Link>
+        {[...new Set(Object.values(dysonGroups))].map(group => (
+          <Link prefetch={false} key={group} href={catalogHref({ categorySlug: "daisony", search: group })}
+            aria-current={search === group ? "page" : undefined}>{group}</Link>
+        ))}
+      </nav>}
       <CatalogAutoForm key={request} heading={heading} count={products.length}
         filters={filters} sort={sort} index={index}>
         {products.length ? (

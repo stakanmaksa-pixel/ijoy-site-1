@@ -3,9 +3,10 @@
 import { Fragment, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { formatPrice } from "@/lib/format";
+import { dysonInquiry } from "@/lib/dysonInquiry";
 import { pickVariantImages } from "@/lib/pickCoverImage";
 import type { CompareModel } from "@/lib/catalog";
-import { colorLabel, colorToHex } from "@/lib/colorSwatch";
+import { colorLabel, swatchStyle } from "@/lib/colorSwatch";
 import { groupSpecKeys } from "@/lib/productSpecs";
 import { comparisonSlugs, MAX_COMPARISON_ITEMS, type ComparisonChoice } from "@/lib/comparisonSelection";
 import { ProductPhoto } from "./ProductPhoto";
@@ -61,12 +62,12 @@ function Device({ model, disabled, onRemove, picked, onPick }: {
           : "По запросу"}
       </div>
       <div className={styles.availability} data-available={stock}>
-        {stock ? "В наличии" : "Нет в наличии"}
+        {dysonInquiry(model.slug, price) ? "Наличие уточняется" : stock ? "В наличии" : "Нет в наличии"}
       </div>
       <div className={styles.colorSlot}>
         {color && (
           <label className={styles.color} title={colorLabel(color)}>
-            <span className={styles.dot} style={{ backgroundColor: colorToHex(color, model.slug) }} />
+            <span className={styles.dot} style={swatchStyle(color, model.slug)} />
             <span>{color}</span>
             {model.colors.length > 1 && <>
               <ShopIcon name="next" size={16} />

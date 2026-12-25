@@ -3,7 +3,7 @@ import appleRange from "@/lib/appleLineup.json";
 import devices from "@/lib/deviceLineup.json";
 import { CONTACTS } from "@/lib/contacts";
 import { getDeviceCompareLineup } from "@/lib/catalog";
-import { colorToHex } from "@/lib/colorSwatch";
+import { swatchStyle } from "@/lib/colorSwatch";
 import styles from "./collections.module.css";
 
 const money = new Intl.NumberFormat("ru-RU");
@@ -44,7 +44,7 @@ export async function ModelColors({apple,group}: {apple:boolean;group?:string|st
               const buy = item?.inStock && item.price;
               const query = encodeURIComponent(`Здравствуйте! Подскажите, пожалуйста, цену и срок поставки ${m.model}, цвет ${c.name}.`);
               const label = buy ? "от " + money.format(buy) + " ₽ →" : item ? "Комплектации →" : "Уточнить ↗";
-              const content = <><i aria-hidden style={{backgroundColor:colorToHex(c.match, m.slug ?? undefined)}}/>{c.name}<span>{label}</span></>;
+              const content = <><i aria-hidden style={swatchStyle(c.match, m.slug ?? undefined)}/>{c.name}<span>{label}</span></>;
               return item
                 ? <Link key={c.name} prefetch={false} className={styles.color} href={`/product/${m.slug}?variant=${encodeURIComponent(item.id)}`}>{content}</Link>
                 : <a className={styles.color} key={c.name} href={CONTACTS.telegramChatUrl + "?text=" + query}

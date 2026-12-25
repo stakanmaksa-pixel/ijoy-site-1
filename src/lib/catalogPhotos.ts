@@ -2,6 +2,7 @@ import { resolveHeadphonePhoto } from "./headphonePhotos";
 import bounds from "./catalogPhotoBounds.json";
 import appleWatchPhotos from "./appleWatchPhotoReplacements.json";
 import accessoryBounds from "./accessoryPhotoBounds.json";
+import finishBounds from "./finishPhotoBounds.json";
 import { iphone2026RuntimePhoto } from "./iphone2026Photos";
 import outlines from "./catalogOutlines.json";
 import type { CSSProperties } from "react";
@@ -22,6 +23,7 @@ const iphone14Covers: Record<string, string> = {
 };
 
 export function withCatalogFallback(slug: string, images: string[]): string[] {
+  if (slug === "dyson-v15-detect" && !images.length) return ["/catalog/product-photos/dyson/legacy-v15.png"];
   return slug === "mac-studio-m4-max" && !images.length
     ? [APPLE + "mac-studio-hero-202503.png"] : images;
 }
@@ -70,7 +72,8 @@ export function catalogPhotoBounds(url: string): PhotoBounds | null {
   if (url === APPLE + "mac-studio-hero-202503.png") {
     return { width: 1440, height: 1440, x: 301, y: 513, w: 838, h: 414 };
   }
-  return (accessoryBounds as Record<string, PhotoBounds>)[url] ?? (bounds as Record<string, PhotoBounds>)[url] ?? null;
+  return (finishBounds as Record<string, PhotoBounds>)[url] ??
+    (accessoryBounds as Record<string, PhotoBounds>)[url] ?? (bounds as Record<string, PhotoBounds>)[url] ?? null;
 }
 
 // Keep colour, light and surface finish entirely in the source photograph.
