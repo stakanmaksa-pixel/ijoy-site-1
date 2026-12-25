@@ -39,7 +39,11 @@ test("all nine headphones render descriptions, features, compatibility and speci
     const html = renderToStaticMarkup(<ProductDetail productName={p.slug} productSlug={p.slug} {...patch} variants={[{ id: p.slug, memory: null, color: "White", region: null, price: null, inStock: false }]} images={[]} colorImages={null} />);
     assert(html.includes(p.description));
     assert(html.includes("Совместимость"));
-    assert(html.includes("Уточняйте у менеджера"));
+    assert(html.includes(p.specs["Совместимость"]), p.slug);
+    for (const feature of p.highlights) assert(html.includes(feature), p.slug);
+    assert.match(html, />Нет в наличии</, p.slug);
+    assert.match(html, /<button[^>]*aria-haspopup="dialog"[^>]*>Уточнить поступление<\/button>/, p.slug);
+    assert.doesNotMatch(html, /В корзину|Под заказ|₽/, p.slug);
   }
 });
 

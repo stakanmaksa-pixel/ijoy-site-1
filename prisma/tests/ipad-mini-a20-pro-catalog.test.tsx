@@ -90,15 +90,23 @@ test("generic imports and legacy maintenance cannot reintroduce the retired A17 
 test("storefront renders all 20 options, glass/connectivity filters, specs and request price", () => {
   const variants = MINI_A20_VARIANTS.map((v, i) => ({ ...v, id: `new-mini-${i}` }));
   const grid = renderToStaticMarkup(<VariantGrid slug={MINI_A20_SLUG} variants={variants} imageByVariant={{}} />);
-  assert(grid.includes("Показано вариантов: 20"));
+  assert.match(grid, /role="status">В наличии 0 из 20</);
+  assert.equal((grid.match(/<small>Нет в наличии<\/small>/g) ?? []).length, 20);
+  for (const v of variants) assert(grid.includes(`href="/product/${MINI_A20_SLUG}?variant=${v.id}"`), v.id);
   assert(grid.includes("Стекло дисплея"));
   assert(grid.includes("Подключение"));
   assert(!grid.includes("Регион / SIM"));
   assert.equal((grid.match(/aria-label="Добавить в избранное"/g) ?? []).length, 20);
   const nano = variants.find(v => v.memory === "256GB" && v.color === "Midnight" && v.region.includes("Нанотекстурное"))!;
   const html = renderToStaticMarkup(<ProductDetail productName={MINI_A20_CONTENT.name} productSlug={MINI_A20_SLUG} description={MINI_A20_CONTENT.description} specs={MINI_A20_CONTENT.specs} highlights={MINI_A20_CONTENT.highlights} variants={variants} initialVariantId={nano.id} images={MINI_A20_IMAGES} colorImages={MINI_A20_COLOR_IMAGES} />);
-  assert(html.includes("Уточняйте у менеджера"));
+  assert.match(html, /<button[^>]*aria-haspopup="dialog"[^>]*>Уточнить поступление<\/button>/);
+  assert.doesNotMatch(html, /В корзину|Под заказ|₽/);
   assert(html.includes("A20 Pro"));
   assert(html.includes("Нанотекстурное стекло"));
   assert(html.includes(miniA20Photo("Midnight")));
+  const available = renderToStaticMarkup(<ProductDetail productName={MINI_A20_CONTENT.name} productSlug={MINI_A20_SLUG}
+    variants={[{ ...nano, inStock: true }]} initialVariantId={nano.id} images={MINI_A20_IMAGES} colorImages={MINI_A20_COLOR_IMAGES} />);
+  assert(available.includes("Цена по запросу"));
+  assert.match(available, /<button[^>]*aria-haspopup="dialog"[^>]*>Уточнить цену<\/button>/);
+  assert.doesNotMatch(available, /Нет в наличии|В корзину|₽/);
 });

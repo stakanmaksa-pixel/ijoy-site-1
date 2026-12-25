@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { renderToStaticMarkup } from "react-dom/server";
+import cache from "next/cache";
 import sources from "../data/apple-watch-photo-sources.json";
 import replacements from "../../src/lib/appleWatchPhotoReplacements.json";
 import { APPLE_WATCH_ULTRA4, ULTRA4_PHOTO_ENTRIES, ULTRA4_VARIANTS, planUltra4Addition } from "../data/apple-watch-ultra4-catalog";
@@ -79,7 +80,15 @@ test("Ultra4 rerun preserves real offers, IDs, prices, stock, custom photos and 
   assert.deepEqual(plan.images, [custom]);
   assert.deepEqual(plan.colorImages[variantImageKey(variants[0])], [custom]);
   assert.deepEqual(planUltra4Addition({ ...old, ...plan }), plan);
-  assert.equal(planUltra4Addition({ ...old, variants: variants.slice(0, 1) }).variantsToCreate.length, 1);
+  // Both partial imports must add exactly the absent case/band combinations.
+  for (const count of [1, variants.length - 1]) {
+    const saved = variants.slice(0, count);
+    const missing = planUltra4Addition({ ...old, variants: saved });
+    assert.deepEqual(missing.variantsToCreate, first.variantsToCreate.slice(count));
+    assert.deepEqual(missing.colorImages[variantImageKey(saved[0])], [custom]);
+    const completed = [...saved, ...missing.variantsToCreate];
+    assert.deepEqual(planUltra4Addition({ ...missing, variants: completed }).variantsToCreate, []);
+  }
 });
 
 test("Ultra4 sync backs up privately before changes and never resets offers or visibility", async () => {
@@ -93,9 +102,47 @@ test("Ultra4 sync backs up privately before changes and never resets offers or v
   assert(!update.includes("price:") && !update.includes("inStock:"));
 });
 
-test("model menu remains a direct product link and unselected multi-variant products retain the palette", async () => {
-  const menu = await readFile(new URL("../../src/lib/catalog.ts", import.meta.url), "utf8");
-  const page = await readFile(new URL("../../src/app/product/[slug]/page.tsx", import.meta.url), "utf8");
-  assert(menu.includes('href: `/product/${product.slug}`'));
-  assert(page.includes("const showVariantGrid = product.variants.length > 1 && !selectedVariant;"));
+test("the watch menu opens the full Ultra 4 photo grid and direct variant links open the selected watch", async t => {
+  const { slug, name } = APPLE_WATCH_ULTRA4;
+  const category = { name: "Часы", slug: "chasy" };
+  const other = { slug: "apple-watch-series-12", name: "Apple Watch Series 12", brand: "Apple" };
+  const { images, colorImages, variantsToCreate } = planUltra4Addition();
+  const variants = variantsToCreate.map((v, i) => ({ ...v, id: `ultra-${i}` }));
+  const product = { ...APPLE_WATCH_ULTRA4, category, images, colorImages, variants, id: slug, status: "PUBLISHED" };
+
+  // Use the real menu query and server page with an isolated Prisma fixture, without Next's request cache.
+  t.mock.method(cache, "unstable_cache", (fn: unknown) => fn);
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "prisma");
+  t.after(() => {
+    if (previous) Object.defineProperty(globalThis, "prisma", previous);
+    else Reflect.deleteProperty(globalThis, "prisma");
+  });
+  Object.assign(globalThis, { prisma: {
+    category: { findMany: async () => [{ ...category, products: [other, product] }] },
+    product: { findUnique: async ({ where }: { where: { slug: string } }) => where.slug === slug ? product : null },
+  } });
+  const { getCatalogNavTree } = await import("../../src/lib/catalog");
+  const { default: ProductPage } = await import("../../src/app/product/[slug]/page");
+  const [watches] = await getCatalogNavTree();
+  const apple = watches.children?.find(node => node.label === "Apple Watch");
+  const href = `/product/${slug}`;
+  assert.equal(apple?.children?.find(node => node.label === name)?.href, href);
+
+  const render = async (query: Record<string, string>) => renderToStaticMarkup(await ProductPage({
+    params: Promise.resolve({ slug }), searchParams: Promise.resolve(query),
+  }));
+  const shelf = await render({});
+  const cards: string[] = shelf.match(/<article\b[^>]*>[\s\S]*?<\/article>/g) ?? [];
+  assert.equal(cards.length, ULTRA4_VARIANTS.length);
+  assert(!shelf.includes(other.slug));
+  for (const [i, v] of variants.entries()) {
+    const matching = cards.filter(card => card.includes(`href="${href}?variant=${v.id}"`));
+    assert.equal(matching.length, 1, v.id);
+    assert(matching[0].includes(`src="${ULTRA4_VARIANTS[i].image}"`), v.id);
+  }
+  const selected = variants.length - 1;
+  const detail = await render({ variant: variants[selected].id });
+  assert(!detail.includes("<article"));
+  assert(detail.includes(`src="${ULTRA4_VARIANTS[selected].image}"`));
+  assert(detail.includes(`href="${href}"`));
 });

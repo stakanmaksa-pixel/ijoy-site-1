@@ -58,16 +58,40 @@ test("Poco black and red stay different across list, exact variant and detail ga
     assert(html.includes(v.image));assert(!html.includes(`phones/poco-f9-ultra-${color==='Red'?'black':'red'}.png`));
   }
 });
-test("all unknown-price and unavailable cards use one manager message and never a preorder label",()=>{
-  for(const price of [null,10000])for(const stock of [false,true]){
-    const html=renderToStaticMarkup(<ProductCard slug="phone" name="Phone" minPrice={price} hasStock={stock} defaultVariantId="id"/>);
-    assert(!html.includes('Под заказ'));assert(!html.includes('Уточняйте цену'));
-    assert.equal((html.match(/Уточняйте у менеджера/g)??[]).length,price==null||!stock?1:0);
-    const v=renderToStaticMarkup(<VariantCard slug="phone" variant={{id:"id",memory:"256GB",color:"Black",region:null,price,inStock:stock}}/>);
-    assert.equal((v.match(/Уточняйте у менеджера/g)??[]).length,price==null||!stock?1:0);
-    assert.equal(v.includes('В корзину'),price!=null&&stock);
-  }
-});
+for (const [price, inStock, modelAction, variantAction] of [
+  [null, false, "Подробнее", "Подробнее"],
+  [10000, false, "Подробнее", "Подробнее"],
+  [null, true, "Уточнить цену", "Уточнить цену"],
+  [10000, true, "Выбрать вариант", "В корзину"],
+] as const) {
+  test(`phone cards show the correct price, stock and action (price=${price}, inStock=${inStock})`, () => {
+    const offer = { id: "id", memory: "256GB", color: "Black", region: null, price, inStock };
+    const model = renderToStaticMarkup(<ProductCard slug="phone" name="Phone" minPrice={price}
+      hasStock={inStock} defaultVariantId={offer.id} configuration={offer} />);
+    const variant = renderToStaticMarkup(<VariantCard slug="phone" variant={offer} />);
+    for (const [html, action] of [[model, modelAction], [variant, variantAction]] as const) {
+      assert(html.includes('href="/product/phone?variant=id"'));
+      assert.doesNotMatch(html, /Под заказ|Уточняйте цену|Уточняйте у менеджера/);
+      assert.deepEqual(html.match(/В наличии|Нет в наличии/g), [inStock ? "В наличии" : "Нет в наличии"]);
+      assert.equal(html.includes("Цена по запросу"), inStock && price === null);
+      assert.deepEqual(html.match(/Подробнее|Уточнить цену|В корзину|Выбрать вариант/g), [action]);
+      if (price === null) assert.doesNotMatch(html, /₽/);
+      else assert.match(html, /10\s000\s₽/);
+      if (action === "Подробнее" || action === "Выбрать вариант") {
+        assert.match(html, /<a\b[^>]*href="\/product\/phone\?variant=id"[^>]*>(Подробнее|Выбрать вариант)<\/a>/);
+      } else if (action === "Уточнить цену") {
+        assert.match(html, /<button\b[^>]*aria-haspopup="dialog"[^>]*>Уточнить цену<\/button>/);
+      } else {
+        assert.match(html, /<button\b[^>]*>В корзину<\/button>/);
+      }
+    }
+    if (inStock && price === null) {
+      const fallback = renderToStaticMarkup(<ProductCard slug="phone" name="Phone"
+        minPrice={null} hasStock defaultVariantId={offer.id} />);
+      assert.match(fallback, /href="\/product\/phone\?variant=id&amp;request=price"[^>]*>Уточнить цену<\/a>/);
+    }
+  });
+}
 test("enrichment retains supplier offers, price/stock/IDs, regional offers and other storage configurations",()=>{
   const p=ANDROID_PHONE_CATALOG.find(p=>p.slug==='oneplus-15')!;
   const source=[{id:'paid',memory:'12/256GB',color:'Infinite Black',region:'CN',price:'62500',inStock:true,rawLabel:'supplier'}, {id:'other',memory:'24/1TB',color:'Infinite Black',region:'HK',price:99000,inStock:true}, {id:'empty',memory:null,color:null,region:null,price:null,inStock:false}];

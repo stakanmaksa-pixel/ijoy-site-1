@@ -148,6 +148,14 @@ export function CompareTable({
   const filtered = differences && columns.length > 1;
   const groups = comparisonGroups(columns, filtered);
 
+  function clearAll() {
+    setDifferences(false);
+    setHidden("");
+    setColors({});
+    setPicker(null);
+    update([]);
+  }
+
   function choose(model: ComparisonChoice) {
     if (models.length >= MAX_COMPARISON_ITEMS) {
       setPicker(model);
@@ -162,7 +170,14 @@ export function CompareTable({
   return (
     <div className={`shop-wrap ${styles.page}`} aria-busy={updating}>
       <div className={styles.toolbar}>
-        <h1>Сравнение</h1>
+        <div className={styles.heading}>
+          <h1>Сравнение</h1>
+          {(models.length > 0 || unavailable) && (
+            <button type="button" className={styles.clear} disabled={updating} onClick={clearAll}>
+              <ShopIcon name="trash" size={18} />Очистить всё
+            </button>
+          )}
+        </div>
         {models.length > 1 && (
           <label className={styles.differences}>
             <input type="checkbox" checked={differences} onChange={(event) => setDifferences(event.target.checked)} />
@@ -203,7 +218,7 @@ export function CompareTable({
                   key={model.slug} model={model} disabled={updating}
                   picked={colors[model.slug]}
                   onPick={(color) => setColors((current) => ({ ...current, [model.slug]: color }))}
-                  onRemove={() => update(models.filter((item) => item.slug !== model.slug))}
+                  onRemove={() => models.length === 1 ? clearAll() : update(models.filter((item) => item.slug !== model.slug))}
                 />
               ))}
             </tr>

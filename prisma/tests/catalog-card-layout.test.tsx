@@ -10,29 +10,46 @@ import bounds from "../../src/lib/catalogPhotoBounds.json";
 import { GAMING_LIFESTYLE_CATALOG } from "../data/gaming-lifestyle-catalog";
 import { pickVariantImages } from "../../src/lib/pickCoverImage";
 
-test("all model cards use the same favorite, centered price and bottom cart", () => {
+test("model cards keep comparison and favorites outside the product link and offer a choice at the starting price", () => {
   for (const slug of ["ipad-pro-11-m5", "samsung-galaxy-s26", "magic-keyboard-ipad-pro-11-m5", "airpods-pro-3", "apple-watch-series-11", "playstation-5-pro", "meta-quest-3", "google-fitbit-air"]) {
-    const html = renderToStaticMarkup(<ProductCard slug={slug} name={slug} minPrice={10000} hasStock defaultVariantId="chosen-id" coverImage="/test.jpg" />);
-    assert.equal((html.match(/<button/g) ?? []).length, 2, slug);
-    assert(html.includes('aria-label="Добавить в избранное"'), slug);
-    assert(html.includes("absolute right-3 top-3"), slug);
-    assert(html.indexOf("В корзину") > html.indexOf("text-center"), slug);
-    assert(!html.includes("Сравнить"), slug);
+    const watch = slug === "apple-watch-series-11";
+    const href = `/product/${slug}${watch ? "" : "?variant=chosen-id"}`;
+    const html = renderToStaticMarkup(<ProductCard slug={slug} name={slug} minPrice={10000} hasStock
+      defaultVariantId="chosen-id" watchOptionCount={watch ? 25 : 0} coverImage="/test.jpg" />);
+    const links = [...html.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
+    assert.deepEqual(links.map(link => link[1]), [href, href], slug);
+    assert(links[0][2].includes('src="/test.jpg"') && links[0][2].includes(`>${slug}</h3>`), slug);
+    assert.equal(links[1][2], "Выбрать вариант", slug);
+    assert(links.every(link => !link[2].includes("<button")), slug);
+    const tools = [...html.matchAll(/<button\b[^>]*aria-label="([^"]+)"[^>]*>/g)];
+    assert.deepEqual(tools.map(button => button[1]), ["Добавить к сравнению", "Добавить в избранное"], slug);
+    assert(tools.every(button => button[0].includes('aria-pressed="false"')), slug);
+    assert.equal((html.match(/<button\b/g) ?? []).length, 2, slug);
+    const text = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    assert(text.endsWith("от 10 000 ₽ В наличии Выбрать вариант"), slug);
+    assert(!text.includes("В корзину"), slug);
   }
 });
 
 test("variant identity, label, nullable price and stock survive the layout change", () => {
   const variant = { id: "variant-silver-512", memory: "512GB", color: "Silver", region: "Wi-Fi", price: 96500, inStock: true };
-  const priced = renderToStaticMarkup(<VariantCard slug="ipad-pro-11-m5" variant={variant} />);
-  assert(priced.includes("?variant=variant-silver-512"));
-  assert(priced.includes("512GB"));
-  assert(priced.includes("В корзину"));
-  for (const unavailable of [{ ...variant, price: null }, { ...variant, inStock: false }]) {
-    const html = renderToStaticMarkup(<VariantCard slug="ipad-pro-11-m5" variant={unavailable} />);
-    assert(!html.includes("В корзину"));
-    assert(html.includes("Добавить в избранное"));
-    assert.equal((html.match(/Уточняйте у менеджера/g) ?? []).length, 1);
-    assert(!html.includes("Под заказ"));
+  for (const offer of [variant, { ...variant, price: null }, { ...variant, inStock: false }]) {
+    const html = renderToStaticMarkup(<VariantCard slug="ipad-pro-11-m5" variant={offer} />).replace(/\s+/g, " ");
+    assert(html.includes('href="/product/ipad-pro-11-m5?variant=variant-silver-512"'));
+    assert.match(html, /<h3\b[^>]*>512 ГБ · Серебристый \(Silver\) · Wi-Fi<\/h3>/);
+    assert(html.includes('aria-label="Добавить в избранное"'));
+    assert.equal(html.includes("96 500 ₽"), offer.price !== null);
+    assert.equal(html.includes("В корзину"), offer.inStock && offer.price !== null);
+    assert.doesNotMatch(html, /Под заказ|>от /);
+    if (!offer.inStock) {
+      assert.match(html, />Нет в наличии<\/p>/);
+      assert.match(html, /<a\b[^>]*href="\/product\/ipad-pro-11-m5\?variant=variant-silver-512"[^>]*>Подробнее<\/a>/);
+    } else if (offer.price === null) {
+      assert.match(html, /<button\b[^>]*aria-haspopup="dialog"[^>]*>Уточнить цену<\/button>/);
+      assert.doesNotMatch(html, /₽/);
+    } else {
+      assert.match(html, /<button\b[^>]*>В корзину<\/button>/);
+    }
   }
 });
 

@@ -81,7 +81,10 @@ test("cards render original photos in the shared whole-device layout", () => {
     assert(html.includes(`data-product-photo="${src}"`));
     assert(html.includes("76%"));
     assert(!html.includes("Фото скоро"));
-    assert(html.includes("Уточняйте у менеджера"));
+    assert(html.includes(`src="${src}"`), p.slug);
+    assert.match(html, />Нет в наличии</, p.slug);
+    assert(html.includes(`href="/product/${p.slug}">Подробнее</a>`), p.slug);
+    assert.doesNotMatch(html, /В корзину|Под заказ|₽/, p.slug);
   }
 });
 

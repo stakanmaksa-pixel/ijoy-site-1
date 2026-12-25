@@ -32,7 +32,13 @@ test("unpriced Samsung tablet still exposes configuration, gallery and compatibi
   const variants=p.variants.map((v,i)=>({...v,id:`tab-${i}`,price:null,inStock:false}));
   const colorImages=Object.fromEntries(p.variants.map(v=>[v.color!,[v.image,...(v.images??[])]]));
   const html=renderToStaticMarkup(<ProductDetail productName={p.name} productSlug={p.slug} variants={variants} specs={p.specs} highlights={p.highlights} images={[p.variants[0].image]} colorImages={colorImages}/>);
-  assert(html.includes("Уточняйте у менеджера"));assert(html.includes("S Pen"));assert(html.includes("дополнительное фото"));
+  assert.match(html, />Нет в наличии</);
+  assert.match(html, /<button[^>]*aria-haspopup="dialog"[^>]*>Уточнить поступление<\/button>/);
+  assert.doesNotMatch(html, /В корзину|Под заказ|₽/);
+  assert(html.includes(`Все варианты (${variants.length})`));
+  assert(html.includes("Подключение") && html.includes("5G"));
+  assert(html.includes("S Pen"));assert(html.includes("дополнительное фото"));
+  for (const image of colorImages[variants[0].color!]) assert(html.includes(`src="${image}"`), image);
   assert(!html.includes("Регион / SIM"));
 });
 test("new Pixel swatches are distinct, translated, and comparison accepts Samsung tablets",()=>{

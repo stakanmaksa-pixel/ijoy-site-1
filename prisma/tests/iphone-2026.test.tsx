@@ -49,18 +49,29 @@ test("repeat sync retains existing offers, localized memory, IDs, regions, price
   assert.deepEqual(rerun.colorImages, plan.colorImages);
 });
 
-test("menu leaves link directly to the full grid and new models have readable specs", async () => {
+test("menu links to each iPhone, all configurations link to their details and specs are readable", async () => {
   for (const p of IPHONE_2026_CATALOG) {
     const link = directModelLink(p);
     assert.equal(link.href, `/product/${p.slug}`);
     assert.equal(catalogMenuLabel(p.name, ["Apple iPhone"]), p.name.replace("iPhone ", ""));
     const plan = planIphone2026Addition(p);
     const variants = plan.variantsToCreate.map((v,i) => ({ ...v, id: `${p.slug}-${i}` }));
-    const html = renderToStaticMarkup(<VariantGrid slug={p.slug} variants={variants} imageByVariant={Object.fromEntries(variants.map(v => [v.id, pickVariantImages(plan.images, plan.colorImages, v)[0]]))} />);
+    const html = renderToStaticMarkup(<VariantGrid slug={p.slug} variants={variants} />);
     assert.equal((html.match(/aria-label="Добавить в избранное"/g) ?? []).length, variants.length);
-    assert(html.includes("Уточняйте у менеджера"));
-    assert(!html.includes("Под заказ"));
+    assert.equal((html.match(/<small>Нет в наличии<\/small>/g) ?? []).length, variants.length);
+    for (const v of variants) assert(html.includes(`href="${link.href}?variant=${v.id}"`), v.id);
+    assert.doesNotMatch(html, /Под заказ|В корзину|₽/);
     const detail = renderToStaticMarkup(<ProductDetail productSlug={p.slug} productName={p.name} specs={p.specs} variants={variants} images={plan.images} colorImages={plan.colorImages} />);
+    assert(detail.includes(`Все варианты (${variants.length})`));
+    assert.match(detail, /<button[^>]*aria-haspopup="dialog"[^>]*>Уточнить поступление<\/button>/);
+    assert.doesNotMatch(detail, /Под заказ|В корзину|₽/);
+    for (const color of p.colors) {
+      const selected = variants.find(v => v.color === color)!;
+      const chosen = renderToStaticMarkup(<ProductDetail productSlug={p.slug} productName={p.name} variants={variants}
+        initialVariantId={selected.id} images={plan.images} colorImages={plan.colorImages} />);
+      const photo = pickVariantImages(plan.images, plan.colorImages, selected)[0];
+      assert(chosen.includes(`src="${photo}"`), selected.id);
+    }
     assert(detail.includes("<details open="));
     assert(detail.includes("A20 Pro"));
   }

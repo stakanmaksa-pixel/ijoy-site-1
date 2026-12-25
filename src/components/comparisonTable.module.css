@@ -11,10 +11,35 @@
   row-gap: 10px;
   margin-bottom: clamp(16px, 2vw, 26px);
 }
-.toolbar h1 {
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin-right: auto;
+}
+.toolbar h1 {
   font: 550 clamp(25px, 3vw, 38px)/1.2 var(--font-heading), sans-serif;
   letter-spacing: -.025em;
+}
+.clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 550;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.clear:hover { background: var(--surface); }
+@media (width < 900px) {
+  .heading { width: 100%; gap: 6px; }
+  .clear { padding-inline: 4px; }
+  .toolbar .differences { margin-right: auto; }
 }
 .differences, .primary, .secondary, .add {
   display: inline-flex;
@@ -234,8 +259,6 @@
     column-gap: 8px;
     row-gap: 6px;
   }
-  .toolbar h1 { flex: 1 0 100%; }
-  .toolbar .differences { margin-right: auto; }
   .toolbar .secondary { order: 2; width: 100%; }
   .add, .secondary, .differences { font-size: 14px; gap: 6px; }
   .add { padding-inline: 10px; }
@@ -252,6 +275,8 @@
   .value { font-size: 14px; }
 }
 @media (width < 375px) {
+  .toolbar h1 { font-size: 21px; }
+  .clear { font-size: 13px; }
   .toolbar .add { width: 100%; }
   .toolbar .secondary { width: auto; padding-inline: 5px; order: 0; }
   .toolbar .differences { font-size: 13px; }
