@@ -209,7 +209,9 @@ SELECT f.*, v.price AS actual, v.id AS actual_id, v."inStock" AS available,
  CASE WHEN current_setting('ijoy.mode')='--rollback' THEN f.after_price ELSE f.before_price END AS expected,
  CASE WHEN current_setting('ijoy.mode')='--rollback' THEN f.before_price ELSE f.after_price END AS target
 FROM feed f JOIN "Product" p ON p.slug=f.slug AND p.status='PUBLISHED'
-JOIN "ProductVariant" v ON v."productId"=p.id AND v.memory IS NOT DISTINCT FROM f.memory AND v.color IS NOT DISTINCT FROM f.color AND v.region IS NOT DISTINCT FROM f.region;
+JOIN "ProductVariant" v ON v."productId"=p.id AND v.memory IS NOT DISTINCT FROM f.memory AND v.color IS NOT DISTINCT FROM f.color AND v.region IS NOT DISTINCT FROM f.region
+-- macbookNeoGrid coalesces duplicate Citrus templates. Only the displayed ID is eligible. A priced or differently stocked alias still aborts.
+AND (f.id <> 'cmt8opkw500d60up9co2y6ctu' OR v.id=f.id OR v.price IS NOT NULL OR v."inStock" IS DISTINCT FROM f.stock);
 DO $check$
 DECLARE mode text := current_setting('ijoy.mode'); affected integer;
 BEGIN
