@@ -3,8 +3,12 @@ import { ReviewWidget } from "@/components/ReviewWidget";
 export function ExternalReviews({ url }: { url: string }) {
   // Keep the existing per-view opt-in, independent of analytics preferences.
   return (
-    <div className="[&>div]:mt-6 [&>div]:border-(--line) [&>div]:bg-(--surface) [&>div]:px-5 sm:[&>div]:px-8 [&_button]:min-h-11 [&_button]:text-left [&_button]:underline-offset-4">
+    <section className="shop-panel p-5 sm:p-8">
+      <h2 className="font-display text-xl font-medium tracking-tight sm:text-2xl">Что говорят покупатели</h2>
+      <p className="mt-3 max-w-[62ch] leading-relaxed text-(--muted)">
+        Отзывы откроются на этой странице. Виджет Яндекс Карт загрузится только после нажатия кнопки.
+      </p>
       <ReviewWidget src={url} />
-    </div>
+    </section>
   );
 }

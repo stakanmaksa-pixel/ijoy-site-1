@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { gamingLifestyleAxisLabel, gamingLifestyleCategoryForProduct } from "@/lib/catalogAxes";
 import { colorLabel, colorToHex } from "@/lib/colorSwatch";
-import { formatPrice, PRICE_ON_REQUEST } from "@/lib/format";
+import { formatPrice } from "@/lib/format";
 import { isHeadphoneProduct as isHeadphone } from "@/lib/headphonePhotos";
 import { isSmartGlassesSlug } from "@/lib/smartGlasses";
 import { memoryLabel, regionLabel, variantLabel } from "@/lib/variantLabels";
@@ -28,6 +28,19 @@ type Axis = {
   sim?: boolean;
 };
 export type VariantFilter = { axis: string; choice: Choice };
+
+function priceRank(variant: Variant) {
+  return variant.price != null && variant.price > 0 ? variant.price : Infinity;
+}
+
+export function compareOffers(a: Variant, b: Variant) {
+  return Number(b.inStock) - Number(a.inStock) || priceRank(a) - priceRank(b) || 0;
+}
+
+function offerLabel(variant: Variant) {
+  if (!variant.inStock) return "Нет в наличии";
+  return variant.price != null && variant.price > 0 ? formatPrice(variant.price) : "Цена по запросу";
+}
 
 function capacity(value: Value) {
   const match = value?.match(/^(\d+(?:[.,]\d+)?)\s*(GB|TB|ГБ|ТБ|MM|ММ)?/i);
@@ -141,7 +154,7 @@ export function VariantControls({ slug, variants, selected, onSelect, onResolve,
               axes.every(a => a.read(v) === (a === axis ? choice.value : a.read(selected))),
             );
             const title = candidate
-              ? `${choice.label} · ${candidate.price == null ? "Цена по запросу" : formatPrice(candidate.price)}${candidate.inStock ? "" : " · Нет в наличии"}`
+              ? `${choice.label} · ${offerLabel(candidate)}`
               : `${choice.label} · Выбрать совместимый вариант`;
             const swatch = axis.swatches && Boolean(choice.value);
             return (
@@ -156,7 +169,7 @@ export function VariantControls({ slug, variants, selected, onSelect, onResolve,
                 data-other={candidate ? undefined : true}
                 onClick={() => candidate ? onSelect(candidate) : onResolve({ axis: axis.name, choice })}
               >
-                {swatch ? <span style={{ backgroundColor: colorToHex(choice.value) }} /> : choice.label}
+                {swatch ? <span style={{ backgroundColor: colorToHex(choice.value, slug) }} /> : choice.label}
                 {active && <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor"
                   strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 8 3.2 3.2L13 4.5" /></svg>}
               </button>
@@ -187,7 +200,8 @@ export function VariantGrid({ slug, variants, selectedId, initialFilter, editId,
   const choices = variants.filter(v => (!inStock || v.inStock) && axes.every(axis => {
     const values = filters[axis.name];
     return !values?.length || values.includes(axis.read(v));
-  })).sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity));
+  })).sort(compareOffers);
+  const available = choices.filter(v => v.inStock).length;
   const canFilter = axes.length > 0 || variants.some(v => !v.inStock);
   const count = Object.values(filters).flat().length + Number(inStock);
   function toggle(axis: string, value: Value) {
@@ -219,13 +233,24 @@ export function VariantGrid({ slug, variants, selectedId, initialFilter, editId,
         ))}
         <label><input type="checkbox" checked={inStock} onChange={event => setInStock(event.target.checked)} />Только в наличии</label>
       </details>}
+      {count > 0 && <div className={styles.activeFilters} role="group" aria-label="Выбранные параметры">
+        {axes.map(axis => axis.values.filter(option => filters[axis.name]?.includes(option.value)).map(option => (
+          <button key={axis.name + ":" + option.value} type="button" onClick={() => toggle(axis.name, option.value)}
+            aria-label={`Снять фильтр «${axis.name} · ${option.label}»`}>
+            {option.label}<span aria-hidden="true">×</span>
+          </button>
+        )))}
+        {inStock && <button type="button" onClick={() => setInStock(false)} aria-label="Снять фильтр «В наличии»">
+          В наличии<span aria-hidden="true">×</span>
+        </button>}
+      </div>}
       <div className={styles.results}>
-        <span role="status">Показано вариантов: {choices.length}</span>
+        <span role="status">{choices.length ? `В наличии ${available} из ${choices.length}` : "Нет совпадений"}</span>
         {count > 0 && <button type="button" onClick={() => { setFilters({}); setInStock(false); }}>Сбросить</button>}
       </div>
       {choices.length === 0 && <p>Нет вариантов с такими параметрами. Попробуйте снять часть фильтров.</p>}
       {choices.map(v => (
-        <div key={v.id} className={styles.offer}>
+        <div key={v.id} className={styles.offer} data-unavailable={!v.inStock || undefined}>
           <a
             href={`/product/${slug}?variant=${encodeURIComponent(v.id)}${editId ? "&edit=" + encodeURIComponent(editId) : ""}`}
             aria-current={v.id === selectedId ? "true" : undefined}
@@ -237,7 +262,9 @@ export function VariantGrid({ slug, variants, selectedId, initialFilter, editId,
           >
             <span>{variantLabel(v, slug)}</span>
             <span>
-              <strong>{v.price == null ? PRICE_ON_REQUEST : formatPrice(v.price)}</strong>
+              {v.price != null && v.price > 0
+                ? <strong>{formatPrice(v.price)}</strong>
+                : v.inStock && <strong>Цена по запросу</strong>}
               {!v.inStock && <small>Нет в наличии</small>}
             </span>
           </a>

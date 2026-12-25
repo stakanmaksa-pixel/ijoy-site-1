@@ -68,7 +68,7 @@ export default function CartPage() {
           <p className="mt-2 text-(--muted)">Выберите устройство и добавьте нужную комплектацию.</p>
           <Link href="/catalog" className="shop-primary mt-6">В каталог</Link>
         </section>
-      ) : <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(365px,1fr)] lg:gap-7">
+      ) : <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(365px,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-7">
         <section className="min-w-0 space-y-4" aria-label="Выбранные товары">
           {items.map(item => {
             const quantity = lineById.get(item.variantId)?.quantity ?? 1;
@@ -105,30 +105,33 @@ export default function CartPage() {
             <p data-feedback="error">Позиция недоступна или в корзине больше 50 разных товаров.</p>
             <button type="button" className="min-h-11 font-semibold underline underline-offset-4" onClick={() => removeFromCart(line.variantId)}>Удалить из корзины</button>
           </div>)}
-          <Link href="/catalog" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-accent hover:underline"><ShopIcon name="back" size={18} />Продолжить покупки</Link>
         </section>
-        <aside className="min-w-0 rounded-[20px] bg-(--surface) p-5 sm:p-7">
-          <h2 className="font-display text-xl font-medium">Оформление заказа</h2>
-          <div className="mt-5 flex flex-wrap items-baseline justify-between gap-2">
-            <span>{itemCount} {itemWord}</span>
+        <aside aria-labelledby="cart-total" className="min-w-0 rounded-[20px] bg-(--surface) p-4 sm:p-7 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <h2 id="cart-total" className="flex flex-wrap items-baseline gap-x-2">
+              <span className="font-display text-xl font-medium">Итого</span>
+              <span className="text-sm">{itemCount} {itemWord}</span>
+            </h2>
             <strong aria-live="polite" className="text-2xl tabular-nums">{needsCheck ? "Нужно уточнить" : formatPrice(total)}</strong>
           </div>
-          <p className="mt-2 text-sm text-(--muted)">Доставка рассчитывается отдельно.</p>
           <Link href="/delivery" className="inline-flex min-h-11 items-center text-sm font-medium text-accent underline underline-offset-4">
-            Условия получения
+            Доставка рассчитывается отдельно
           </Link>
-          {needsCheck && <p role="alert" className="mt-3 text-sm">
+          {needsCheck && <p role="alert" className="my-2 text-sm">
             {missing.length
               ? "Проверьте недоступные позиции. Чтобы скопировать весь список, удалите их из корзины."
-              : "Уточните у менеджера стоимость и доступность выбранных товаров."}
+              : "Уточните цену и наличие у менеджера."}
           </p>}
-          <p className="my-4 text-sm leading-relaxed">
+          <p className="mt-1 mb-3 text-sm leading-relaxed">
             {missing.length
               ? "Обсудите заказ с менеджером в Telegram или по телефону."
-              : "Скопируйте список и отправьте его менеджеру в Telegram или оформите заказ по телефону."}
+              : "Скопируйте список и отправьте его в Telegram или позвоните нам."}
           </p>
           <OrderContacts key={message} message={message} label="Скопировать список товаров" />
         </aside>
+        <Link href="/catalog" className="inline-flex min-h-11 items-center justify-self-start gap-1 text-sm font-semibold text-accent hover:underline lg:col-start-1 lg:row-start-2">
+          <ShopIcon name="back" size={18} />Продолжить покупки
+        </Link>
       </div>}
     </div>
   </>;

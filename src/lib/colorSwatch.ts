@@ -97,6 +97,8 @@ const KEYWORDS: [RegExp, string][] = [
 // сохраняем оригинал (он нужен менеджеру и для точной модификации), а
 // покупателю показываем понятный русский вариант с оригиналом в скобках.
 const RUSSIAN_NAMES: Record<string, string> = {
+  "cosmic orange": "Космический оранжевый", "mist blue": "Туманный голубой",
+  sage: "Шалфей", ultramarine: "Ультрамарин",
   burgundy: "Бордовый", glacier: "Ледниковый", "night sky": "Ночное небо", "star white": "Звёздный белый",
   blueberry: "Черничный", "french gray": "Французский серый", "captain blue": "Капитанский синий", mauve: "Розовато-лиловый",
   "ceramic ultra blue": "Керамический ультрасиний", "ceramic pink": "Керамический розовый",
@@ -143,9 +145,39 @@ export function colorLabel(name: string | null | undefined): string {
   return russian ? `${russian} (${name})` : name;
 }
 
-export function colorToHex(name: string | null | undefined): string {
+// Median sRGB of the housing on the matching catalogue photos, excluding the
+// camera, display, logo and edges. A photo reference, not a physical colour standard.
+const proPhoto = {"glacier":"#a3acbb","burgundy":"#47282e","black":"#1c1c1e","silver":"#d1d1d1"};
+const iphone16Photo = { pink: "#eca2d3", teal: "#a2c8c9", black: "#414141", white: "#f6f6f4", ultramarine: "#879be4" };
+const iphone17ProPhoto = { silver: "#ebece9", "deep blue": "#3c3f4e", "cosmic orange": "#f58240" };
+const BY_MODEL: Record<string, Record<string, string>> = {
+  "iphone-13": { midnight: "#161d26" },
+  "iphone-14": { yellow: "#fbe267", midnight: "#1a2128", starlight: "#f8f3ef", red: "#ec0625", blue: "#9eb2c4", purple: "#e5dceb" },
+  "iphone-15": { blue: "#f4f8f9", black: "#4c4e50" },
+  "iphone-15-plus": { blue: "#f4f8f9", pink: "#ffe8e7", green: "#f4f9ea" },
+  "iphone-15-pro": { "blue titanium": "#494f54", "natural titanium": "#a09d97" },
+  "iphone-16": iphone16Photo,
+  "iphone-16-plus": iphone16Photo,
+  "iphone-16e": { black: "#3c3f3e", white: "#f6f6f4" },
+  "iphone-16-pro": { "white titanium": "#eaeaea", "desert titanium": "#dec5b6", "natural titanium": "#c3bdb6" },
+  "iphone-16-pro-max": { "black titanium": "#474747", "white titanium": "#eaeaea", "desert titanium": "#e2c7b8", "natural titanium": "#c4beb8" },
+  "iphone-17": { sage: "#b6c197", black: "#5b5c5c", white: "#f6f6f4", lavender: "#ebdfee", "mist blue": "#aab9ce" },
+  "iphone-17e": { pink: "#ffebeb", black: "#3f3f3f", white: "#f6f6f4" },
+  "iphone-17-pro": iphone17ProPhoto,
+  "iphone-17-pro-max": iphone17ProPhoto,
+  "iphone-air": { blue: "#e2ebf1", gold: "#f4f1eb", black: "#383838", white: "#f2f2f2" },
+  "iphone-duo": { "night sky": "#252e38", "star white": "#cbcac6" },
+  "iphone-18-pro": proPhoto,
+  "iphone-18-pro-max": proPhoto,
+  "ipad-air-11-m4": {"purple":"#d3cbd6","blue":"#bfd1d3","space gray":"#787679","starlight":"#d7d0c8"},
+  "ipad-air-13-m4": {"purple":"#d7cfda","blue":"#c4d6d8","space gray":"#79777a","starlight":"#dcd5cd"},
+};
+
+export function colorToHex(name: string | null | undefined, slug?: string): string {
   if (!name) return "#c7c7cc";
   const key = name.trim().toLowerCase();
+  const sample = slug && BY_MODEL[slug]?.[key];
+  if (typeof sample === "string" && sample) return sample;
   if (EXACT[key]) return EXACT[key];
   for (const [re, hex] of KEYWORDS) {
     if (re.test(key)) return hex;

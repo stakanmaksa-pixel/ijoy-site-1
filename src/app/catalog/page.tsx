@@ -14,7 +14,7 @@ const pageSize = 36;
 
 export default async function CatalogPage({ searchParams }: PageProps<"/catalog">) {
   const { filters, sort, page } = readCatalogQuery(await searchParams);
-  const [categories, { products, index }] = await Promise.all([
+  const [categories, { products, index, suggestedSearch }] = await Promise.all([
     getCategoriesWithCounts(), getCatalogResults(filters),
   ]);
   if (sort) products.sort(byPrice(sort));
@@ -64,10 +64,18 @@ export default async function CatalogPage({ searchParams }: PageProps<"/catalog"
         ) : (
           <div className={styles.empty}>
             <h2>Ничего не найдено</h2>
-            <p>{search
+            <p>{suggestedSearch
+              ? "Такой комплектации не нашли. Посмотрите, какие ещё варианты есть у этой модели."
+              : search
               ? "Проверьте название или попробуйте указать только модель."
               : "Попробуйте убрать часть фильтров или расширить диапазон цен."}</p>
-            <Link href={reset}>{search ? "Сбросить поиск" : "Сбросить фильтры"}</Link>
+            {suggestedSearch ? (
+              <Link href={catalogHref({ ...filters, search: suggestedSearch }, sort)}>Другие варианты {suggestedSearch}</Link>
+            ) : (
+              <Link href={search ? catalogHref({ ...filters, search: undefined }, sort) : reset}>
+                {search ? "Сбросить поиск" : "Сбросить фильтры"}
+              </Link>
+            )}
           </div>
         )}
         {pageCount > 1 && (

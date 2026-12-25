@@ -28,12 +28,18 @@ export function followScroll(source: HTMLElement, host: HTMLElement, scene: Phon
 
     // On mobile the price and buy button sit directly in the path. Keep the
     // phone in its hero until it leaves the viewport, then crossfade in place.
+    // The first tile sits on the far left under the section heading. End the
+    // long diagonal in the open space and blend into the tile, so pausing or
+    // scrolling back never leaves a phone on top of text or another category.
+    const acrossTitle = !mobile && dx < -hero.clientWidth * 0.33;
     const arrival = mobile ? clamp((p - 0.88) / 0.12) : clamp((p - 0.75) / 0.14);
-    const travel = mobile ? Number(p > 0.88) : p;
-    const fade = mobile ? (travel ? arrival : clamp((0.88 - p) / 0.13)) : 1;
+    const travel = mobile ? Number(p > 0.88) : acrossTitle ? (p >= 0.75 ? 1 : p * 0.82) : p;
+    const fade = mobile ? (travel ? arrival : clamp((0.88 - p) / 0.13))
+      : acrossTitle ? (p >= 0.75 ? arrival : clamp((0.72 - p) / 0.21)) : 1;
     const size = 1 - (1 - scale) * (mobile ? travel : p * (1.35 - 0.35 * p));
     const controls = mobile ? clamp((0.76 - p) * 6) : 1 - clamp(p * 5);
-    host.style.transform = "translate3d(" + dx * travel + "px," + dy * travel + "px,0) scale(" + size + ")";
+    const displayScale = acrossTitle && p >= 0.75 ? scale : size;
+    host.style.transform = "translate3d(" + dx * travel + "px," + dy * travel + "px,0) scale(" + displayScale + ")";
     host.style.pointerEvents = controls > 0.5 ? "auto" : "none";
     host.style.opacity = String(fade);
     target.style.opacity = String(1 - arrival);

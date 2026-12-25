@@ -33,15 +33,9 @@ export default async function HomePage() {
     getProductsBySlugs(["iphone-18-pro-max", "airpods-5-wireless", "samsung-galaxy-s26-ultra",
       "iphone-17-pro", "apple-watch-series-12", "iphone-air", "iphone-17", "iphone-16"]).catch(() => []),
   ]);
-  const visible = directions.filter(([slug]) => categories.some(c => c.slug === slug && c.productCount));
+  const tiles = directions.filter(([slug]) => categories.some(c => c.slug === slug && c.productCount));
   const picks = selection.filter(p => p.minPrice && p.hasStock && p.coverImage).slice(0, 4);
-  const fallback = visible[0];
-  // The viewer is centred at 74% of the hero, whichever categories are in stock.
-  const tiles = [...visible];
-  if (featured && fallback?.[0] === "telefony") {
-    tiles.shift();
-    tiles.splice(Math.floor(visible.length * 0.74), 0, fallback);
-  }
+  const fallback = tiles[0];
 
   return <div className={"shop-wrap " + s.home}>
     {featured ? <FeaturedPhone {...featured} /> :

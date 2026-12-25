@@ -115,7 +115,7 @@
   color: var(--page);
   background: transparent;
 }
-.image:has(img) { isolation: isolate; background: var(--photo); border-radius: 14px; overflow: hidden; }
+.image:has(img) { isolation: isolate; border-radius: 14px; overflow: hidden; }
 .image {
   position: relative;
   display: grid;

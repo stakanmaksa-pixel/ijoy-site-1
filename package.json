@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:storefront": "node --require ./scripts/test-css.cjs --import tsx --test prisma/tests/iphone18-prices.test.tsx prisma/tests/macbook-neo-navigation.test.tsx prisma/tests/apple-keyboard-samsung-catalog.test.ts prisma/tests/storefront-contacts.test.tsx",
+    "test:storefront": "node --require ./scripts/test-css.cjs --import tsx --test prisma/tests/iphone18-prices.test.tsx prisma/tests/macbook-neo-navigation.test.tsx prisma/tests/apple-keyboard-samsung-catalog.test.ts prisma/tests/storefront-contacts.test.tsx prisma/tests/catalog-search.test.ts prisma/tests/catalog-photos.test.ts",
     "catalog:sync-price-list-products": "tsx prisma/scripts/sync-price-list-products.ts"
   },
   "dependencies": {

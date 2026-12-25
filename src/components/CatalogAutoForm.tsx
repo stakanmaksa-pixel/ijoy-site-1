@@ -16,6 +16,37 @@ type GroupKey = "brand" | "productSlug" | "memory" | "color" | "shade" | "region
 type Choice = { value: string; label: string; match?: string; swatch?: string };
 type Group = { key: GroupKey; title: string; choices: Choice[]; search?: string };
 type Props = { index: FacetProduct[]; filters: CatalogFilters; sort: PriceSort };
+const groupKeys = ["brand", "productSlug", "memory", "color", "shade", "region"] as const;
+
+function filterLabel(key: GroupKey, value: string, index: FacetProduct[]) {
+  if (key === "productSlug") return index.find(p => p.slug === value)?.name ?? value;
+  if (key === "color") return colorLabel(value);
+  if (key === "memory") return memoryLabel(value);
+  if (key === "region") return regionLabel(value);
+  return value;
+}
+
+function appliedFilters(filters: CatalogFilters, index: FacetProduct[]) {
+  const chips: { key: string; label: string; remove: CatalogFilters }[] = [];
+  for (const key of groupKeys) {
+    const values = filters[key] ?? [];
+    for (const value of values) {
+      chips.push({
+        key: key + ":" + value, label: filterLabel(key, value, index),
+        remove: { [key]: values.filter(item => item !== value) },
+      });
+    }
+  }
+  const { minPrice, maxPrice } = filters;
+  if (minPrice != null || maxPrice != null) {
+    const min = minPrice?.toLocaleString("ru-RU");
+    const max = maxPrice?.toLocaleString("ru-RU");
+    const range = min == null ? "до " + max : max == null ? "от " + min : min === max ? min : min + "–" + max;
+    chips.push({ key: "price", label: range + " ₽", remove: { minPrice: undefined, maxPrice: undefined } });
+  }
+  if (filters.onlyInStock) chips.push({ key: "stock", label: "В наличии", remove: { onlyInStock: false } });
+  return chips;
+}
 
 const unique = (values: (string | null)[]) =>
   [...new Set(values.filter((v): v is string => Boolean(v)))].sort((a, b) => a.localeCompare(b, "ru", { numeric: true }));
@@ -114,7 +145,7 @@ function Panel({ filters, index, submit, close, pending }: Omit<Props, "sort"> &
     setDraft({ ...draft, [key]: values.includes(value) ? values.filter(v => v !== value) : [...values, value] });
   }
   // Existing deep links can specify an exact finish or a value outside the current selection.
-  const missing = (["brand", "productSlug", "memory", "color", "shade", "region"] as const)
+  const missing = groupKeys
     .flatMap(key => (draft[key] ?? []).filter(v => !groups.find(g => g.key === key)?.choices.some(item => item.value === v))
       .map(value => ({ key, value })));
 
@@ -153,7 +184,7 @@ function Panel({ filters, index, submit, close, pending }: Omit<Props, "sort"> &
         {missing.map(({ key, value }) => (
           <label key={key + value} className={styles.check}>
             <input type="checkbox" checked onChange={() => toggle(key, value)} />
-            {key === "color" ? colorLabel(value) : key === "productSlug" ? index.find(p => p.slug === value)?.name ?? value : value}
+            {filterLabel(key, value, index)}
           </label>
         ))}
         {groups.filter(group => group.choices.length > 0).map(group => (
@@ -194,9 +225,8 @@ export function CatalogAutoForm({ filters, sort, index, heading, count, children
   const [pending, start] = useTransition();
   const router = useRouter();
   const trigger = useRef<HTMLButtonElement>(null);
-  const active = (["brand", "productSlug", "memory", "color", "shade", "region"] as const)
-    .reduce((n, key) => n + (filters[key]?.length ?? 0), 0)
-    + Number(filters.minPrice != null || filters.maxPrice != null) + Number(Boolean(filters.onlyInStock));
+  const chips = appliedFilters(filters, index);
+  const active = chips.length;
 
   function close() {
     setOpen(false);
@@ -243,7 +273,29 @@ export function CatalogAutoForm({ filters, sort, index, heading, count, children
           {open && <MobileFilters filters={filters} index={index} pending={pending} close={close} submit={apply} />}
         </>
       )}
-      <div className={styles.cards}>{children}</div>
+      <div className={styles.cards}>
+        {(active > 0 || filters.search) && (
+          <div className={styles.applied} role="group" aria-label="Применённые фильтры">
+            {filters.search && (
+              <button type="button" disabled={pending} onClick={() => apply({ ...filters, search: undefined })}
+                aria-label={"Убрать запрос «" + filters.search + "»"}>
+                <span>«{filters.search}»</span><ShopIcon name="close" size={16} />
+              </button>
+            )}
+            {chips.map(({ key, label, remove }) => (
+              <button type="button" key={key} disabled={pending} aria-label={"Снять фильтр «" + label + "»"}
+                onClick={() => apply({ ...filters, ...remove })}>
+                <span>{label}</span><ShopIcon name="close" size={16} />
+              </button>
+            ))}
+            {active > 1 && <button type="button" className={styles.clear} disabled={pending}
+              onClick={() => apply({ categorySlug: filters.categorySlug, search: filters.search })}>
+              Сбросить фильтры
+            </button>}
+          </div>
+        )}
+        {children}
+      </div>
     </section>
   );
 }

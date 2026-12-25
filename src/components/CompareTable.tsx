@@ -66,7 +66,7 @@ function Device({ model, disabled, onRemove, picked, onPick }: {
       <div className={styles.colorSlot}>
         {color && (
           <label className={styles.color} title={colorLabel(color)}>
-            <span className={styles.dot} style={{ backgroundColor: colorToHex(color) }} />
+            <span className={styles.dot} style={{ backgroundColor: colorToHex(color, model.slug) }} />
             <span>{color}</span>
             {model.colors.length > 1 && <>
               <ShopIcon name="next" size={16} />

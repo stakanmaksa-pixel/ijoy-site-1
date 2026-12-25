@@ -194,8 +194,9 @@ function makePhone(initial: Finish) {
   const reflection = texture(stripReflection());
   plate.emissiveMap = reflection;
   plate.emissive.set(0xffffff);
-  const back = material(0xffffff, 0.07, 0.55);
-  back.map = panelMap;
+  // The photographed panel already contains lighting. Keep its sRGB values
+  // while the physical camera, frame, bevels and controls receive studio light.
+  const back = new T.MeshBasicMaterial({ map: panelMap, toneMapped: false });
   const polished = material(0xe5eef8, 0.81, 0.21);
   const graphite = material(0x28282d, 0.44, 0.28);
   const lensBezel = material(0xffffff, 0.19, 0.34);

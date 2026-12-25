@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CompareButton } from "@/components/CompareButton";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { ProductOrder, ProductDialog } from "@/components/ProductOrder";
@@ -11,11 +11,11 @@ import { ProductPhoto } from "@/components/ProductPhoto";
 import { ProductPlaceholder } from "@/components/ProductPlaceholder";
 import { ColorHold, ProductStudio, supportsStudio, type StudioFinish } from "@/components/ProductStudio";
 import { ProductSpecsAccordion } from "@/components/ProductSpecsAccordion";
-import { VariantControls, VariantGrid, type ProductVariantForGrid as Variant, type VariantFilter } from "@/components/VariantGrid";
+import { compareOffers, VariantControls, VariantGrid, type ProductVariantForGrid as Variant, type VariantFilter } from "@/components/VariantGrid";
 import { addToCart, replaceCartVariant, useCart } from "@/lib/cart";
-import { catalogPhotoBounds, resolveCatalogPhoto } from "@/lib/catalogPhotos";
+import { catalogPhotoBounds, catalogPhotoStyle, resolveCatalogPhoto } from "@/lib/catalogPhotos";
 import { colorLabel } from "@/lib/colorSwatch";
-import { formatPrice, PRICE_ON_REQUEST } from "@/lib/format";
+import { formatPrice } from "@/lib/format";
 import { usesGeneralProductGallery } from "@/lib/generalProductGallery";
 import { headphonePhotoPadding, isHeadphoneProduct } from "@/lib/headphonePhotos";
 import { pickVariantImages, variantImageKey } from "@/lib/pickCoverImage";
@@ -50,7 +50,10 @@ function Gallery({ name, slug, selected, pictures, exact, preview }: {
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState(false);
   const [failed, setFailed] = useState<string[]>([]);
-  const images = pictures.filter(url => !failed.includes(url));
+  // The old third view of the yellow phone is a smaller copy of the new cover.
+  const hasYellowCover = pictures.some(url => url.endsWith("/iphone-14-yellow-select-202303.png") && !failed.includes(url));
+  const images = pictures.filter(url => !failed.includes(url) &&
+    !(hasYellowCover && url === "/uploads/products/iphone-14/legacy-bd5938a3d3-03.webp"));
   const active = images[index] ?? images[0];
   const photo = preview?.photo ?? (active && resolveCatalogPhoto(active, slug, selected?.region));
   const alt = exact && selected?.color ? `${name}, ${colorLabel(preview?.color ?? selected.color)}` : name;
@@ -76,7 +79,7 @@ function Gallery({ name, slug, selected, pictures, exact, preview }: {
                 ? <ProductPhoto src={photo} slug={slug} region={selected?.region} alt={alt} />
                 : <Image
                     src={photo} alt={alt} fill unoptimized loading="eager" fetchPriority="high"
-                    style={{ objectFit: "contain", padding: isHeadphoneProduct(slug) ? headphonePhotoPadding(photo) : undefined }}
+                    style={{ ...catalogPhotoStyle(photo), objectFit: "contain", padding: isHeadphoneProduct(slug) ? headphonePhotoPadding(photo) : undefined }}
                   />}
             </span>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"
@@ -89,7 +92,7 @@ function Gallery({ name, slug, selected, pictures, exact, preview }: {
       {thumbnails}
       {zoom && photo && <ProductDialog title={alt} wide onClose={() => setZoom(false)}>
         <div className={styles.zoom}>
-          <Image src={photo} alt={alt} fill unoptimized style={{ objectFit: "contain" }} />
+          <Image src={photo} alt={alt} fill unoptimized style={{ ...catalogPhotoStyle(photo), objectFit: "contain" }} />
         </div>
         {thumbnails}
       </ProductDialog>}
@@ -145,15 +148,17 @@ function Actions({ selected, slug, editId, onRequest, alternative }: {
         <div ref={slot} className={styles.slot}>
           <div className={styles.buy} data-pinned={pinned} aria-live="polite" aria-atomic="true">
             <div className={styles.total}>
-              <strong>{ask ? "Цена по запросу" : formatPrice(selected.price!)}</strong>
-              <span>{variantLabel(selected, slug)}</span>
+              <strong>{!selected.inStock ? "Нет в наличии" : ask ? "Цена по запросу" : formatPrice(selected.price!)}</strong>
+              <span>{slug.startsWith("iphone-")
+                ? variantLabel(selected, slug).replace(/ \([^)]+\)/, "").replace("SIM + eSIM", "SIM+eSIM")
+                : variantLabel(selected, slug)}</span>
             </div>
-            {ask ? (
+            {!selected.inStock ? (
+              <button type="button" className={styles.primary} onClick={alternative ?? onRequest} aria-haspopup="dialog">
+                {alternative ? "Другие варианты" : "Уточнить поступление"}
+              </button>
+            ) : ask ? (
               <button type="button" className={styles.primary} onClick={onRequest} aria-haspopup="dialog">Уточнить цену</button>
-            ) : !canBuy ? (
-              alternative
-                ? <button type="button" className={styles.primary} onClick={alternative} aria-haspopup="dialog">Другие варианты</button>
-                : <Link className={styles.primary} href="/catalog">В каталог</Link>
             ) : editing ? (
               <SaveVariant previousId={editing.variantId} nextId={selected.id} onError={() => setFailedReplacement(selected.id)} />
             ) : added ? (
@@ -171,8 +176,8 @@ function Actions({ selected, slug, editId, onRequest, alternative }: {
         </div>
         {editing
           ? <Link className={styles.secondary} href="/cart">Отмена</Link>
-          : canBuy && <button type="button" className={styles.secondary} onClick={onRequest} aria-haspopup="dialog">
-              Связаться с менеджером
+          : (canBuy || (!selected.inStock && alternative)) && <button type="button" className={styles.secondary} onClick={onRequest} aria-haspopup="dialog">
+              {canBuy ? "Связаться с менеджером" : "Уточнить поступление"}
             </button>}
       </div>
       {editing && failedReplacement === selected.id && <p role="alert" className={styles.error}>Не удалось сохранить замену. Проверьте корзину. Лимит одного варианта — 20 шт.</p>}
@@ -201,14 +206,14 @@ export function ProductDetail({
   productName, productSlug, variants, initialVariantId, editId, requestPrice,
   specs, description, highlights, previousGenLabel, previousGenHighlights, images, colorImages,
 }: ProductProps) {
+  // Keep the requested SKU even when it just sold out. Only the fallback
+  // and equivalent choices should prefer available offers.
+  const ranked = useMemo(() => [...variants].sort(compareOffers), [variants]);
   const initial = variants.find(v => v.id === initialVariantId);
   const [chosenId, setChosenId] = useState(initial?.id);
   const [previous, setPrevious] = useState<StudioFinish>();
   const [holding, setHolding] = useState(false);
-  const selected = variants.find(v => v.id === chosenId)
-    ?? variants.find(v => v.inStock && v.price != null && v.price > 0)
-    ?? variants.find(v => v.inStock)
-    ?? variants[0];
+  const selected = variants.find(v => v.id === chosenId) ?? ranked[0];
   const [orderOpen, setOrderOpen] = useState(Boolean(requestPrice && selected && (selected.price == null || selected.price <= 0) && (!initialVariantId || initial)));
   const [offers, setOffers] = useState<{ filter?: VariantFilter } | null>(null);
   const groups = groupProductSpecs(specs);
@@ -261,7 +266,7 @@ export function ProductDetail({
                 <span className="sr-only">{variantLabel(selected, productSlug)}</span>
                 {selected.price != null && selected.price > 0
                   ? <strong>{formatPrice(selected.price)}</strong>
-                  : <span className={styles.ask}>{PRICE_ON_REQUEST}</span>}
+                  : selected.inStock && <span className={styles.ask}>Цена по запросу</span>}
                 <span className={selected.inStock ? styles.available : styles.hint}>
                   {selected.inStock && <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor"
                     strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -271,7 +276,7 @@ export function ProductDetail({
                 </span>
               </div>
               <div className={styles.options}>
-                <VariantControls slug={productSlug} selected={selected} variants={variants} onSelect={choose}
+                <VariantControls slug={productSlug} selected={selected} variants={ranked} onSelect={choose}
                   afterColor={studio && <ColorHold previous={previous?.color} held={!!preview} onHold={setHolding} />}
                   onResolve={filter => { setHolding(false); setOffers({ filter }); }} />
               </div>
@@ -283,7 +288,7 @@ export function ProductDetail({
                 </button>
               )}
               <Actions key={selected.id} selected={selected} editId={editId} slug={productSlug}
-                onRequest={() => setOrderOpen(true)} alternative={variants.length > 1 ? () => setOffers({}) : undefined} />
+                onRequest={() => setOrderOpen(true)} alternative={ranked[0]?.inStock ? () => setOffers({}) : undefined} />
               {offers && <ProductDialog title="Все варианты" onClose={() => setOffers(null)} wide>
                 <VariantGrid slug={productSlug} variants={variants} initialFilter={offers.filter}
                   selectedId={selected.id} editId={editId} onSelect={choose} />

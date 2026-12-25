@@ -24,7 +24,7 @@ export function FeaturedPhone({ offers, name, slug }: { offers: Offer[]; name: s
     <div className={s.colors} role="group" aria-label="Цвет корпуса">
       {offers.map(offer => <button key={offer.id} type="button" aria-pressed={offer === active}
         aria-label={offer.color} data-color={offer.color} title={offer.color} onClick={() => setPicked(offer.id)}>
-        <span style={{ backgroundColor: colorToHex(offer.color) }} />
+        <span style={{ backgroundColor: colorToHex(offer.color, slug) }} />
       </button>)}
     </div>
     <div className={s.buy}>

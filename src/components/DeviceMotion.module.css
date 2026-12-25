@@ -7,7 +7,6 @@
   pointer-events:none;
 }
 .device[data-view] > img { transform:none !important; }
-.device[data-view="air"] > img { filter:brightness(1.03) var(--photo-filter); }
 .art { position:absolute; inset:0; }
 
 /* Original photos remain visible for reduced motion and older browsers. */

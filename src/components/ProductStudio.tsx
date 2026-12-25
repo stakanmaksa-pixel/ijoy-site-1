@@ -52,7 +52,7 @@ export function ColorHold({ previous, held, onHold }: {
         release();
       }
     }}>
-    {previous && <span className={s.tone} style={{ backgroundColor: colorToHex(previous) }} />}
+    {previous && <span className={s.tone} style={{ backgroundColor: colorToHex(previous, "iphone-18-pro") }} />}
     {!previous ? "Выберите второй цвет для сравнения" : held ? "Отпустите для возврата" : "Удерживайте для сравнения"}
     {previous && <span className="sr-only"> с цветом {colorLabel(previous)}</span>}
   </button>;

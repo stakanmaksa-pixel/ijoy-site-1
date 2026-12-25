@@ -114,6 +114,32 @@
 .toggle:hover { background:var(--accent-hover); }
 .sort:hover, .disclosure:hover, .check:hover { color: var(--accent); }
 .cards { min-width: 0; }
+.applied {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.applied button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 40px;
+  padding: 6px 10px 6px 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: .8125rem;
+  font-weight: 550;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.applied svg { flex-shrink: 0; color: var(--accent); }
+.applied .clear { color: var(--accent); background: transparent; }
+.applied button:enabled:hover { background: var(--card); color: var(--page); }
+.applied button:enabled:hover svg { color: inherit; }
+.applied button:disabled { cursor: progress; }
 .cards, .tools { transition: opacity 180ms ease-out; }
 .results[aria-busy="true"] .cards { opacity: 0.65; }
 .grid {
@@ -132,7 +158,7 @@
   color: var(--page);
 }
 .empty p { margin: 12px auto 24px; max-width: 420px; color: var(--card-muted); }
-.empty a { box-shadow:var(--lime-edge); }
+.empty a { box-shadow:var(--lime-edge); max-width:100%; overflow-wrap:anywhere; }
 .empty a:focus-visible { outline-color: var(--page); }
 .empty a, .submit button[type="submit"] {
   width: fit-content;

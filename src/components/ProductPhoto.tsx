@@ -1,4 +1,4 @@
-import { catalogPhotoBounds, resolveCatalogPhoto } from "@/lib/catalogPhotos";
+import { catalogPhotoBounds, catalogPhotoStyle, resolveCatalogPhoto } from "@/lib/catalogPhotos";
 
 /** Fit the entire device, not the whitespace in a manufacturer's canvas. */
 export function ProductPhoto({ src, alt, slug, region }: { src: string; alt: string; slug?: string; region?: string | null }) {
@@ -13,6 +13,7 @@ export function ProductPhoto({ src, alt, slug, region }: { src: string; alt: str
       }}>
         <img src={photo} alt={alt} loading="lazy" decoding="async" data-product-photo={photo}
           className="absolute max-w-none" style={{
+            ...catalogPhotoStyle(photo),
             width: `${100 * bounds.width / bounds.w}%`,
             height: `${100 * bounds.height / bounds.h}%`,
             left: `${-100 * bounds.x / bounds.w}%`,
@@ -23,5 +24,6 @@ export function ProductPhoto({ src, alt, slug, region }: { src: string; alt: str
   }
   const isPencil = /\/apple-pencil-[^/]+\//.test(photo);
   return <img src={photo} alt={alt} loading="lazy" decoding="async"
-    data-product-photo={photo} className={`absolute inset-0 h-full w-full object-contain p-3 ${isPencil ? "rotate-[34deg]" : ""}`} />;
+    data-product-photo={photo} style={catalogPhotoStyle(photo)}
+    className={`absolute inset-0 h-full w-full object-contain p-3 ${isPencil ? "rotate-[34deg]" : ""}`} />;
 }

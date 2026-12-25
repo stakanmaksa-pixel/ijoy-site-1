@@ -94,7 +94,7 @@ export function StoreHeader({ tree }: { tree: CatalogNavNode[] }) {
           if (e.key === "Escape" && scrolled) { setSearchOpen(false); trigger.current?.focus(); }
         }}>
           <input key={path + query} name="q" defaultValue={query} ref={input} type="search"
-            placeholder="Поиск по каталогу" aria-label="Поиск по каталогу" />
+            maxLength={256} placeholder="Модель, цвет или память" aria-label="Поиск по каталогу" />
           <button type="submit" aria-label="Найти"><ShopIcon name="search" /></button>
         </form>
         <a href={CONTACTS.phoneHref} className={s.phone} aria-label={"Позвонить " + CONTACTS.phone}>

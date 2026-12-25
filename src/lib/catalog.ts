@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/generated/prisma/client";
 import { pickCoverImage, pickVariantImages } from "@/lib/pickCoverImage";
+import { withCatalogFallback } from "@/lib/catalogPhotos";
 import { getSamsungPhoneMenuGroup, SAMSUNG_PHONE_MENU_GROUPS } from "@/lib/samsungPhones";
 import { unstable_cache } from "next/cache";
 import { directModelLink, isIpadKeyboard, isSamsungPhone, modelLineMenuNode, macbookNeoGrid, samsungMemoryColorGrid } from "@/lib/catalogPresentation";
@@ -9,6 +10,7 @@ import { memoryLabel } from "@/lib/variantLabels";
 import { rankCatalogModel } from "@/lib/iphoneVariantOrder";
 import { usesGeneralProductGallery } from "@/lib/generalProductGallery";
 import { catalogMatcher, type FacetProduct, type Offer } from "@/lib/catalogFiltering";
+import { catalogSearch, phonesFirst } from "@/lib/catalogSearch";
 
 // ---------------------------------------------------------------------
 // Многоуровневое меню каталога (бургер-меню на мобильном / выпадающая
@@ -436,7 +438,7 @@ export const getCatalogNavTree = unstable_cache(async (): Promise<CatalogNavNode
 
   const tree: CatalogNavNode[] = [];
 
-  for (const category of categories) {
+  for (const category of categories.sort(phonesFirst)) {
     if (category.products.length === 0) continue;
 
     // Одна модель в категории — сразу ведём на страницу товара, без меню.
@@ -528,7 +530,7 @@ export async function getCategoriesWithCounts() {
     },
   });
 
-  return categories.map((c) => ({
+  return categories.sort(phonesFirst).map((c) => ({
     id: c.id,
     name: c.name,
     slug: c.slug,
@@ -548,7 +550,7 @@ export type CatalogFilters = {
   onlyInStock?: boolean;
   minPrice?: number;
   maxPrice?: number;
-  // Поиск по названию/бренду товара (шапка сайта, форма без JS на /catalog).
+  // Поиск по модели и параметрам одной комплектации.
   search?: string;
 };
 
@@ -563,6 +565,18 @@ const listingSelect = {
 
 type ListingProduct = Prisma.ProductGetPayload<{ select: typeof listingSelect }>;
 
+// Price filters must see the same offer as a product link. Samsung groups
+// multiple regional IDs under one finish, and Neo can have duplicate templates.
+function presentedOffers(product: Pick<ListingProduct, "slug" | "variants">) {
+  const offers = product.variants.map(v => ({
+    id: v.id, memory: v.memory, color: v.color, region: v.region,
+    price: Number(v.price) > 0 ? Number(v.price) : null, inStock: v.inStock,
+  }));
+  if (isSamsungPhone(product.slug)) return samsungMemoryColorGrid(offers);
+  if (product.slug === "macbook-neo-13") return macbookNeoGrid(offers);
+  return { variants: offers, aliases: {} as Record<string, string> };
+}
+
 export async function getPublishedProducts(filters: CatalogFilters = {}) {
   return (await getCatalogResults(filters, false)).products;
 }
@@ -574,36 +588,41 @@ export async function getCatalogResults(filters: CatalogFilters, withIndex = tru
   if (filters.categorySlug) where.category = { slug: filters.categorySlug };
   if (!withIndex && filters.productSlug?.length) where.slug = { in: filters.productSlug };
   if (!withIndex && filters.brand?.length) where.brand = { in: filters.brand };
-  if (filters.search?.trim()) {
-    // Word order in an existing menu URL can differ from the supplier's model name.
-    where.AND = filters.search.trim().split(/\s+/).map((token) => {
-      const contains = token.replace(/[\\_%]/g, "\\$&");
-      return { OR: [
-        { name: { contains, mode: "insensitive" } },
-        { brand: { contains, mode: "insensitive" } },
-      ] };
-    });
-  }
-
+  const search = catalogSearch(filters.search);
   const rows = await prisma.product.findMany({ where, select: listingSelect, orderBy: { createdAt: "desc" } });
-  rows.sort((a, b) => {
-    const rankA = rankInList(resolveOrderList(a.category.slug, a.brand, a.name), a.name);
-    const rankB = rankInList(resolveOrderList(b.category.slug, b.brand, b.name), b.name);
-    return rankA - rankB;
+  const candidates = rows.map(product => ({
+    product, query: search?.(product),
+    order: rankInList(resolveOrderList(product.category.slug, product.brand, product.name), product.name),
+  }));
+  candidates.sort((a, b) => {
+    const priority = a.query && b.query ? a.query.rank - b.query.rank : 0;
+    return priority || phonesFirst(a.product.category, b.product.category) || a.order - b.order;
   });
 
   const index: FacetProduct[] = [];
   const match = catalogMatcher(filters);
-  const products = rows.flatMap((product) => {
+  const asOffer = (v: ListingProduct["variants"][number]): Offer => [
+    v.memory, v.color, v.region, Number(v.price) > 0 ? Number(v.price) : null, v.inStock,
+  ];
+  let alternative: string | null = null;
+  const products = candidates.flatMap(({ product, query }) => {
     const { name, slug, brand } = product;
-    const offers = product.variants.map<Offer>((v) => [
-      v.memory, v.color, v.region, Number(v.price) > 0 ? Number(v.price) : null, v.inStock,
-    ]);
+    let displayed = product.variants;
+    if (isSamsungPhone(slug) || slug === "macbook-neo-13") {
+      const { aliases } = presentedOffers(product);
+      displayed = displayed.filter(v => aliases[v.id] === v.id);
+    }
+    const variants = query?.constrained ? displayed.filter(query.accepts) : displayed;
+    if (!alternative && query?.suggest && match.model(product) && displayed.some(v => match.offer(asOffer(v)))) {
+      alternative = name;
+    }
+    if (query?.constrained && !variants.length) return [];
+    const offers = variants.map(asOffer);
     if (withIndex) index.push({ name, slug, brand, offers });
     if (!match.model(product)) return [];
     const visibleVariants = match.hasVariantFilters
-      ? product.variants.filter((_, i) => match.offer(offers[i]))
-      : product.variants;
+      ? variants.filter((_, i) => match.offer(offers[i]))
+      : variants;
     if (match.hasVariantFilters && !visibleVariants.length) return [];
 
     if (isIpadKeyboard(slug)) {
@@ -615,9 +634,11 @@ export async function getCatalogResults(filters: CatalogFilters, withIndex = tru
         exactPrice: true,
       }));
     }
-    return [toProductSummary(product, visibleVariants)];
+    const summary = toProductSummary(product, visibleVariants);
+    if (match.hasVariantFilters || query?.constrained) summary.cardVariantId = summary.defaultVariantId;
+    return [summary];
   });
-  return { products, index };
+  return { products, index, suggestedSearch: products.length ? null : alternative };
 }
 
 export async function getCatalogFilterOptions(filters: Pick<CatalogFilters, "categorySlug" | "brand" | "productSlug"> = {}) {
@@ -734,15 +755,12 @@ export async function getProductBySlug(slug: string) {
     return null;
   }
 
-  const offers = product.variants.map(v => ({ id: v.id, memory: v.memory, color: v.color, region: v.region, price: Number(v.price) > 0 ? Number(v.price) : null, inStock: v.inStock }));
-  let presentation = { variants: offers, aliases: {} as Record<string, string> };
-  if (isSamsungPhone(slug)) presentation = samsungMemoryColorGrid(offers);
-  if (slug === "macbook-neo-13") presentation = macbookNeoGrid(offers);
+  const presentation = presentedOffers(product);
 
   return {
     ...toProductSummary(product),
     description: product.description,
-    images: product.images,
+    images: withCatalogFallback(product.slug, product.images),
     colorImages: (product.colorImages as Record<string, string[]> | null) ?? null,
     // Характеристики/особенности/сравнение с предыдущим поколением —
     // пока заполнены точечно (пилот iPhone 17 Pro Max, см. prisma/seed.ts),
@@ -832,7 +850,7 @@ export async function getDeviceCompareLineup(slugs?: string[]): Promise<CompareM
       hasStock: offers.some((v) => v.inStock),
       offers,
       colors,
-      images: product.images,
+      images: withCatalogFallback(product.slug, product.images),
       colorImages: (product.colorImages as Record<string, string[]> | null) ?? null,
       specs,
     };
@@ -886,7 +904,7 @@ export async function getFavoriteVariants(variantIds: string[]) {
           productSlug: v.product.slug,
           productName: v.product.name,
           brand: v.product.brand,
-          imageUrl: pickVariantImages(v.product.images, v.product.colorImages as Record<string, string[]> | null, v)[0] ?? null,
+          imageUrl: pickVariantImages(withCatalogFallback(v.product.slug, v.product.images), v.product.colorImages as Record<string, string[]> | null, v)[0] ?? null,
         },
       ]),
   );
@@ -905,12 +923,12 @@ export { pickCoverImage } from "@/lib/pickCoverImage";
 function toProductSummary(product: ListingProduct, variants = product.variants) {
   // Tie the photo, link, favorite and starting price to the same actual offer.
   // Never use a missing or placeholder price to advertise a free product.
-  const priced = variants.filter(v => Number(v.price) > 0);
-  const available = priced.filter(v => v.inStock);
-  const cheapest = (available.length ? available : priced)
+  const available = variants.filter(v => v.inStock);
+  const preferred = available.length ? available : variants;
+  const cheapest = preferred.filter(v => Number(v.price) > 0)
     .reduce<(typeof variants)[number] | undefined>(
       (best, v) => !best || Number(v.price) < Number(best.price) ? v : best, undefined,
-    ) ?? variants.find(v => v.inStock) ?? variants[0];
+    ) ?? preferred[0];
   const minPrice = Number(cheapest?.price) > 0 ? Number(cheapest.price) : null;
   const colorImages = product.colorImages as Record<string, string[]> | null;
   const useGroupPhoto = variants.length === product.variants.length && variants.length > 1 &&
@@ -936,7 +954,7 @@ function toProductSummary(product: ListingProduct, variants = product.variants) 
     } : null,
     colors: Array.from(new Set(variants.flatMap(v => v.color ? [v.color] : []))).slice(0, 5),
     coverImage: useGroupPhoto
-      ? pickCoverImage(product.images, colorImages)
-      : pickVariantImages(product.images, colorImages, cheapest)[0] ?? null,
+      ? pickCoverImage(withCatalogFallback(product.slug, product.images), colorImages)
+      : pickVariantImages(withCatalogFallback(product.slug, product.images), colorImages, cheapest)[0] ?? null,
   };
 }

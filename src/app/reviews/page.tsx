@@ -17,15 +17,14 @@ export default function ReviewsPage() {
     <>
       <PageHero title="Отзывы" />
       <div className="shop-wrap mb-10 sm:mb-14">
-        <div className="shop-panel flex flex-wrap items-center justify-between gap-5 p-5 sm:p-8">
-          <p className="max-w-[62ch] leading-relaxed">
-            Расскажите о покупке в «Айджой» на Яндекс Картах. Ваш отзыв поможет другим покупателям выбрать магазин.
-          </p>
-          <a href={YANDEX_REVIEWS_URL} target="_blank" rel="noopener noreferrer" className="shop-primary text-center">
+        <ExternalReviews url={YANDEX_WIDGET_URL} />
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+          <p className="leading-relaxed">Уже покупали у нас? Расскажите, как всё прошло.</p>
+          <a href={YANDEX_REVIEWS_URL} target="_blank" rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center font-semibold text-accent underline underline-offset-4 hover:decoration-2">
             Оставить отзыв на Яндекс Картах
           </a>
         </div>
-        <ExternalReviews url={YANDEX_WIDGET_URL} />
       </div>
     </>
   );

@@ -88,10 +88,12 @@ export function ProductOrder({ productSlug, productName, selected, onClose, show
 }) {
   const ask = selected.price == null || selected.price <= 0;
   const details = variantLabel(selected, productSlug);
-  const title = ask ? "Уточнить цену" : "Связаться с менеджером";
-  const question = ask
-    ? "Подскажите, пожалуйста, цену и наличие."
-    : "Подскажите, пожалуйста, как оформить заказ.";
+  const title = !selected.inStock ? "Уточнить поступление" : ask ? "Уточнить цену" : "Связаться с менеджером";
+  const question = !selected.inStock
+    ? "Подскажите, пожалуйста, ожидается ли поступление этой комплектации?"
+    : ask
+      ? "Подскажите, пожалуйста, цену и наличие."
+      : "Подскажите, пожалуйста, как оформить заказ.";
   const message = ["Здравствуйте!", productName, details, question].join("\n");
 
   return (
@@ -104,9 +106,11 @@ export function ProductOrder({ productSlug, productName, selected, onClose, show
         {showProductLink && <Link href={`/product/${productSlug}?variant=${encodeURIComponent(selected.id)}`}>Выбрать другой вариант</Link>}
       </div>
       <p className="mb-4 text-sm leading-relaxed">
-        {ask
-          ? "Уточните цену и наличие в Telegram или по телефону. Назовите менеджеру выбранную комплектацию."
-          : "Напишите в Telegram или позвоните. Менеджер подтвердит наличие, цену и способ получения."}
+        {!selected.inStock
+          ? "Спросите в Telegram или по телефону, когда эта комплектация может появиться в продаже."
+          : ask
+            ? "Уточните цену и наличие в Telegram или по телефону. Назовите менеджеру выбранную комплектацию."
+            : "Напишите в Telegram или позвоните. Менеджер подтвердит наличие, цену и способ получения."}
       </p>
       <OrderContacts key={selected.id} message={message} label="Скопировать комплектацию" />
     </ProductDialog>

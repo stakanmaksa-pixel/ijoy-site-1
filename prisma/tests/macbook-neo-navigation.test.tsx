@@ -60,5 +60,12 @@ test("Neo links from duplicate offers resolve to the displayed configuration and
     if (original.price !== null) assert.equal(target.price, original.price);
   }
   const html = renderToStaticMarkup(<VariantGrid slug={model.slug} variants={grid.variants} imageByVariant={{}} />);
-  assert(html.includes("A18 Pro") && html.includes("Уточняйте у менеджера"));
+  assert(html.includes("A18 Pro") && html.includes("Цена по запросу"));
+  for (const offer of grid.variants) {
+    assert(html.includes("/product/macbook-neo-13?variant=" + encodeURIComponent(offer.id)));
+  }
+  const unavailable = renderToStaticMarkup(<VariantGrid slug={model.slug}
+    variants={[{ ...grid.variants[0], price: null, inStock: false }]} imageByVariant={{}} />);
+  assert(unavailable.includes("Нет в наличии"));
+  assert(!unavailable.includes("Цена по запросу"));
 });
