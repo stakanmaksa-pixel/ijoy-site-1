@@ -1,0 +1,61 @@
+.links, .nav, .tabs, .fields, .note, .offers a, .color, .bar {display:flex;align-items:center}
+.links, .nav, .tabs, .fields, .note {gap:10px;flex-wrap:wrap}
+.links {margin:0 0 16px}
+.brands {display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+.brands a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:.92rem;padding:6px 8px;border-bottom:2px solid transparent}
+.brands [aria-current],.brands a:hover{color:var(--lime);border-color:var(--lime)}
+@media(max-width:640px){.brands{max-width:100%;gap:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}.brands a{flex:none;padding-inline:4px}.brands [aria-current]{order:-1}}
+.links a, .tabs a, .tabs button {border:1px solid var(--line);border-radius:24px;padding:10px 16px;font-size:.88rem;min-height:44px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+.links a::after {content:"↗";color:var(--lime)}
+.tabs [aria-current],.tabs [aria-pressed=true],.tabs a:hover,.links a:hover,.tabs button:hover {background:var(--lime);color:var(--page);border-color:transparent}
+.links a:hover::after {color:inherit}
+.wrap {padding-block:14px 60px}
+.nav {font-size:.875rem;gap:18px;margin-bottom:12px}
+.nav a {display:flex;align-items:center;min-height:44px;color:var(--lavender)}
+.nav a:hover {color:var(--lime)}
+.wrap h1 {font:560 clamp(24px,3.8vw,48px)/1.16 var(--font-heading),sans-serif;letter-spacing:-.04em;text-wrap:balance}
+.lead,.note,.help {font-size:clamp(.875rem,1.3vw,1.04rem);max-width:70ch;line-height:1.55;margin-top:12px}
+.note {color:var(--lime);max-width:none;margin-bottom:22px}
+.guide {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0 0;padding:0}
+.guide div,.model {background:var(--lavender);color:var(--page);padding:20px 22px;border-radius:20px}
+.guide dt,.model h2 {font:550 1.07rem/1.35 var(--font-heading),sans-serif;letter-spacing:-.025em}
+.guide dd {font-size:.93rem;line-height:1.45;margin:8px 0 0}
+.fields {justify-content:space-between;margin:18px 0 12px}
+.fields select,.fields input {border:1px solid var(--line); border-radius:14px;min-height:46px;padding:8px 14px;background:var(--surface);max-width:100%;font-size:1rem}
+.fields input {min-width:0;width:min(330px,100%)}
+.bar {margin:18px 0 12px;justify-content:space-between;color:var(--lavender);font-size:.86rem}
+.bar button {text-decoration:underline;text-underline-offset:4px;min-height:44px}
+.offers {padding:0;list-style:none;border-top:1px solid var(--line)}
+.offers li {display:grid;align-items:center;grid-template-columns:1.45fr 1.2fr 1fr 1fr auto;gap:12px;border-bottom:1px solid var(--line);padding:16px 0;font-size:.92rem}
+.offers strong {font-weight:650;font-size:1rem}
+.offers small {color:var(--lavender);display:block;font-size:.84rem;margin-top:3px}
+.offers b {color:var(--lime);font-weight:600;font-size:.88rem}
+.offers a {font-size:.88rem;justify-content:center;min-height:44px;border-radius:12px;color:var(--page);background:var(--lime);padding:10px 14px;font-weight:650}
+.offers a:hover {background:var(--accent-hover)}
+.grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(345px,100%),1fr));gap:16px;margin-top:18px;align-items:start}
+.model h2 {padding-bottom:14px;text-wrap:balance}
+.color {gap:9px;min-height:52px;padding-block:6px;border-top:1px solid var(--card-line);font-size:.86rem;font-weight:550;overflow-wrap:anywhere}
+.color i {width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px #241c4038;flex:none}
+.color span {margin-left:auto;text-align:right;font-size:.81rem;font-weight:650}
+.color:hover span,.color:focus-visible span {text-decoration:underline;text-underline-offset:4px}
+.model a:focus-visible {outline-color:var(--page)}
+@media(max-width:850px){
+.guide{grid-template-columns:1fr;gap:6px}
+.guide div{padding:10px 14px;display:grid;grid-template-columns:100px auto;align-items:center;gap:8px;border-radius:12px}
+.guide dt{font-size:.85rem}
+.guide dd{font-size:.84rem;margin:0}
+.offers li{grid-template-columns:1fr 1fr;gap:8px 14px}
+.offers li>:nth-child(2),.offers b{text-align:right}
+.offers a{grid-column:1/-1}
+.fields select,.fields input{width:100%}
+}
+@media(max-width:520px){
+.links,.tabs,.nav{gap:6px}
+.tabs a,.tabs button,.links a{font-size:.8rem;padding:8px 11px}
+.nav{justify-content:space-between;font-size:.8rem}
+.model{padding:16px}
+.guide div{grid-template-columns:85px auto}
+.guide dt{font-size:.79rem}
+.note{font-size:.82rem}
+.offers li,.offers strong{font-size:.88rem}
+}

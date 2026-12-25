@@ -6,6 +6,7 @@ import { CatalogAutoForm } from "@/components/CatalogAutoForm";
 import { getCategoriesWithCounts, getCatalogResults } from "@/lib/catalog";
 import { byPrice, catalogHref, readCatalogQuery } from "@/lib/catalogFiltering";
 import styles from "./catalog.module.css";
+import collection from "./collections.module.css";
 
 export const metadata: Metadata = { title: "Каталог" };
 
@@ -28,6 +29,33 @@ export default async function CatalogPage({ searchParams }: PageProps<"/catalog"
   const request = catalogHref(filters, sort, currentPage);
   const reset = catalogHref({ categorySlug: category?.slug });
   const showCategories = request === "/catalog";
+  const special = /cpo|repack|as[ -]?is|обменн|восстановл/i.test(search ?? "");
+  const phone = category?.slug === "telefony" || /iphone|айфон/i.test(search ?? "");
+  const apple = /mac|макбук|imac|аймак|airpod|ipad|айпад|watch|apple|homepod|homeview|airtag|magic mouse|magic keyboard|pencil/i.test(search ?? "");
+  const topic = [search, category?.name, ...(filters.brand ?? [])].join(" ");
+  const otherGroup = /pixel|пиксель/i.test(topic) ? "Pixel"
+    : /(samsung|huawei).*watch/i.test(topic) ? "Часы"
+    : /huawei|хуавей/i.test(topic) ? "Huawei"
+    : /honor|хонор/i.test(topic) ? "HONOR"
+    : /oneplus/i.test(topic) ? "OnePlus"
+    : /xperia/i.test(topic) ? "Sony"
+    : /marshall|маршал/i.test(topic) ? "Аудио"
+    : /gopro|insta360|dji|canon/i.test(topic) ? "Камеры"
+    : /dualsense|геймпад/i.test(topic) ? "Геймпады"
+    : /playstation|nintendo|xbox|steam deck|игровые приставки/i.test(topic) ? "Консоли"
+    : /ray.ban|quest|очки/i.test(topic) ? "VR и очки"
+    : /xiaomi|сяоми|poco|redmi/i.test(topic) ? "Xiaomi и POCO"
+    : /instax|fujifilm|инстакс/i.test(topic) ? "Instax"
+    : /yandex|яндекс|станци|колонк/i.test(topic) ? "Яндекс"
+    : /dyson|дайсон/i.test(topic) ? "Dyson"
+    : /msi|geforce/i.test(topic) ? "MSI"
+    : /samsung|самсунг|galaxy|s26|fold8/i.test(topic) ? "Samsung" : "";
+  const appleGroup = /mac|макбук|аймак/i.test(search ?? "") || category?.slug === "noutbuki" ? "Mac"
+    : /ipad|айпад/i.test(search ?? "") || category?.slug === "planshety" ? "iPad"
+    : /watch/i.test(search ?? "") || category?.slug === "chasy" ? "Watch"
+    : /airpod/i.test(search ?? "") || category?.slug === "naushniki" ? "AirPods"
+    : /homepod|homeview|apple tv/i.test(search ?? "") ? "Дом"
+    : /airtag|magic mouse|magic keyboard|pencil/i.test(search ?? "") || category?.slug === "aksessuary" ? "Аксессуары" : "iPhone";
 
   return (
     <div className={`shop-wrap ${styles.page}`}>
@@ -53,6 +81,16 @@ export default async function CatalogPage({ searchParams }: PageProps<"/catalog"
           {category && search && <><span aria-hidden="true">/</span><Link href={reset}>{category.name}</Link></>}
         </nav>
       )}
+      {(showCategories || phone || special || apple || otherGroup || appleGroup !== "iPhone" || filters.brand?.includes("Apple")) &&
+        <nav className={collection.links} aria-label="Подборки каталога">
+          {(!otherGroup || apple) &&
+          <Link prefetch={false} href={"/catalog/apple?group=" + encodeURIComponent(appleGroup)}>Все цвета Apple</Link>
+          }
+          {(showCategories || phone || otherGroup || category?.slug === "planshety") &&
+            <Link prefetch={false} href={"/catalog/colors?group=" + encodeURIComponent(otherGroup || "Samsung")}>{otherGroup ? "Модели и цвета · " + otherGroup : "Цвета других брендов"}</Link>}
+          {(showCategories || phone || special) &&
+            <Link prefetch={false} href="/catalog/iphone-special">iPhone CPO, REPACK и ASIS</Link>}
+        </nav>}
       <CatalogAutoForm key={request} heading={heading} count={products.length}
         filters={filters} sort={sort} index={index}>
         {products.length ? (
@@ -60,6 +98,19 @@ export default async function CatalogPage({ searchParams }: PageProps<"/catalog"
             {products.slice((currentPage - 1) * pageSize, currentPage * pageSize).map(product => (
               <ProductCard key={product.id} {...product} singleResult={products.length === 1} />
             ))}
+          </div>
+        ) : special ? (
+          <div className={styles.empty}>
+            <h2>Восстановленные и обменные iPhone</h2>
+            <Link href="/catalog/iphone-special">Выбрать модель и состояние</Link>
+          </div>
+        ) : (apple || otherGroup) && search ? (
+          <div className={styles.empty}>
+            <h2>Готовых предложений пока нет</h2>
+            <p>Проверьте другие цвета или уточните поставку у менеджера.</p>
+            <Link href={otherGroup ? "/catalog/colors?group=" + encodeURIComponent(otherGroup) : "/catalog/apple?group=" + encodeURIComponent(appleGroup)}>Посмотреть модели и цвета</Link>
+            {suggestedSearch && <Link href={catalogHref({ ...filters, search: suggestedSearch }, sort)}>Другие варианты {suggestedSearch}</Link>}
+            <Link href={reset}>Сбросить фильтры</Link>
           </div>
         ) : (
           <div className={styles.empty}>

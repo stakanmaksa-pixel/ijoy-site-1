@@ -420,6 +420,45 @@ const CATEGORY_ORDER: Record<string, readonly string[]> = {
   "portativnaya-akustika": MODEL_DISPLAY_ORDER.portableAudio,
 };
 
+// Ограничение касается только витрины. Чтобы вернуть все объёмы памяти,
+// достаточно убрать строку модели. Цены, остатки и ID в БД сохраняются.
+const storefrontMemory = new Map<string, string>([
+  ["iphone-16-plus", "128GB"],
+]);
+
+function visibleMemory(slug: string, memory: string | null) {
+  const allowed = storefrontMemory.get(slug);
+  return !allowed || memory === allowed;
+}
+
+// Применяем до поиска, расчёта цены и выбора варианта по умолчанию.
+function storefrontProducts<T extends { slug: string; variants: { memory: string | null }[] }>(rows: T[]): T[] {
+  return rows.flatMap(product => {
+    if (!storefrontMemory.has(product.slug)) return [product];
+    const variants = product.variants.filter(v => visibleMemory(product.slug, v.memory));
+    return variants.length ? [{ ...product, variants }] : [];
+  });
+}
+
+// Меню и счётчики не загружают варианты. Исключаем модель, если в прайсе
+// не осталось ни одной комплектации разрешённого объёма.
+const publishedModels = {
+  status: "PUBLISHED",
+  AND: [...storefrontMemory].map(([slug, memory]) => ({
+    OR: [{ slug: { not: slug } }, { variants: { some: { memory } } }],
+  })),
+} satisfies Prisma.ProductWhereInput;
+
+function storefrontSpecs(product: { slug: string; specs: Prisma.JsonValue }) {
+  const specs = product.specs as Record<string, string> | null;
+  const memory = storefrontMemory.get(product.slug);
+  if (!memory) return specs;
+  const result = { ...specs };
+  if (result["Накопитель"]) result["Накопитель"] = memoryLabel(memory);
+  if (result["Память"] || !result["Накопитель"]) result["Память"] = memoryLabel(memory);
+  return result;
+}
+
 // Шапка отображается на каждой странице. Без кэша её запрос к БД выполнялся
 // при каждом открытии, хотя структура категорий меняется редко. Храним
 // дерево одну минуту: меню открывается быстрее, а после обновления прайса
@@ -429,7 +468,7 @@ export const getCatalogNavTree = unstable_cache(async (): Promise<CatalogNavNode
     orderBy: { sortOrder: "asc" },
     include: {
       products: {
-        where: { status: "PUBLISHED" },
+        where: publishedModels,
         select: { name: true, slug: true, brand: true },
         orderBy: { name: "asc" },
       },
@@ -525,7 +564,7 @@ export async function getCategoriesWithCounts() {
     orderBy: { sortOrder: "asc" },
     include: {
       _count: {
-        select: { products: { where: { status: "PUBLISHED" } } },
+        select: { products: { where: publishedModels } },
       },
     },
   });
@@ -590,7 +629,7 @@ export async function getCatalogResults(filters: CatalogFilters, withIndex = tru
   if (!withIndex && filters.brand?.length) where.brand = { in: filters.brand };
   const search = catalogSearch(filters.search);
   const rows = await prisma.product.findMany({ where, select: listingSelect, orderBy: { createdAt: "desc" } });
-  const candidates = rows.map(product => ({
+  const candidates = storefrontProducts(rows).map(product => ({
     product, query: search?.(product),
     order: rankInList(resolveOrderList(product.category.slug, product.brand, product.name), product.name),
   }));
@@ -647,7 +686,7 @@ export async function getCatalogFilterOptions(filters: Pick<CatalogFilters, "cat
   if (filters.brand?.length) where.brand = { in: filters.brand };
   if (filters.productSlug?.length) where.slug = { in: filters.productSlug };
 
-  const products = await prisma.product.findMany({
+  const rows = await prisma.product.findMany({
     where,
     select: {
       name: true,
@@ -657,6 +696,7 @@ export async function getCatalogFilterOptions(filters: Pick<CatalogFilters, "cat
     orderBy: { name: "asc" },
   });
 
+  const products = storefrontProducts(rows);
   const unique = (values: (string | null)[]) => [...new Set(values.filter((value): value is string => Boolean(value)))];
   const memory = unique(products.flatMap((product) => product.variants.map((variant) => variant.memory))).sort((a, b) => {
     const number = (value: string) => {
@@ -677,7 +717,7 @@ export async function getCatalogFilterOptions(filters: Pick<CatalogFilters, "cat
 
 export async function getDistinctBrands(categorySlug?: string) {
   const where: Prisma.ProductWhereInput = {
-    status: "PUBLISHED",
+    ...publishedModels,
     brand: { not: null },
   };
   if (categorySlug) where.category = { slug: categorySlug };
@@ -696,6 +736,7 @@ export async function getPublishedOffer(
   slug: string,
   configuration: { memory: string; color: string; region: string },
 ) {
+  if (!visibleMemory(slug, configuration.memory)) return null;
   const product = await prisma.product.findUnique({
     where: { slug, status: "PUBLISHED" },
     select: {
@@ -721,6 +762,7 @@ export async function getPublishedOffer(
 
 // The home banner only needs prices and links for the photographed colors.
 export async function getFeaturedOffers(slug: string, memory: string, region: string, colors: string[]) {
+  if (!visibleMemory(slug, memory)) return null;
   const product = await prisma.product.findUnique({
     where: { slug, status: "PUBLISHED" },
     select: {
@@ -741,7 +783,7 @@ export async function getFeaturedOffers(slug: string, memory: string, region: st
 }
 
 export async function getProductBySlug(slug: string) {
-  const product = await prisma.product.findUnique({
+  const row = await prisma.product.findUnique({
     where: { slug },
     include: {
       category: true,
@@ -751,9 +793,9 @@ export async function getProductBySlug(slug: string) {
     },
   });
 
-  if (!product || product.status !== "PUBLISHED") {
-    return null;
-  }
+  if (!row || row.status !== "PUBLISHED") return null;
+  const [product] = storefrontProducts([row]);
+  if (!product) return null;
 
   const presentation = presentedOffers(product);
 
@@ -765,7 +807,7 @@ export async function getProductBySlug(slug: string) {
     // Характеристики/особенности/сравнение с предыдущим поколением —
     // пока заполнены точечно (пилот iPhone 17 Pro Max, см. prisma/seed.ts),
     // у остальных товаров эти поля пустые и блок на странице не показывается.
-    specs: (product.specs as Record<string, string> | null) ?? null,
+    specs: storefrontSpecs(product),
     highlights: product.highlights,
     previousGenLabel: product.previousGenLabel,
     previousGenHighlights: product.previousGenHighlights,
@@ -790,7 +832,7 @@ export type CompareModel = {
 // лишь выбранным моделям. Сравнение доступно из карточек всех категорий.
 export async function getCompareChoices() {
   const choices = await prisma.product.findMany({
-    where: { status: "PUBLISHED" },
+    where: publishedModels,
     select: { name: true, slug: true, brand: true },
     orderBy: { name: "asc" },
   });
@@ -814,7 +856,7 @@ export async function getDeviceCompareLineup(slugs?: string[]): Promise<CompareM
     },
   });
 
-  const sorted = [...products].sort((a, b) => {
+  const sorted = storefrontProducts(products).sort((a, b) => {
     if (slugs) return slugs.indexOf(a.slug) - slugs.indexOf(b.slug);
     const familyA = /^iphone/i.test(a.name) ? 0 : 1;
     const familyB = /^iphone/i.test(b.name) ? 0 : 1;
@@ -839,7 +881,7 @@ export async function getDeviceCompareLineup(slugs?: string[]): Promise<CompareM
     // подтверждённые варианты, не принимая размер ремешка или корпуса за память.
     const sizes = [...new Set(offers.map((v) => memoryLabel(v.memory))
       .filter((size) => /^(?:\d+(?: ГБ)?\s*[/+]\s*)?\d+ (ГБ|ТБ)$/.test(size)))];
-    const specs = { ...(product.specs as Record<string, string> | null) };
+    const specs = { ...storefrontSpecs(product) };
     if (!specs["Память"] && !specs["Накопитель"] && sizes.length) specs["Память"] = sizes.join(", ");
     if (!specs["Цвета"] && colors.length) specs["Цвета"] = colors.join(", ");
 
@@ -871,7 +913,7 @@ export async function getProductsBySlugs(slugs: string[]) {
     select: listingSelect,
   });
 
-  const bySlug = new Map(products.map((p) => [p.slug, toProductSummary(p)]));
+  const bySlug = new Map(storefrontProducts(products).map((p) => [p.slug, toProductSummary(p)]));
   // Сохраняем порядок, в котором слаги пришли (порядок добавления в избранное).
   return slugs
     .map((slug) => bySlug.get(slug))
@@ -891,7 +933,7 @@ export async function getFavoriteVariants(variantIds: string[]) {
 
   const byId = new Map(
     variants
-      .filter((v) => v.product.status === "PUBLISHED")
+      .filter((v) => v.product.status === "PUBLISHED" && visibleMemory(v.product.slug, v.memory))
       .map((v) => [
         v.id,
         {

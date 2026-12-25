@@ -679,22 +679,37 @@ export function inactivePreferenceKey(line: ParsedPriceLine): string | null {
   return [model, line.parsedMemory, line.parsedColor, sim].map((part) => part.toLowerCase()).join("|");
 }
 
+// These prices belong to a different condition and must never lower a new device's price.
+export function separateOffer(value: string) {
+  return /(?:^|[^\p{L}\d])(?:cpo|сро|re[\s-]?pack|репак|as[\s-]?is|demo|демо|восстановлен\p{L}*|обменн\p{L}*|царапан\p{L}*|вскрыт\p{L}*|актив\p{L}*|предактив\p{L}*)(?=$|[^\p{L}\d])|\b2\s*sim\s*\+\s*esim\b/iu.test(value);
+}
+
 export function parsePriceLine(line: string): ParsedPriceLine {
   return parsedFields(line);
 }
 
 export function parsePriceListText(text: string): ParsedPriceLine[] {
   const result: ParsedPriceLine[] = [];
+  let conditionBlock = false;
   let header: HeaderContext = { model: null, sim: null, country: null, nonActive: false };
   for (const original of text.split(/\r?\n/u)) {
     const line = stripMarkup(original);
     if (!line) continue;
     if (line === "[[PRICE_SOURCE_BOUNDARY]]") {
+      conditionBlock = false;
       header = { model: null, sim: null, country: null, nonActive: false };
       continue;
     }
     // Condition-marked offers are explicitly excluded; known model families
     // such as Watch S10, Mac Studio, Garmin and Yandex remain importable.
+    if (separateOffer(line)) {
+      const notice = /^(?:(?:в )?прайсе появились|(?:cpo|сро|cpo repack|asis)\s+[—–-]\s+(?:восстановленные|обменные))/iu.test(line.replace(/^[•*\s]+/u, ""));
+      if (!notice && !/\d+[.\s]?\d{3}\s*(?:₽|руб)?/iu.test(line) && /(?:cpo|сро|re[\s-]?pack|as[\s-]?is|demo|демо)/iu.test(line)) conditionBlock = true;
+      header = { model: null, sim: null, country: null, nonActive: false };
+      continue;
+    }
+    if (conditionBlock && /^(?:новые(?: iPhone)?|new(?: iPhone)?)$/iu.test(line)) conditionBlock = false;
+    if (conditionBlock) continue;
     if (IGNORE_PRICE_LINE_RE.test(line) || BULK_PRICE_LINE_RE.test(line)) continue;
     const parsed = parsedFields(line, header);
     if (parsed.parsedPrice === null) {

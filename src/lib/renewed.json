@@ -1,0 +1,423 @@
+[
+  {
+    "condition": "CPO",
+    "model": "iPhone 13",
+    "memory": "128GB",
+    "color": "Midnight",
+    "markets": [
+      "JP"
+    ],
+    "sim": null,
+    "price": 44200
+  },
+  {
+    "condition": "CPO REPACK",
+    "model": "iPhone 13",
+    "memory": "512GB",
+    "color": "Midnight",
+    "markets": [
+      "AE"
+    ],
+    "sim": null,
+    "price": 49500
+  },
+  {
+    "condition": "CPO",
+    "model": "iPhone 14 Plus",
+    "memory": "128GB",
+    "color": "Midnight",
+    "markets": [
+      "US"
+    ],
+    "sim": null,
+    "price": 46200
+  },
+  {
+    "condition": "CPO",
+    "model": "iPhone 14 Plus",
+    "memory": "128GB",
+    "color": "Yellow",
+    "markets": [
+      "US"
+    ],
+    "sim": null,
+    "price": 44600
+  },
+  {
+    "condition": "CPO",
+    "model": "iPhone 16 Pro",
+    "memory": "128GB",
+    "color": "Black Titanium",
+    "markets": [
+      "US"
+    ],
+    "sim": null,
+    "price": 74900
+  },
+  {
+    "condition": "CPO REPACK",
+    "model": "iPhone 16 Pro",
+    "memory": "128GB",
+    "color": "Black Titanium",
+    "markets": [
+      "US"
+    ],
+    "sim": null,
+    "price": 76400
+  },
+  {
+    "condition": "CPO",
+    "model": "iPhone 16 Pro",
+    "memory": "128GB",
+    "color": "White Titanium",
+    "markets": [
+      "US"
+    ],
+    "sim": null,
+    "price": 74900
+  },
+  {
+    "condition": "CPO REPACK",
+    "model": "iPhone 16 Pro",
+    "memory": "128GB",
+    "color": "White Titanium",
+    "markets": [
+      "US"
+    ],
+    "sim": null,
+    "price": 76400
+  },
+  {
+    "condition": "CPO",
+    "model": "iPhone 16 Pro",
+    "memory": "128GB",
+    "color": "Natural Titanium",
+    "markets": [
+      "US"
+    ],
+    "sim": null,
+    "price": 74900
+  },
+  {
+    "condition": "CPO REPACK",
+    "model": "iPhone 16 Pro",
+    "memory": "128GB",
+    "color": "Natural Titanium",
+    "markets": [
+      "US"
+    ],
+    "sim": null,
+    "price": 76400
+  },
+  {
+    "condition": "CPO",
+    "model": "iPhone 16 Pro",
+    "memory": "128GB",
+    "color": "Desert Titanium",
+    "markets": [
+      "US"
+    ],
+    "sim": null,
+    "price": 74900
+  },
+  {
+    "condition": "CPO REPACK",
+    "model": "iPhone 16 Pro",
+    "memory": "128GB",
+    "color": "Desert Titanium",
+    "markets": [
+      "US"
+    ],
+    "sim": null,
+    "price": 76400
+  },
+  {
+    "condition": "CPO REPACK",
+    "model": "iPhone 16 Pro",
+    "memory": "256GB",
+    "color": "Black Titanium",
+    "markets": [
+      "US"
+    ],
+    "sim": null,
+    "price": 81400
+  },
+  {
+    "condition": "CPO REPACK",
+    "model": "iPhone 16 Pro Max",
+    "memory": "256GB",
+    "color": "Black Titanium",
+    "markets": [
+      "HK"
+    ],
+    "sim": "2 SIM",
+    "price": 87400
+  },
+  {
+    "condition": "CPO REPACK",
+    "model": "iPhone 16 Pro Max",
+    "memory": "256GB",
+    "color": "White Titanium",
+    "markets": [
+      "HK"
+    ],
+    "sim": "2 SIM",
+    "price": 87400
+  },
+  {
+    "condition": "ASIS",
+    "model": "iPhone 16 Pro Max",
+    "memory": "512GB",
+    "color": "Black Titanium",
+    "markets": [
+      "US"
+    ],
+    "sim": null,
+    "price": 86400
+  },
+  {
+    "condition": "ASIS",
+    "model": "iPhone 16 Pro Max",
+    "memory": "512GB",
+    "color": "Black Titanium",
+    "markets": [
+      "HK"
+    ],
+    "sim": "2 SIM",
+    "price": 91400
+  },
+  {
+    "condition": "ASIS",
+    "model": "iPhone 16 Pro Max",
+    "memory": "512GB",
+    "color": "White Titanium",
+    "markets": [
+      "EU"
+    ],
+    "sim": "SIM+eSIM",
+    "price": 93400
+  },
+  {
+    "condition": "ASIS",
+    "model": "iPhone 16 Pro Max",
+    "memory": "512GB",
+    "color": "White Titanium",
+    "markets": [
+      "HK"
+    ],
+    "sim": "2 SIM",
+    "price": 91500
+  },
+  {
+    "condition": "ASIS",
+    "model": "iPhone 16 Pro Max",
+    "memory": "512GB",
+    "color": "Natural Titanium",
+    "markets": [
+      "US"
+    ],
+    "sim": null,
+    "price": 86900
+  },
+  {
+    "condition": "ASIS",
+    "model": "iPhone 16 Pro Max",
+    "memory": "512GB",
+    "color": "Natural Titanium",
+    "markets": [
+      "HK"
+    ],
+    "sim": "2 SIM",
+    "price": 91500
+  },
+  {
+    "condition": "ASIS",
+    "model": "iPhone 16 Pro Max",
+    "memory": "512GB",
+    "color": "Desert Titanium",
+    "markets": [
+      "EU"
+    ],
+    "sim": "SIM+eSIM",
+    "price": 93000
+  },
+  {
+    "condition": "ASIS",
+    "model": "iPhone 16 Pro Max",
+    "memory": "1TB",
+    "color": "Desert Titanium",
+    "markets": [
+      "HK"
+    ],
+    "sim": "2 SIM",
+    "price": 105400
+  },
+  {
+    "condition": "ASIS",
+    "model": "iPhone Air",
+    "memory": "1TB",
+    "color": "White",
+    "markets": [
+      "JP"
+    ],
+    "sim": "eSIM",
+    "price": 86400
+  },
+  {
+    "condition": "ASIS",
+    "model": "iPhone Air",
+    "memory": "1TB",
+    "color": "Blue",
+    "markets": [
+      "JP"
+    ],
+    "sim": "eSIM",
+    "price": 84200
+  },
+  {
+    "condition": "ASIS",
+    "model": "iPhone Air",
+    "memory": "1TB",
+    "color": "Gold",
+    "markets": [
+      "JP"
+    ],
+    "sim": "eSIM",
+    "price": 84900
+  },
+  {
+    "condition": "ASIS",
+    "model": "iPhone 17",
+    "memory": "256GB",
+    "color": "Mist Blue",
+    "markets": [
+      "US"
+    ],
+    "sim": "eSIM",
+    "price": 70900
+  },
+  {
+    "condition": "ASIS",
+    "model": "iPhone 17",
+    "memory": "256GB",
+    "color": "Lavender",
+    "markets": [
+      "US"
+    ],
+    "sim": "eSIM",
+    "price": 70900
+  },
+  {
+    "condition": "ASIS",
+    "model": "iPhone 17",
+    "memory": "256GB",
+    "color": "Sage",
+    "markets": [
+      "US"
+    ],
+    "sim": "eSIM",
+    "price": 70900
+  },
+  {
+    "condition": "ASIS",
+    "model": "iPhone 17",
+    "memory": "512GB",
+    "color": "Mist Blue",
+    "markets": [
+      "US"
+    ],
+    "sim": "eSIM",
+    "price": 77400
+  },
+  {
+    "condition": "ASIS",
+    "model": "iPhone 17",
+    "memory": "512GB",
+    "color": "Lavender",
+    "markets": [
+      "US"
+    ],
+    "sim": "eSIM",
+    "price": 77400
+  },
+  {
+    "condition": "ASIS",
+    "model": "iPhone 17",
+    "memory": "512GB",
+    "color": "Sage",
+    "markets": [
+      "US"
+    ],
+    "sim": "eSIM",
+    "price": 77400
+  },
+  {
+    "condition": "ASIS",
+    "model": "iPhone 17 Pro",
+    "memory": "512GB",
+    "color": "Deep Blue",
+    "markets": [
+      "AU",
+      "HK"
+    ],
+    "sim": "SIM+eSIM",
+    "price": 104900
+  },
+  {
+    "condition": "ASIS",
+    "model": "iPhone 17 Pro",
+    "memory": "512GB",
+    "color": "Cosmic Orange",
+    "markets": [
+      "US"
+    ],
+    "sim": "eSIM",
+    "price": 98000
+  },
+  {
+    "condition": "ASIS",
+    "model": "iPhone 17 Pro",
+    "memory": "512GB",
+    "color": "Cosmic Orange",
+    "markets": [
+      "AU",
+      "HK"
+    ],
+    "sim": "SIM+eSIM",
+    "price": 104900
+  },
+  {
+    "condition": "ASIS",
+    "model": "iPhone 17 Pro",
+    "memory": "1TB",
+    "color": "Deep Blue",
+    "markets": [
+      "JP",
+      "US"
+    ],
+    "sim": "eSIM",
+    "price": 106400
+  },
+  {
+    "condition": "ASIS",
+    "model": "iPhone 17 Pro",
+    "memory": "1TB",
+    "color": "Cosmic Orange",
+    "markets": [
+      "JP"
+    ],
+    "sim": "eSIM",
+    "price": 105400
+  },
+  {
+    "condition": "ASIS",
+    "model": "iPhone 17 Pro Max",
+    "memory": "1TB",
+    "color": "Cosmic Orange",
+    "markets": [
+      "US"
+    ],
+    "sim": "eSIM",
+    "price": 120400
+  }
+]

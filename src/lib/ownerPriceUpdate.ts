@@ -6,6 +6,7 @@ import {
   normalizedIphoneSim,
   normalizedMemory,
   parsePriceLine,
+  separateOffer,
   type ParsedPriceLine,
   type SupplierVariantCandidate,
 } from "./priceImport";
@@ -162,6 +163,7 @@ export function planOwnerPriceUpdate(lines: ParsedPriceLine[], candidates: Catal
   const decisions: PriceDecision[] = [];
   const changesById = new Map<string, PriceChange>();
   for (const line of lines) {
+    if (separateOffer(line.rawLine)) continue;
     const scope = rules ? rules.category(line) : ownerPriceCategory(line);
     if (!scope) continue;
     let variantId: string | null = null;

@@ -1,4 +1,4 @@
-import { isPriceOnRequest } from "./priceImport";
+import { isPriceOnRequest, separateOffer } from "./priceImport";
 
 type MatchedLine = {
   id: string;
@@ -21,7 +21,7 @@ export function planMatchedPriceUpdates(lines: MatchedLine[]) {
   const byVariant = new Map<string, VariantPriceUpdate>();
 
   for (const line of lines) {
-    if (!line.matchedVariantId) continue;
+    if (!line.matchedVariantId || separateOffer(line.rawLine)) continue;
     const onRequest = isPriceOnRequest(line.rawLine);
     if (!onRequest && line.parsedPrice === null) continue;
     const price = onRequest ? null : Number(line.parsedPrice);

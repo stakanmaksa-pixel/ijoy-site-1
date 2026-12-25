@@ -1,0 +1,3372 @@
+[
+  {
+    "model": "Samsung Galaxy S26",
+    "group": "Samsung",
+    "slug": "samsung-galaxy-s26",
+    "colors": [
+      {
+        "name": "Cobalt Violet",
+        "match": "Cobalt Violet"
+      },
+      {
+        "name": "White",
+        "match": "White"
+      },
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Sky Blue",
+        "match": "Sky Blue"
+      },
+      {
+        "name": "Pink Gold",
+        "match": "Pink Gold"
+      },
+      {
+        "name": "Silver Shadow",
+        "match": "Silver Shadow"
+      }
+    ]
+  },
+  {
+    "model": "Samsung Galaxy S26+",
+    "group": "Samsung",
+    "slug": "samsung-galaxy-s26-plus",
+    "colors": [
+      {
+        "name": "Cobalt Violet",
+        "match": "Cobalt Violet"
+      },
+      {
+        "name": "White",
+        "match": "White"
+      },
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Sky Blue",
+        "match": "Sky Blue"
+      },
+      {
+        "name": "Pink Gold",
+        "match": "Pink Gold"
+      },
+      {
+        "name": "Silver Shadow",
+        "match": "Silver Shadow"
+      }
+    ]
+  },
+  {
+    "model": "Samsung Galaxy S26 Ultra",
+    "group": "Samsung",
+    "slug": "samsung-galaxy-s26-ultra",
+    "colors": [
+      {
+        "name": "Cobalt Violet",
+        "match": "Cobalt Violet"
+      },
+      {
+        "name": "White",
+        "match": "White"
+      },
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Sky Blue",
+        "match": "Light Blue"
+      },
+      {
+        "name": "Pink Gold",
+        "match": "Pink Gold"
+      },
+      {
+        "name": "Silver Shadow",
+        "match": "Silver Shadow"
+      }
+    ]
+  },
+  {
+    "model": "Samsung Galaxy S26 FE",
+    "group": "Samsung",
+    "slug": "samsung-galaxy-s26-fe",
+    "colors": [
+      {
+        "name": "Blueberry",
+        "match": "Blueberry"
+      },
+      {
+        "name": "Graphite",
+        "match": "Graphite"
+      },
+      {
+        "name": "Pistachio",
+        "match": "Pistachio"
+      }
+    ]
+  },
+  {
+    "model": "Samsung Galaxy Z Fold8 Ultra",
+    "group": "Samsung",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Graphite",
+        "match": "Graphite"
+      },
+      {
+        "name": "Cream",
+        "match": "Cream"
+      },
+      {
+        "name": "Violet Shadow",
+        "match": "Violet Shadow"
+      },
+      {
+        "name": "Green Shadow",
+        "match": "Green Shadow"
+      }
+    ]
+  },
+  {
+    "model": "Samsung Galaxy Z Fold8",
+    "group": "Samsung",
+    "slug": "samsung-galaxy-z-fold8",
+    "colors": [
+      {
+        "name": "Graphite",
+        "match": "Graphite"
+      },
+      {
+        "name": "Cream",
+        "match": "Cream"
+      },
+      {
+        "name": "Lavender",
+        "match": "Lavender"
+      },
+      {
+        "name": "Pistachio",
+        "match": "Pistachio"
+      }
+    ]
+  },
+  {
+    "model": "Samsung Galaxy Z Flip8",
+    "group": "Samsung",
+    "slug": "samsung-galaxy-z-flip8",
+    "colors": [
+      {
+        "name": "Graphite",
+        "match": "Graphite"
+      },
+      {
+        "name": "Cream",
+        "match": "Cream"
+      },
+      {
+        "name": "Pink",
+        "match": "Pink"
+      },
+      {
+        "name": "Mint",
+        "match": "Mint"
+      }
+    ]
+  },
+  {
+    "model": "Samsung Galaxy Z TriFold",
+    "group": "Samsung",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Crafted Black",
+        "match": "Crafted Black"
+      }
+    ]
+  },
+  {
+    "model": "Samsung Galaxy A57 5G",
+    "group": "Samsung",
+    "slug": "samsung-galaxy-a57-5g",
+    "colors": [
+      {
+        "name": "Awesome Navy",
+        "match": "Awesome Navy"
+      },
+      {
+        "name": "Awesome Gray",
+        "match": "Awesome Gray"
+      },
+      {
+        "name": "Awesome Icyblue",
+        "match": "Awesome Icyblue"
+      },
+      {
+        "name": "Awesome Lilac",
+        "match": "Awesome Lilac"
+      }
+    ]
+  },
+  {
+    "model": "Samsung Galaxy A37 5G",
+    "group": "Samsung",
+    "slug": "samsung-galaxy-a37-5g",
+    "colors": [
+      {
+        "name": "Awesome Lavender",
+        "match": "Lavender"
+      },
+      {
+        "name": "Awesome Charcoal",
+        "match": "Awesome Charcoal"
+      },
+      {
+        "name": "Awesome Graygreen",
+        "match": "Awesome Greygreen"
+      },
+      {
+        "name": "Awesome White",
+        "match": "Awesome White"
+      }
+    ]
+  },
+  {
+    "model": "Samsung Galaxy A27 5G",
+    "group": "Samsung",
+    "slug": "samsung-galaxy-a27-5g",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Blue",
+        "match": "Blue"
+      },
+      {
+        "name": "Light Green",
+        "match": "Light Green"
+      },
+      {
+        "name": "Light Pink",
+        "match": "Light Pink"
+      }
+    ]
+  },
+  {
+    "model": "Samsung Galaxy A18 4G",
+    "group": "Samsung",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Silver",
+        "match": "Silver"
+      },
+      {
+        "name": "Light Blue",
+        "match": "Light Blue"
+      }
+    ]
+  },
+  {
+    "model": "Samsung Galaxy A08 4G",
+    "group": "Samsung",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Silver",
+        "match": "Silver"
+      },
+      {
+        "name": "Green",
+        "match": "Green"
+      },
+      {
+        "name": "Dark Blue",
+        "match": "Dark Blue"
+      }
+    ]
+  },
+  {
+    "model": "Samsung Galaxy Tab S12 Ultra",
+    "group": "Samsung",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Gray",
+        "match": "Gray"
+      },
+      {
+        "name": "Silver",
+        "match": "Silver"
+      }
+    ]
+  },
+  {
+    "model": "Samsung Galaxy Tab S12+",
+    "group": "Samsung",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Gray",
+        "match": "Gray"
+      },
+      {
+        "name": "Silver",
+        "match": "Silver"
+      }
+    ]
+  },
+  {
+    "model": "Samsung Galaxy Tab S10 FE",
+    "group": "Samsung",
+    "slug": "samsung-galaxy-tab-s10-fe",
+    "colors": [
+      {
+        "name": "Gray",
+        "match": "Gray"
+      },
+      {
+        "name": "Silver",
+        "match": "Silver"
+      },
+      {
+        "name": "Blue",
+        "match": "Blue"
+      }
+    ]
+  },
+  {
+    "model": "Samsung Galaxy Tab S10 FE+",
+    "group": "Samsung",
+    "slug": "samsung-galaxy-tab-s10-fe-plus",
+    "colors": [
+      {
+        "name": "Gray",
+        "match": "Gray"
+      },
+      {
+        "name": "Silver",
+        "match": "Silver"
+      },
+      {
+        "name": "Blue",
+        "match": "Blue"
+      }
+    ]
+  },
+  {
+    "model": "Samsung Galaxy Tab S10 Lite",
+    "group": "Samsung",
+    "slug": "samsung-galaxy-tab-s10-lite",
+    "colors": [
+      {
+        "name": "Gray",
+        "match": "Gray"
+      },
+      {
+        "name": "Silver",
+        "match": "Silver"
+      },
+      {
+        "name": "Coralred",
+        "match": "Coral Red"
+      }
+    ]
+  },
+  {
+    "model": "Samsung Galaxy Tab A11",
+    "group": "Samsung",
+    "slug": "samsung-galaxy-tab-a11",
+    "colors": [
+      {
+        "name": "Gray",
+        "match": "Gray"
+      },
+      {
+        "name": "Silver",
+        "match": "Silver"
+      }
+    ]
+  },
+  {
+    "model": "Samsung Galaxy Tab A11+",
+    "group": "Samsung",
+    "slug": "samsung-galaxy-tab-a11-plus",
+    "colors": [
+      {
+        "name": "Gray",
+        "match": "Gray"
+      },
+      {
+        "name": "Silver",
+        "match": "Silver"
+      }
+    ]
+  },
+  {
+    "model": "Samsung Galaxy A07 5G",
+    "group": "Samsung",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Light Violet",
+        "match": "Light Violet"
+      },
+      {
+        "name": "Light Green",
+        "match": "Light Green"
+      }
+    ]
+  },
+  {
+    "model": "Samsung Galaxy A17 5G",
+    "group": "Samsung",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Gray",
+        "match": "Gray"
+      },
+      {
+        "name": "Blue",
+        "match": "Blue"
+      }
+    ]
+  },
+  {
+    "model": "Google Pixel 11",
+    "group": "Pixel",
+    "slug": "google-pixel-11",
+    "colors": [
+      {
+        "name": "Pistachio",
+        "match": "Pistachio"
+      },
+      {
+        "name": "Hibiscus",
+        "match": "Hibiscus"
+      },
+      {
+        "name": "Frost",
+        "match": "Frost"
+      },
+      {
+        "name": "Obsidian",
+        "match": "Obsidian"
+      }
+    ]
+  },
+  {
+    "model": "Google Pixel 11 Pro",
+    "group": "Pixel",
+    "slug": "google-pixel-11-pro",
+    "colors": [
+      {
+        "name": "Canyon",
+        "match": "Canyon"
+      },
+      {
+        "name": "Fog",
+        "match": "Fog"
+      },
+      {
+        "name": "Olive",
+        "match": "Olive"
+      },
+      {
+        "name": "Obsidian",
+        "match": "Obsidian (matte)"
+      }
+    ]
+  },
+  {
+    "model": "Google Pixel 11 Pro XL",
+    "group": "Pixel",
+    "slug": "google-pixel-11-pro-xl",
+    "colors": [
+      {
+        "name": "Canyon",
+        "match": "Canyon"
+      },
+      {
+        "name": "Fog",
+        "match": "Fog"
+      },
+      {
+        "name": "Olive",
+        "match": "Olive"
+      },
+      {
+        "name": "Obsidian",
+        "match": "Obsidian (matte)"
+      }
+    ]
+  },
+  {
+    "model": "Google Pixel 11 Pro Fold",
+    "group": "Pixel",
+    "slug": "google-pixel-11-pro-fold",
+    "colors": [
+      {
+        "name": "Obsidian",
+        "match": "Obsidian"
+      },
+      {
+        "name": "Olive",
+        "match": "Olive"
+      }
+    ]
+  },
+  {
+    "model": "Google Pixel 10a",
+    "group": "Pixel",
+    "slug": "google-pixel-10a",
+    "colors": [
+      {
+        "name": "Lavender",
+        "match": "Lavender"
+      },
+      {
+        "name": "Berry",
+        "match": "Berry"
+      },
+      {
+        "name": "Fog",
+        "match": "Fog"
+      },
+      {
+        "name": "Obsidian",
+        "match": "Obsidian"
+      }
+    ]
+  },
+  {
+    "model": "Xiaomi 17 Ultra",
+    "group": "Xiaomi и POCO",
+    "slug": "xiaomi-17-ultra",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "White",
+        "match": "White"
+      },
+      {
+        "name": "Starlit Green",
+        "match": "Starlit Green"
+      }
+    ]
+  },
+  {
+    "model": "Xiaomi 17T Pro",
+    "group": "Xiaomi и POCO",
+    "slug": "xiaomi-17t-pro",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Deep Violet",
+        "match": "Deep Violet"
+      },
+      {
+        "name": "Deep Blue",
+        "match": "Deep Blue"
+      }
+    ]
+  },
+  {
+    "model": "Xiaomi 17",
+    "group": "Xiaomi и POCO",
+    "slug": "xiaomi-17",
+    "colors": [
+      {
+        "name": "Alpine Pink",
+        "match": "Alpine Pink"
+      },
+      {
+        "name": "Ice Blue",
+        "match": "Ice Blue"
+      },
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Venture Green",
+        "match": "Venture Green"
+      }
+    ]
+  },
+  {
+    "model": "Xiaomi 17T",
+    "group": "Xiaomi и POCO",
+    "slug": "xiaomi-17t",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Opal White",
+        "match": "Opal White"
+      },
+      {
+        "name": "Blue",
+        "match": "Blue"
+      },
+      {
+        "name": "Violet",
+        "match": "Violet"
+      }
+    ]
+  },
+  {
+    "model": "REDMI Note 15 Pro+ 5G",
+    "group": "Xiaomi и POCO",
+    "slug": "redmi-note-15-pro-plus-5g",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Glacier Blue",
+        "match": "Glacier Blue"
+      },
+      {
+        "name": "Mocha Brown",
+        "match": "Mocha Brown"
+      }
+    ]
+  },
+  {
+    "model": "REDMI Note 15 Pro 5G",
+    "group": "Xiaomi и POCO",
+    "slug": "redmi-note-15-pro-5g",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Glacier Blue",
+        "match": "Glacier Blue"
+      },
+      {
+        "name": "Titanium color",
+        "match": "Titanium Color"
+      },
+      {
+        "name": "Mist Purple",
+        "match": "Mist Purple"
+      }
+    ]
+  },
+  {
+    "model": "REDMI Note 15 Pro",
+    "group": "Xiaomi и POCO",
+    "slug": "redmi-note-15-pro",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Glacier Blue",
+        "match": "Glacier Blue"
+      },
+      {
+        "name": "Titanium Color",
+        "match": "Titanium Color"
+      }
+    ]
+  },
+  {
+    "model": "REDMI Note 15 5G",
+    "group": "Xiaomi и POCO",
+    "slug": "redmi-note-15-5g",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Glacier Blue",
+        "match": "Glacier Blue"
+      },
+      {
+        "name": "Mist Purple",
+        "match": "Mist Purple"
+      }
+    ]
+  },
+  {
+    "model": "REDMI Note 15",
+    "group": "Xiaomi и POCO",
+    "slug": "redmi-note-15",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Glacier Blue",
+        "match": "Glacier Blue"
+      },
+      {
+        "name": "Purple",
+        "match": "Purple"
+      },
+      {
+        "name": "Forest Green",
+        "match": "Forest Green"
+      }
+    ]
+  },
+  {
+    "model": "POCO F9 Ultra",
+    "group": "Xiaomi и POCO",
+    "slug": "poco-f9-ultra",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Dark Cherry",
+        "match": "Dark Cherry"
+      }
+    ]
+  },
+  {
+    "model": "POCO F8 Pro",
+    "group": "Xiaomi и POCO",
+    "slug": "poco-f8-pro",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Titanium Silver",
+        "match": "Titanium Silver"
+      },
+      {
+        "name": "Blue",
+        "match": "Blue"
+      }
+    ]
+  },
+  {
+    "model": "POCO X8 Pro Max",
+    "group": "Xiaomi и POCO",
+    "slug": "poco-x8-pro-max",
+    "colors": [
+      {
+        "name": "Orange",
+        "match": "Orange"
+      },
+      {
+        "name": "Blue",
+        "match": "Blue"
+      },
+      {
+        "name": "White",
+        "match": "White"
+      },
+      {
+        "name": "Black",
+        "match": "Black"
+      }
+    ]
+  },
+  {
+    "model": "POCO X8 Pro",
+    "group": "Xiaomi и POCO",
+    "slug": "poco-x8-pro",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Mint Green",
+        "match": "Mint Green"
+      },
+      {
+        "name": "White",
+        "match": "White"
+      },
+      {
+        "name": "Yellow",
+        "match": "Yellow"
+      }
+    ]
+  },
+  {
+    "model": "POCO C81 Pro",
+    "group": "Xiaomi и POCO",
+    "slug": "poco-c81-pro",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Gold",
+        "match": "Gold"
+      },
+      {
+        "name": "Green",
+        "match": "Green"
+      }
+    ]
+  },
+  {
+    "model": "POCO M8 5G",
+    "group": "Xiaomi и POCO",
+    "slug": "poco-m8-5g",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Silver",
+        "match": "Silver"
+      },
+      {
+        "name": "Green",
+        "match": "Green"
+      }
+    ]
+  },
+  {
+    "model": "POCO M8 Pro 5G",
+    "group": "Xiaomi и POCO",
+    "slug": "poco-m8-pro-5g",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Silver",
+        "match": "Silver"
+      },
+      {
+        "name": "Green",
+        "match": "Green"
+      }
+    ]
+  },
+  {
+    "model": "Xiaomi Pad 8",
+    "group": "Xiaomi и POCO",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Pine Green",
+        "match": "Pine Green"
+      },
+      {
+        "name": "Blue",
+        "match": "Blue"
+      },
+      {
+        "name": "Gray",
+        "match": "Gray"
+      }
+    ]
+  },
+  {
+    "model": "Xiaomi Pad 8 Pro",
+    "group": "Xiaomi и POCO",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Pine Green",
+        "match": "Pine Green"
+      },
+      {
+        "name": "Blue",
+        "match": "Blue"
+      },
+      {
+        "name": "Gray",
+        "match": "Gray"
+      }
+    ]
+  },
+  {
+    "model": "HUAWEI Mate 90 Pro Max",
+    "group": "Huawei",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Emerald Green",
+        "match": "Emerald Green"
+      },
+      {
+        "name": "Rose Gold",
+        "match": "Rose Gold"
+      },
+      {
+        "name": "Diamond White",
+        "match": "Diamond White"
+      },
+      {
+        "name": "Obsidian Black",
+        "match": "Obsidian Black"
+      }
+    ]
+  },
+  {
+    "model": "HUAWEI Mate 90 Pro",
+    "group": "Huawei",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Emerald Green",
+        "match": "Emerald Green"
+      },
+      {
+        "name": "Amber Orange",
+        "match": "Amber Orange"
+      },
+      {
+        "name": "Diamond White",
+        "match": "Diamond White"
+      },
+      {
+        "name": "Obsidian Black",
+        "match": "Obsidian Black"
+      }
+    ]
+  },
+  {
+    "model": "HUAWEI Mate 90",
+    "group": "Huawei",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Crystal Lattice Green",
+        "match": "Crystal Lattice Green"
+      },
+      {
+        "name": "Crystal Lattice Pink",
+        "match": "Crystal Lattice Pink"
+      },
+      {
+        "name": "Zero White",
+        "match": "Zero White"
+      },
+      {
+        "name": "Obsidian Black",
+        "match": "Obsidian Black"
+      }
+    ]
+  },
+  {
+    "model": "HUAWEI Mate X8",
+    "group": "Huawei",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Purple Gold Brocade",
+        "match": "Purple Gold Brocade"
+      },
+      {
+        "name": "Red Brocade",
+        "match": "Red Brocade"
+      },
+      {
+        "name": "Green Brocade",
+        "match": "Green Brocade"
+      },
+      {
+        "name": "Sky Black",
+        "match": "Sky Black"
+      },
+      {
+        "name": "Snow White",
+        "match": "Snow White"
+      }
+    ]
+  },
+  {
+    "model": "HUAWEI Mate XTs ULTIMATE DESIGN",
+    "group": "Huawei",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Bright White",
+        "match": "Bright White"
+      },
+      {
+        "name": "Hibiscus Purple",
+        "match": "Hibiscus Purple"
+      },
+      {
+        "name": "Deep Black",
+        "match": "Deep Black"
+      },
+      {
+        "name": "Auspicious Red",
+        "match": "Auspicious Red"
+      }
+    ]
+  },
+  {
+    "model": "HUAWEI Pura X Max",
+    "group": "Huawei",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Ice White",
+        "match": "Ice White"
+      },
+      {
+        "name": "Bordeaux Red",
+        "match": "Bordeaux Red"
+      },
+      {
+        "name": "Midnight Black",
+        "match": "Midnight Black"
+      },
+      {
+        "name": "Olive Gold",
+        "match": "Olive Gold"
+      }
+    ]
+  },
+  {
+    "model": "HUAWEI Pura 90s Pro Max",
+    "group": "Huawei",
+    "slug": "huawei-pura-90s-pro-max",
+    "colors": [
+      {
+        "name": "Blush Gold",
+        "match": "Blush Gold"
+      },
+      {
+        "name": "Orange Ocean",
+        "match": "Orange Ocean"
+      },
+      {
+        "name": "Blaze Purple",
+        "match": "Blaze Purple"
+      },
+      {
+        "name": "Graphite Black",
+        "match": "Graphite Black"
+      }
+    ]
+  },
+  {
+    "model": "HUAWEI Pura 90s Pro",
+    "group": "Huawei",
+    "slug": "huawei-pura-90s-pro",
+    "colors": [
+      {
+        "name": "Guava Soda",
+        "match": "Guava Soda"
+      },
+      {
+        "name": "Orange Soda",
+        "match": "Orange Soda"
+      },
+      {
+        "name": "Coconut White",
+        "match": "Coconut White"
+      },
+      {
+        "name": "Mulberry Black",
+        "match": "Mulberry Black"
+      }
+    ]
+  },
+  {
+    "model": "HUAWEI Pura 90",
+    "group": "Huawei",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Violet",
+        "match": "Violet"
+      },
+      {
+        "name": "Snow White",
+        "match": "Snow White"
+      },
+      {
+        "name": "Velvet Black",
+        "match": "Velvet Black"
+      }
+    ]
+  },
+  {
+    "model": "HUAWEI nova 16 Ultra",
+    "group": "Huawei",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Sky Blue",
+        "match": "Sky Blue"
+      },
+      {
+        "name": "Horizon White",
+        "match": "Horizon White"
+      },
+      {
+        "name": "Starry Black",
+        "match": "Starry Black"
+      }
+    ]
+  },
+  {
+    "model": "HUAWEI nova 16 Pro",
+    "group": "Huawei",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Sky Blue",
+        "match": "Sky Blue"
+      },
+      {
+        "name": "Iridescent Pearl",
+        "match": "Iridescent Pearl"
+      },
+      {
+        "name": "Horizon White",
+        "match": "Horizon White"
+      },
+      {
+        "name": "Starry Black",
+        "match": "Starry Black"
+      }
+    ]
+  },
+  {
+    "model": "HUAWEI nova 16",
+    "group": "Huawei",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Sky Blue",
+        "match": "Sky Blue"
+      },
+      {
+        "name": "Iridescent Pearl",
+        "match": "Iridescent Pearl"
+      },
+      {
+        "name": "Horizon White",
+        "match": "Horizon White"
+      },
+      {
+        "name": "Starry Black",
+        "match": "Starry Black"
+      }
+    ]
+  },
+  {
+    "model": "HUAWEI MatePad Pro Max",
+    "group": "Huawei",
+    "slug": "huawei-matepad-pro-max",
+    "colors": [
+      {
+        "name": "Blue",
+        "match": "Blue"
+      },
+      {
+        "name": "Space Gray",
+        "match": "Space Gray"
+      }
+    ]
+  },
+  {
+    "model": "HUAWEI MatePad Mini",
+    "group": "Huawei",
+    "slug": "huawei-matepad-mini",
+    "colors": [
+      {
+        "name": "Spruce Green",
+        "match": "Spruce Green"
+      },
+      {
+        "name": "Graphite Black",
+        "match": "Graphite Black"
+      }
+    ]
+  },
+  {
+    "model": "HUAWEI MatePad Air",
+    "group": "Huawei",
+    "slug": "huawei-matepad-air",
+    "colors": [
+      {
+        "name": "Pink",
+        "match": "Pink"
+      },
+      {
+        "name": "White",
+        "match": "White"
+      },
+      {
+        "name": "Blue",
+        "match": "Blue"
+      }
+    ]
+  },
+  {
+    "model": "HUAWEI MatePad 11.5 S 2026",
+    "group": "Huawei",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Green",
+        "match": "Green"
+      },
+      {
+        "name": "Space Gray",
+        "match": "Space Gray"
+      }
+    ]
+  },
+  {
+    "model": "HONOR Magic9 Pro Max",
+    "group": "HONOR",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Moss Green",
+        "match": "Moss Green"
+      },
+      {
+        "name": "Glacier Silver",
+        "match": "Glacier Silver"
+      },
+      {
+        "name": "Shadow Black",
+        "match": "Shadow Black"
+      },
+      {
+        "name": "Lucky Red",
+        "match": "Lucky Red"
+      }
+    ]
+  },
+  {
+    "model": "HONOR Magic9",
+    "group": "HONOR",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Popcorn Yellow",
+        "match": "Popcorn Yellow"
+      },
+      {
+        "name": "Olive Green",
+        "match": "Olive Green"
+      },
+      {
+        "name": "Curtain Black",
+        "match": "Curtain Black"
+      },
+      {
+        "name": "Opening White",
+        "match": "Opening White"
+      }
+    ]
+  },
+  {
+    "model": "HONOR Magic V6",
+    "group": "HONOR",
+    "slug": "honor-magic-v6",
+    "colors": [
+      {
+        "name": "Red",
+        "match": "Red"
+      },
+      {
+        "name": "Gold",
+        "match": "Gold"
+      },
+      {
+        "name": "White",
+        "match": "White"
+      },
+      {
+        "name": "Black",
+        "match": "Black"
+      }
+    ]
+  },
+  {
+    "model": "HONOR 700 Pro",
+    "group": "HONOR",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Clear Sky",
+        "match": "Clear Sky"
+      },
+      {
+        "name": "Pink Mist",
+        "match": "Pink Mist"
+      },
+      {
+        "name": "Cool White",
+        "match": "Cool White"
+      },
+      {
+        "name": "Blue Tone",
+        "match": "Blue Tone"
+      }
+    ]
+  },
+  {
+    "model": "HONOR 700",
+    "group": "HONOR",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Clear Sky",
+        "match": "Clear Sky"
+      },
+      {
+        "name": "Pink Mist",
+        "match": "Pink Mist"
+      },
+      {
+        "name": "Cool White",
+        "match": "Cool White"
+      },
+      {
+        "name": "Blue Tone",
+        "match": "Blue Tone"
+      }
+    ]
+  },
+  {
+    "model": "HONOR X9d",
+    "group": "HONOR",
+    "slug": "honor-x9d",
+    "colors": [
+      {
+        "name": "Reddish Brown",
+        "match": "Reddish Brown"
+      },
+      {
+        "name": "Midnight Black",
+        "match": "Midnight Black"
+      },
+      {
+        "name": "Sunrise Gold",
+        "match": "Sunrise Gold"
+      },
+      {
+        "name": "Forest Green",
+        "match": "Forest Green"
+      }
+    ]
+  },
+  {
+    "model": "OnePlus 16",
+    "group": "OnePlus",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Tomorrow Starlight",
+        "match": "Tomorrow Starlight"
+      },
+      {
+        "name": "Mars Masterpiece",
+        "match": "Mars Masterpiece"
+      },
+      {
+        "name": "Dark Forest",
+        "match": "Dark Forest"
+      }
+    ]
+  },
+  {
+    "model": "OnePlus 15R",
+    "group": "OnePlus",
+    "slug": "oneplus-15r",
+    "colors": [
+      {
+        "name": "Mint Breeze",
+        "match": "Mint Breeze"
+      },
+      {
+        "name": "Charcoal Black",
+        "match": "Charcoal Black"
+      },
+      {
+        "name": "Electric Violet",
+        "match": "Electric Violet"
+      }
+    ]
+  },
+  {
+    "model": "OnePlus Nord 6",
+    "group": "OnePlus",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Fresh Mint",
+        "match": "Fresh Mint"
+      },
+      {
+        "name": "Pitch Black",
+        "match": "Pitch Black"
+      },
+      {
+        "name": "Quick Silver",
+        "match": "Quick Silver"
+      }
+    ]
+  },
+  {
+    "model": "OnePlus Nord CE6",
+    "group": "OnePlus",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Fresh Blue",
+        "match": "Fresh Blue"
+      },
+      {
+        "name": "Pitch Black",
+        "match": "Pitch Black"
+      }
+    ]
+  },
+  {
+    "model": "OnePlus Nord CE6 Lite",
+    "group": "OnePlus",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Vivid Mint",
+        "match": "Vivid Mint"
+      },
+      {
+        "name": "Hyper Black",
+        "match": "Hyper Black"
+      }
+    ]
+  },
+  {
+    "model": "Sony Xperia 1 VIII",
+    "group": "Sony",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Graphite Black",
+        "match": "Graphite Black"
+      },
+      {
+        "name": "Iolite Silver",
+        "match": "Iolite Silver"
+      },
+      {
+        "name": "Garnet Red",
+        "match": "Garnet Red"
+      },
+      {
+        "name": "Native Gold",
+        "match": "Native Gold"
+      }
+    ]
+  },
+  {
+    "model": "Sony Xperia 10 VIII",
+    "group": "Sony",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Frozen White",
+        "match": "Frozen White"
+      },
+      {
+        "name": "Frosted Grey",
+        "match": "Frosted Grey"
+      },
+      {
+        "name": "Misty Lilac",
+        "match": "Misty Lilac"
+      }
+    ]
+  },
+  {
+    "model": "Samsung Galaxy Watch Ultra2",
+    "group": "Часы",
+    "slug": "samsung-galaxy-watch-ultra-2",
+    "colors": [
+      {
+        "name": "Titanium Silver",
+        "match": "Titanium Silver"
+      },
+      {
+        "name": "Titanium Gray",
+        "match": "Titanium Gray"
+      }
+    ]
+  },
+  {
+    "model": "Samsung Galaxy Watch9",
+    "group": "Часы",
+    "slug": "samsung-galaxy-watch-9",
+    "colors": [
+      {
+        "name": "Graphite",
+        "match": "Graphite"
+      },
+      {
+        "name": "Cream",
+        "match": "Cream"
+      },
+      {
+        "name": "Silver",
+        "match": "Silver"
+      }
+    ]
+  },
+  {
+    "model": "HUAWEI WATCH FIT 5",
+    "group": "Часы",
+    "slug": "huawei-watch-fit-5",
+    "colors": [
+      {
+        "name": "Silver",
+        "match": "Silver"
+      },
+      {
+        "name": "Green",
+        "match": "Green"
+      },
+      {
+        "name": "Purple",
+        "match": "Purple"
+      },
+      {
+        "name": "White",
+        "match": "White"
+      },
+      {
+        "name": "Black",
+        "match": "Black"
+      }
+    ]
+  },
+  {
+    "model": "HUAWEI WATCH FIT 5 Pro",
+    "group": "Часы",
+    "slug": "huawei-watch-fit-5-pro",
+    "colors": [
+      {
+        "name": "Orange",
+        "match": "Orange"
+      },
+      {
+        "name": "White",
+        "match": "White"
+      },
+      {
+        "name": "Black",
+        "match": "Black"
+      }
+    ]
+  },
+  {
+    "model": "HUAWEI WATCH GT Runner 2",
+    "group": "Часы",
+    "slug": "huawei-watch-gt-runner-2",
+    "colors": [
+      {
+        "name": "Dusk Blue",
+        "match": "Dusk Blue"
+      },
+      {
+        "name": "Dawn Orange",
+        "match": "Dawn Orange"
+      },
+      {
+        "name": "Midnight Black",
+        "match": "Midnight Black"
+      },
+      {
+        "name": "Racing Legend",
+        "match": "Racing Legend"
+      }
+    ]
+  },
+  {
+    "model": "HUAWEI WATCH Ultimate 2",
+    "group": "Часы",
+    "slug": "huawei-watch-ultimate-2",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Blue",
+        "match": "Blue"
+      },
+      {
+        "name": "Green",
+        "match": "Green"
+      },
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "HUAWEI WATCH 6",
+    "group": "Часы",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Gold",
+        "match": "Gold"
+      },
+      {
+        "name": "White",
+        "match": "White"
+      },
+      {
+        "name": "Blue",
+        "match": "Blue"
+      }
+    ]
+  },
+  {
+    "model": "HUAWEI WATCH 6 Pro",
+    "group": "Часы",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Space Edition",
+        "match": "Space Edition"
+      },
+      {
+        "name": "Brown",
+        "match": "Brown"
+      },
+      {
+        "name": "Silver",
+        "match": "Silver"
+      },
+      {
+        "name": "Ceramic Edition",
+        "match": "Ceramic Edition"
+      },
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "HUAWEI WATCH GT 7",
+    "group": "Часы",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Blue",
+        "match": "Blue"
+      },
+      {
+        "name": "Yellow",
+        "match": "Yellow"
+      },
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Grey",
+        "match": "Grey"
+      },
+      {
+        "name": "Pink",
+        "match": "Pink"
+      },
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "HUAWEI WATCH GT 7 Pro",
+    "group": "Часы",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Yellow",
+        "match": "Yellow"
+      },
+      {
+        "name": "Green",
+        "match": "Green"
+      },
+      {
+        "name": "Black",
+        "match": "Black"
+      }
+    ]
+  },
+  {
+    "model": "Google Fitbit Air",
+    "group": "Часы",
+    "slug": "google-fitbit-air",
+    "colors": [
+      {
+        "name": "Obsidian",
+        "match": "Obsidian"
+      },
+      {
+        "name": "Berry",
+        "match": "Berry"
+      },
+      {
+        "name": "Lavender",
+        "match": "Lavender"
+      },
+      {
+        "name": "Fog",
+        "match": "Fog"
+      },
+      {
+        "name": "Rye",
+        "match": "Rye"
+      }
+    ]
+  },
+  {
+    "model": "Garmin CIRQA Smart Band",
+    "group": "Часы",
+    "slug": "garmin-cirqa-smart-band",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Mauve",
+        "match": "Mauve"
+      },
+      {
+        "name": "Captain Blue",
+        "match": "Captain Blue"
+      },
+      {
+        "name": "French Gray",
+        "match": "French Gray"
+      },
+      {
+        "name": "Citron Gray",
+        "match": "Citron Gray"
+      },
+      {
+        "name": "Dark Olive",
+        "match": "Dark Olive"
+      },
+      {
+        "name": "French Blue",
+        "match": "French Blue"
+      }
+    ]
+  },
+  {
+    "model": "WHOOP 5.0",
+    "group": "Часы",
+    "slug": "whoop",
+    "colors": [
+      {
+        "name": "Jet Black",
+        "match": "Jet Black"
+      }
+    ]
+  },
+  {
+    "model": "Яндекс Станция Стрит",
+    "group": "Яндекс",
+    "slug": "yandex-station-street",
+    "colors": [
+      {
+        "name": "Чёрный",
+        "match": "Чёрный"
+      },
+      {
+        "name": "Зелёный",
+        "match": "Зеленый"
+      },
+      {
+        "name": "Оранжевый",
+        "match": "Оранжевый"
+      },
+      {
+        "name": "Фиолетовый",
+        "match": "Фиолетовый"
+      },
+      {
+        "name": "Серый",
+        "match": "Серый"
+      }
+    ]
+  },
+  {
+    "model": "Яндекс Станция BORK",
+    "group": "Яндекс",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Светло-голубой",
+        "match": "Светло-голубой"
+      },
+      {
+        "name": "Тёмно-синий",
+        "match": "Тёмно-синий"
+      }
+    ]
+  },
+  {
+    "model": "Яндекс Станция 3",
+    "group": "Яндекс",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Чёрный",
+        "match": "Чёрный"
+      },
+      {
+        "name": "Серый",
+        "match": "Серый"
+      },
+      {
+        "name": "Фиолетовый",
+        "match": "Фиолетовый"
+      }
+    ]
+  },
+  {
+    "model": "Яндекс Станция Макс с Zigbee",
+    "group": "Яндекс",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Графит",
+        "match": "Графит"
+      },
+      {
+        "name": "Бежевый",
+        "match": "Бежевый"
+      },
+      {
+        "name": "Зелёный",
+        "match": "Зелёный"
+      }
+    ]
+  },
+  {
+    "model": "Яндекс Станция Дуо Макс",
+    "group": "Яндекс",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Чёрный",
+        "match": "Чёрный"
+      },
+      {
+        "name": "Бордо",
+        "match": "Бордо"
+      },
+      {
+        "name": "Бежевый",
+        "match": "Бежевый"
+      },
+      {
+        "name": "Зелёный",
+        "match": "Зелёный"
+      }
+    ]
+  },
+  {
+    "model": "Яндекс Станция Миди",
+    "group": "Яндекс",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Чёрный",
+        "match": "Чёрный"
+      },
+      {
+        "name": "Изумруд",
+        "match": "Изумруд"
+      },
+      {
+        "name": "Серый",
+        "match": "Серый"
+      },
+      {
+        "name": "Оранжевый",
+        "match": "Оранжевый"
+      },
+      {
+        "name": "Малиновый",
+        "match": "Малиновый"
+      }
+    ]
+  },
+  {
+    "model": "Яндекс Станция Мини 3",
+    "group": "Яндекс",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Чёрный",
+        "match": "Чёрный"
+      },
+      {
+        "name": "Серый",
+        "match": "Серый"
+      },
+      {
+        "name": "Лиловый",
+        "match": "Лиловый"
+      },
+      {
+        "name": "Бирюзовый",
+        "match": "Бирюзовый"
+      }
+    ]
+  },
+  {
+    "model": "Яндекс Станция Лайт 2 с часами",
+    "group": "Яндекс",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Фиолетовый",
+        "match": "Фиолетовый"
+      },
+      {
+        "name": "Синий",
+        "match": "Синий"
+      },
+      {
+        "name": "Розовый",
+        "match": "Розовый"
+      },
+      {
+        "name": "Зелёный",
+        "match": "Зелёный"
+      },
+      {
+        "name": "Коралловый",
+        "match": "Коралловый"
+      },
+      {
+        "name": "Серый",
+        "match": "Серый"
+      }
+    ]
+  },
+  {
+    "model": "Яндекс Станция Лайт 2 без часов",
+    "group": "Яндекс",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Фиолетовый",
+        "match": "Фиолетовый"
+      },
+      {
+        "name": "Синий",
+        "match": "Синий"
+      },
+      {
+        "name": "Розовый",
+        "match": "Розовый"
+      },
+      {
+        "name": "Зелёный",
+        "match": "Зелёный"
+      }
+    ]
+  },
+  {
+    "model": "Fujifilm instax mini 13",
+    "group": "Instax",
+    "slug": "fujifilm-instax-mini-13",
+    "colors": [
+      {
+        "name": "Candy Pink",
+        "match": "Candy Pink"
+      },
+      {
+        "name": "Frost Blue",
+        "match": "Frost Blue"
+      },
+      {
+        "name": "Clay White",
+        "match": "Clay White"
+      },
+      {
+        "name": "Lagoon Green",
+        "match": "Lagoon Green"
+      },
+      {
+        "name": "Dreamy Purple",
+        "match": "Dreamy Purple"
+      }
+    ]
+  },
+  {
+    "model": "Fujifilm instax mini Evo 2",
+    "group": "Instax",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      }
+    ]
+  },
+  {
+    "model": "Dyson Airwrap Co-anda2x (HS09)",
+    "group": "Dyson",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Plum/Copper",
+        "match": "Plum/Copper"
+      },
+      {
+        "name": "Jasper Plum",
+        "match": "Jasper Plum"
+      },
+      {
+        "name": "Ceramic Pink/Rose Gold",
+        "match": "Ceramic Pink/Rose Gold"
+      }
+    ]
+  },
+  {
+    "model": "Dyson CameraJet",
+    "group": "Dyson",
+    "slug": "dyson-camerajet",
+    "colors": [
+      {
+        "name": "Ceramic Ultra Blue",
+        "match": "Ceramic Ultra Blue"
+      },
+      {
+        "name": "Ceramic Pink",
+        "match": "Ceramic Pink"
+      }
+    ]
+  },
+  {
+    "model": "Marshall Kilburn III",
+    "group": "Аудио",
+    "slug": "marshall-kilburn-iii",
+    "colors": [
+      {
+        "name": "Black and Brass",
+        "match": "Black and Brass"
+      },
+      {
+        "name": "Cream",
+        "match": "Cream"
+      },
+      {
+        "name": "Brown",
+        "match": "Brown"
+      },
+      {
+        "name": "Pitch Black",
+        "match": "Pitch Black"
+      }
+    ]
+  },
+  {
+    "model": "Marshall Emberton III",
+    "group": "Аудио",
+    "slug": "marshall-emberton-iii",
+    "colors": [
+      {
+        "name": "Black and Brass",
+        "match": "Black and Brass"
+      },
+      {
+        "name": "Cream",
+        "match": "Cream"
+      },
+      {
+        "name": "Brown",
+        "match": "Brown"
+      },
+      {
+        "name": "Vintage Black",
+        "match": "Vintage Black"
+      },
+      {
+        "name": "Black and Silver",
+        "match": "Black and Silver"
+      },
+      {
+        "name": "Sage",
+        "match": "Sage"
+      },
+      {
+        "name": "Pitch Black",
+        "match": "Pitch Black"
+      },
+      {
+        "name": "Midnight Blue",
+        "match": "Midnight Blue"
+      }
+    ]
+  },
+  {
+    "model": "Marshall Middleton II",
+    "group": "Аудио",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Black and Brass",
+        "match": "Black and Brass"
+      },
+      {
+        "name": "Cream",
+        "match": "Cream"
+      }
+    ]
+  },
+  {
+    "model": "Marshall Stockwell III",
+    "group": "Аудио",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Black and Brass",
+        "match": "Black and Brass"
+      },
+      {
+        "name": "Cream",
+        "match": "Cream"
+      }
+    ]
+  },
+  {
+    "model": "Marshall Willen II",
+    "group": "Аудио",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Black and Brass",
+        "match": "Black and Brass"
+      },
+      {
+        "name": "Cream",
+        "match": "Cream"
+      }
+    ]
+  },
+  {
+    "model": "Marshall Woburn III",
+    "group": "Аудио",
+    "slug": "marshall-woburn-iii",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Cream",
+        "match": "Cream"
+      },
+      {
+        "name": "Brown",
+        "match": "Brown"
+      }
+    ]
+  },
+  {
+    "model": "Marshall Stanmore IV",
+    "group": "Аудио",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Cream",
+        "match": "Cream"
+      }
+    ]
+  },
+  {
+    "model": "Marshall Acton IV",
+    "group": "Аудио",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Cream",
+        "match": "Cream"
+      }
+    ]
+  },
+  {
+    "model": "Marshall Bromley 150",
+    "group": "Аудио",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Black and Brass",
+        "match": "Black and Brass"
+      }
+    ]
+  },
+  {
+    "model": "Marshall Bromley 450",
+    "group": "Аудио",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Black and Brass",
+        "match": "Black and Brass"
+      }
+    ]
+  },
+  {
+    "model": "Marshall Bromley 750",
+    "group": "Аудио",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Black and Brass",
+        "match": "Black and Brass"
+      }
+    ]
+  },
+  {
+    "model": "Marshall Major V",
+    "group": "Аудио",
+    "slug": "marshall-major-v",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Cream",
+        "match": "Cream"
+      },
+      {
+        "name": "Brown",
+        "match": "Brown"
+      },
+      {
+        "name": "Pitch Black",
+        "match": "Pitch Black"
+      },
+      {
+        "name": "Midnight Blue",
+        "match": "Midnight Blue"
+      }
+    ]
+  },
+  {
+    "model": "Marshall Milton A.N.C.",
+    "group": "Аудио",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Cream",
+        "match": "Cream"
+      },
+      {
+        "name": "Brown",
+        "match": "Brown"
+      }
+    ]
+  },
+  {
+    "model": "Marshall Monitor III A.N.C.",
+    "group": "Аудио",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Cream",
+        "match": "Cream"
+      },
+      {
+        "name": "Pitch Black",
+        "match": "Pitch Black"
+      }
+    ]
+  },
+  {
+    "model": "Sony PlayStation Pulse",
+    "group": "Аудио",
+    "slug": null,
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      },
+      {
+        "name": "Midnight Black",
+        "match": "Midnight Black"
+      }
+    ]
+  },
+  {
+    "model": "HUAWEI FreeClip 2",
+    "group": "Аудио",
+    "slug": "huawei-freeclip-2",
+    "colors": [
+      {
+        "name": "Blue",
+        "match": "Blue"
+      },
+      {
+        "name": "Berry Purple",
+        "match": "Berry Purple"
+      },
+      {
+        "name": "Rose Gold",
+        "match": "Rose Gold"
+      },
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "HUAWEI FreeBuds Pro 5",
+    "group": "Аудио",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Sand",
+        "match": "Sand"
+      },
+      {
+        "name": "White",
+        "match": "White"
+      },
+      {
+        "name": "Grey",
+        "match": "Grey"
+      },
+      {
+        "name": "Blue",
+        "match": "Blue"
+      }
+    ]
+  },
+  {
+    "model": "Insta360 X6",
+    "group": "Камеры",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Midnight Black",
+        "match": "Midnight Black"
+      },
+      {
+        "name": "Arctic White",
+        "match": "Arctic White"
+      },
+      {
+        "name": "Black & Gold",
+        "match": "Black & Gold"
+      }
+    ]
+  },
+  {
+    "model": "Insta360 GO Ultra",
+    "group": "Камеры",
+    "slug": "insta360-go-ultra",
+    "colors": [
+      {
+        "name": "Midnight Black",
+        "match": "Midnight Black"
+      },
+      {
+        "name": "Arctic White",
+        "match": "Arctic White"
+      }
+    ]
+  },
+  {
+    "model": "DJI Osmo Mobile 9",
+    "group": "Камеры",
+    "slug": null,
+    "colors": []
+  },
+  {
+    "model": "DJI Osmo 360 II",
+    "group": "Камеры",
+    "slug": null,
+    "colors": []
+  },
+  {
+    "model": "DJI Osmo Pocket 4P",
+    "group": "Камеры",
+    "slug": null,
+    "colors": []
+  },
+  {
+    "model": "DJI Osmo Action 6",
+    "group": "Камеры",
+    "slug": null,
+    "colors": []
+  },
+  {
+    "model": "GoPro MISSION 1",
+    "group": "Камеры",
+    "slug": null,
+    "colors": []
+  },
+  {
+    "model": "GoPro MISSION 1 PRO",
+    "group": "Камеры",
+    "slug": null,
+    "colors": []
+  },
+  {
+    "model": "GoPro HERO13 Black",
+    "group": "Камеры",
+    "slug": "gopro-hero13-black",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Polar White",
+        "match": "Polar White"
+      },
+      {
+        "name": "Forest Green",
+        "match": "Forest Green"
+      }
+    ]
+  },
+  {
+    "model": "Canon PowerShot G7 X Mark III",
+    "group": "Камеры",
+    "slug": "canon-powershot-g7-x-mark-iii",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Silver",
+        "match": "Silver"
+      }
+    ]
+  },
+  {
+    "model": "Canon PowerShot G7 X Mark III 30th Anniversary Edition",
+    "group": "Камеры",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Graphite",
+        "match": "Graphite"
+      }
+    ]
+  },
+  {
+    "model": "Fujifilm instax mini 41",
+    "group": "Камеры",
+    "slug": "fujifilm-instax-mini-41",
+    "colors": [
+      {
+        "name": "Black / Dark Silver",
+        "match": "Black / Dark Silver"
+      }
+    ]
+  },
+  {
+    "model": "MSI GeForce RTX 5060 Ti 8G GAMING TRIO OC WHITE",
+    "group": "MSI",
+    "slug": null,
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "MSI GeForce RTX 5080 16G GAMING TRIO OC WHITE",
+    "group": "MSI",
+    "slug": null,
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "PlayStation 5 Slim Disc",
+    "group": "Консоли",
+    "slug": "playstation-5-slim-disc-rev2",
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "PlayStation 5 Slim Digital Edition",
+    "group": "Консоли",
+    "slug": "playstation-5-slim-digital-rev2",
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "PlayStation 5 Pro",
+    "group": "Консоли",
+    "slug": "playstation-5-pro",
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "PlayStation Portal Remote Player",
+    "group": "Консоли",
+    "slug": "playstation-portal-remote-player",
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      },
+      {
+        "name": "Midnight Black",
+        "match": "Midnight Black"
+      }
+    ]
+  },
+  {
+    "model": "Nintendo Switch 2",
+    "group": "Консоли",
+    "slug": "nintendo-switch-2",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      }
+    ]
+  },
+  {
+    "model": "Nintendo Switch 2 — The Legend of Zelda 40th Anniversary Edition",
+    "group": "Консоли",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Green / Gold",
+        "match": "Green / Gold"
+      }
+    ]
+  },
+  {
+    "model": "Xbox Series X",
+    "group": "Консоли",
+    "slug": "xbox-series-x",
+    "colors": [
+      {
+        "name": "Carbon Black",
+        "match": "Carbon Black"
+      },
+      {
+        "name": "Robot White",
+        "match": "Robot White"
+      },
+      {
+        "name": "Galaxy Black",
+        "match": "Galaxy Black"
+      }
+    ]
+  },
+  {
+    "model": "Xbox Series S",
+    "group": "Консоли",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Robot White",
+        "match": "Robot White"
+      },
+      {
+        "name": "Carbon Black",
+        "match": "Carbon Black"
+      }
+    ]
+  },
+  {
+    "model": "ROG Xbox Ally",
+    "group": "Консоли",
+    "slug": "rog-xbox-ally",
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "ROG Xbox Ally X",
+    "group": "Консоли",
+    "slug": "rog-xbox-ally",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      }
+    ]
+  },
+  {
+    "model": "ROG Xbox Ally X20",
+    "group": "Консоли",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Translucent Black / Gold",
+        "match": "Translucent Black / Gold"
+      }
+    ]
+  },
+  {
+    "model": "Valve Steam Machine",
+    "group": "Консоли",
+    "slug": "valve-steam-machine",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      }
+    ]
+  },
+  {
+    "model": "Valve Steam Deck OLED",
+    "group": "Консоли",
+    "slug": "steam-deck-oled",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      }
+    ]
+  },
+  {
+    "model": "Lenovo Legion Go 2",
+    "group": "Консоли",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Eclipse Black",
+        "match": "Eclipse Black"
+      }
+    ]
+  },
+  {
+    "model": "Lenovo Legion Go S",
+    "group": "Консоли",
+    "slug": "lenovo-legion-go-s-steamos",
+    "colors": [
+      {
+        "name": "Glacier White",
+        "match": "Glacier White"
+      },
+      {
+        "name": "Nebula Nocturne",
+        "match": "Nebula Nocturne"
+      }
+    ]
+  },
+  {
+    "model": "Дисковод для PS5 Digital Edition",
+    "group": "Консоли",
+    "slug": "ps5-disc-drive",
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "Вертикальная подставка PS5",
+    "group": "Консоли",
+    "slug": "ps5-vertical-stand",
+    "colors": []
+  },
+  {
+    "model": "Док-станция Steam Deck",
+    "group": "Консоли",
+    "slug": "steam-deck-docking-station",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      }
+    ]
+  },
+  {
+    "model": "Sony DualSense",
+    "group": "Геймпады",
+    "slug": "dualsense-ps5",
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      },
+      {
+        "name": "Midnight Black",
+        "match": "Midnight Black"
+      },
+      {
+        "name": "Cosmic Red",
+        "match": "Cosmic Red"
+      },
+      {
+        "name": "Starlight Blue",
+        "match": "Starlight Blue"
+      },
+      {
+        "name": "Nova Pink",
+        "match": "Nova Pink"
+      },
+      {
+        "name": "Galactic Purple",
+        "match": "Galactic Purple"
+      },
+      {
+        "name": "Gray Camouflage",
+        "match": "Gray Camouflage"
+      },
+      {
+        "name": "Volcanic Red",
+        "match": "Volcanic Red"
+      },
+      {
+        "name": "Cobalt Blue",
+        "match": "Cobalt Blue"
+      },
+      {
+        "name": "Sterling Silver",
+        "match": "Sterling Silver"
+      },
+      {
+        "name": "Chroma Pearl",
+        "match": "Chroma Pearl"
+      },
+      {
+        "name": "Chroma Indigo",
+        "match": "Chroma Indigo"
+      },
+      {
+        "name": "Chroma Teal",
+        "match": "Chroma Teal"
+      }
+    ]
+  },
+  {
+    "model": "Sony DualSense Hyperpop",
+    "group": "Геймпады",
+    "slug": "dualsense-limited-editions",
+    "colors": [
+      {
+        "name": "Techno Red",
+        "match": "Techno Red"
+      },
+      {
+        "name": "Remix Green",
+        "match": "Remix Green"
+      },
+      {
+        "name": "Rhythm Blue",
+        "match": "Rhythm Blue"
+      }
+    ]
+  },
+  {
+    "model": "Sony DualSense Edge",
+    "group": "Геймпады",
+    "slug": "dualsense-edge",
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      },
+      {
+        "name": "Midnight Black",
+        "match": "Midnight Black"
+      }
+    ]
+  },
+  {
+    "model": "Nintendo Switch 2 Joy-Con 2",
+    "group": "Геймпады",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Light Blue / Light Red",
+        "match": "Light Blue / Light Red"
+      },
+      {
+        "name": "Light Purple / Light Green",
+        "match": "Light Purple / Light Green"
+      },
+      {
+        "name": "Blue / Light Yellow",
+        "match": "Blue / Light Yellow"
+      }
+    ]
+  },
+  {
+    "model": "Nintendo Switch 2 Pro Controller",
+    "group": "Геймпады",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      }
+    ]
+  },
+  {
+    "model": "Xbox Wireless Controller",
+    "group": "Геймпады",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Carbon Black",
+        "match": "Carbon Black"
+      },
+      {
+        "name": "Robot White",
+        "match": "Robot White"
+      },
+      {
+        "name": "Shock Blue",
+        "match": "Shock Blue"
+      },
+      {
+        "name": "Pulse Red",
+        "match": "Pulse Red"
+      },
+      {
+        "name": "Electric Volt",
+        "match": "Electric Volt"
+      },
+      {
+        "name": "Deep Pink",
+        "match": "Deep Pink"
+      },
+      {
+        "name": "Velocity Green",
+        "match": "Velocity Green"
+      },
+      {
+        "name": "Astral Purple",
+        "match": "Astral Purple"
+      }
+    ]
+  },
+  {
+    "model": "Xbox Elite Wireless Controller Series 2",
+    "group": "Геймпады",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      }
+    ]
+  },
+  {
+    "model": "Xbox Elite Wireless Controller Series 2 Core",
+    "group": "Геймпады",
+    "slug": null,
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      },
+      {
+        "name": "Red",
+        "match": "Red"
+      },
+      {
+        "name": "Blue",
+        "match": "Blue"
+      }
+    ]
+  },
+  {
+    "model": "Valve Steam Controller (2026)",
+    "group": "Геймпады",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      }
+    ]
+  },
+  {
+    "model": "Victrix Pro BFG Reloaded",
+    "group": "Геймпады",
+    "slug": null,
+    "colors": []
+  },
+  {
+    "model": "Зарядная станция DualSense",
+    "group": "Геймпады",
+    "slug": "dualsense-charging-station",
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "Logitech G923",
+    "group": "Геймпады",
+    "slug": "logitech-g923-racing-wheel",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      }
+    ]
+  },
+  {
+    "model": "Logitech G29",
+    "group": "Геймпады",
+    "slug": "logitech-g29-racing-wheel",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      }
+    ]
+  },
+  {
+    "model": "Logitech Driving Force Shifter",
+    "group": "Геймпады",
+    "slug": "logitech-driving-force-shifter",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      }
+    ]
+  },
+  {
+    "model": "PlayStation VR2",
+    "group": "VR и очки",
+    "slug": "playstation-vr2",
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "Meta Quest 3",
+    "group": "VR и очки",
+    "slug": "meta-quest-3",
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "Meta Quest 3S",
+    "group": "VR и очки",
+    "slug": "meta-quest-3s",
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "Meta Quest 3S Xbox Edition",
+    "group": "VR и очки",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Carbon Black / Velocity Green",
+        "match": "Carbon Black / Velocity Green"
+      }
+    ]
+  },
+  {
+    "model": "Valve Steam Frame",
+    "group": "VR и очки",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      }
+    ]
+  },
+  {
+    "model": "Samsung Galaxy XR",
+    "group": "VR и очки",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Silver Shadow",
+        "match": "Silver Shadow"
+      }
+    ]
+  },
+  {
+    "model": "Apple Vision Pro (M5)",
+    "group": "VR и очки",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Gray / Black",
+        "match": "Gray / Black"
+      }
+    ]
+  },
+  {
+    "model": "Meta Ray-Ban Display",
+    "group": "VR и очки",
+    "slug": "meta-ray-ban-display",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Sand",
+        "match": "Sand"
+      }
+    ]
+  },
+  {
+    "model": "Ray-Ban Meta Wayfarer Gen 3 RW4011",
+    "group": "VR и очки",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Shiny Black",
+        "match": "Shiny Black"
+      },
+      {
+        "name": "Matte Black",
+        "match": "Matte Black"
+      },
+      {
+        "name": "Polished Transparent Black",
+        "match": "Polished Transparent Black"
+      },
+      {
+        "name": "Polished Havana",
+        "match": "Polished Havana"
+      },
+      {
+        "name": "Matte Transparent Ocean Blue",
+        "match": "Matte Transparent Ocean Blue"
+      }
+    ]
+  },
+  {
+    "model": "Ray-Ban Meta Zena Gen 3 RW4015",
+    "group": "VR и очки",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Shiny Black",
+        "match": "Shiny Black"
+      },
+      {
+        "name": "Polished Havana",
+        "match": "Polished Havana"
+      },
+      {
+        "name": "Milky Grey Lilac",
+        "match": "Milky Grey Lilac"
+      },
+      {
+        "name": "Polished Milky Pink Blush",
+        "match": "Polished Milky Pink Blush"
+      }
+    ]
+  },
+  {
+    "model": "Ray-Ban Meta Aviator Gen 3 RW4016",
+    "group": "VR и очки",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Shiny Black",
+        "match": "Shiny Black"
+      },
+      {
+        "name": "Polished Havana",
+        "match": "Polished Havana"
+      },
+      {
+        "name": "Polished Transparent Umber",
+        "match": "Polished Transparent Umber"
+      }
+    ]
+  },
+  {
+    "model": "Ray-Ban Meta Aviator Gen 3 Limited Edition RW4016",
+    "group": "VR и очки",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Polished Milky Warm Beige",
+        "match": "Polished Milky Warm Beige"
+      }
+    ]
+  },
+  {
+    "model": "Ray-Ban Meta Wayfarer Optics Gen 3 RW4011V",
+    "group": "VR и очки",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Shiny Black",
+        "match": "Shiny Black"
+      },
+      {
+        "name": "Matte Black",
+        "match": "Matte Black"
+      },
+      {
+        "name": "Polished Transparent Black",
+        "match": "Polished Transparent Black"
+      },
+      {
+        "name": "Polished Havana",
+        "match": "Polished Havana"
+      },
+      {
+        "name": "Matte Transparent Ocean Blue",
+        "match": "Matte Transparent Ocean Blue"
+      }
+    ]
+  },
+  {
+    "model": "Ray-Ban Meta Zena Optics Gen 3 RW4015V",
+    "group": "VR и очки",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Shiny Black",
+        "match": "Shiny Black"
+      },
+      {
+        "name": "Polished Havana",
+        "match": "Polished Havana"
+      },
+      {
+        "name": "Polished Milky Grey Lilac",
+        "match": "Polished Milky Grey Lilac"
+      },
+      {
+        "name": "Polished Milky Pink Blush",
+        "match": "Polished Milky Pink Blush"
+      }
+    ]
+  },
+  {
+    "model": "Ray-Ban Meta Aviator Optics Gen 3 RW4016V",
+    "group": "VR и очки",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Shiny Black",
+        "match": "Shiny Black"
+      },
+      {
+        "name": "Shiny Havana",
+        "match": "Shiny Havana"
+      },
+      {
+        "name": "Polished Transparent Umber",
+        "match": "Polished Transparent Umber"
+      }
+    ]
+  },
+  {
+    "model": "Ray-Ban Meta Audio Clubmaster RW7004",
+    "group": "VR и очки",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Shiny Black",
+        "match": "Shiny Black"
+      },
+      {
+        "name": "Shiny Transparent Sky Blue",
+        "match": "Shiny Transparent Sky Blue"
+      },
+      {
+        "name": "Shiny Transparent Iron Grey",
+        "match": "Shiny Transparent Iron Grey"
+      },
+      {
+        "name": "Shiny Transparent Orchid",
+        "match": "Shiny Transparent Orchid"
+      }
+    ]
+  },
+  {
+    "model": "Ray-Ban Meta Audio Burbank RW7005",
+    "group": "VR и очки",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Shiny Black",
+        "match": "Shiny Black"
+      },
+      {
+        "name": "Matte Black",
+        "match": "Matte Black"
+      },
+      {
+        "name": "Shiny Transparent Blue",
+        "match": "Shiny Transparent Blue"
+      }
+    ]
+  },
+  {
+    "model": "Ray-Ban Meta Audio Clubmaster Optics RW7004V",
+    "group": "VR и очки",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Havana",
+        "match": "Havana"
+      },
+      {
+        "name": "Transparent Sky Blue",
+        "match": "Transparent Sky Blue"
+      },
+      {
+        "name": "Transparent Iron Grey",
+        "match": "Transparent Iron Grey"
+      },
+      {
+        "name": "Transparent Orchid",
+        "match": "Transparent Orchid"
+      }
+    ]
+  },
+  {
+    "model": "Ray-Ban Meta Audio Burbank Optics RW7005V",
+    "group": "VR и очки",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Shiny Black",
+        "match": "Shiny Black"
+      },
+      {
+        "name": "Matte Solid Black",
+        "match": "Matte Solid Black"
+      },
+      {
+        "name": "Havana",
+        "match": "Havana"
+      },
+      {
+        "name": "Transparent Blue",
+        "match": "Transparent Blue"
+      }
+    ]
+  }
+]

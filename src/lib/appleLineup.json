@@ -1,0 +1,1323 @@
+[
+  {
+    "model": "iPhone Duo",
+    "group": "iPhone",
+    "slug": "iphone-duo",
+    "colors": [
+      {
+        "name": "Night Sky",
+        "match": "Night Sky"
+      },
+      {
+        "name": "Star White",
+        "match": "Star White"
+      }
+    ]
+  },
+  {
+    "model": "iPhone 18 Pro",
+    "group": "iPhone",
+    "slug": "iphone-18-pro",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Silver",
+        "match": "Silver"
+      },
+      {
+        "name": "Glacier",
+        "match": "Glacier"
+      },
+      {
+        "name": "Burgundy",
+        "match": "Burgundy"
+      }
+    ]
+  },
+  {
+    "model": "iPhone 18 Pro Max",
+    "group": "iPhone",
+    "slug": "iphone-18-pro-max",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Silver",
+        "match": "Silver"
+      },
+      {
+        "name": "Glacier",
+        "match": "Glacier"
+      },
+      {
+        "name": "Burgundy",
+        "match": "Burgundy"
+      }
+    ]
+  },
+  {
+    "model": "iPhone Air",
+    "group": "iPhone",
+    "slug": "iphone-air",
+    "colors": [
+      {
+        "name": "Space Black",
+        "match": "Black"
+      },
+      {
+        "name": "Cloud White",
+        "match": "White"
+      },
+      {
+        "name": "Light Gold",
+        "match": "Gold"
+      },
+      {
+        "name": "Sky Blue",
+        "match": "Blue"
+      }
+    ]
+  },
+  {
+    "model": "iPhone 17",
+    "group": "iPhone",
+    "slug": "iphone-17",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "White",
+        "match": "White"
+      },
+      {
+        "name": "Mist Blue",
+        "match": "Mist Blue"
+      },
+      {
+        "name": "Sage",
+        "match": "Sage"
+      },
+      {
+        "name": "Lavender",
+        "match": "Lavender"
+      }
+    ]
+  },
+  {
+    "model": "iPhone 17e",
+    "group": "iPhone",
+    "slug": "iphone-17e",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Pink"
+      },
+      {
+        "name": "White",
+        "match": "Black"
+      },
+      {
+        "name": "Soft Pink",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "iPhone 16",
+    "group": "iPhone",
+    "slug": "iphone-16",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "White",
+        "match": "White"
+      },
+      {
+        "name": "Pink",
+        "match": "Pink"
+      },
+      {
+        "name": "Teal",
+        "match": "Teal"
+      },
+      {
+        "name": "Ultramarine",
+        "match": "Ultramarine"
+      }
+    ]
+  },
+  {
+    "model": "AirPods 5",
+    "group": "AirPods",
+    "slug": "airpods-5",
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "AirPods 5 with Wireless Charging Case",
+    "group": "AirPods",
+    "slug": "airpods-5-wireless",
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "AirPods Pro 3",
+    "group": "AirPods",
+    "slug": "airpods-pro-3",
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "AirPods Max 2",
+    "group": "AirPods",
+    "slug": "airpods-max-2-2026",
+    "colors": [
+      {
+        "name": "Midnight",
+        "match": "Midnight"
+      },
+      {
+        "name": "Starlight",
+        "match": "Starlight"
+      },
+      {
+        "name": "Blue",
+        "match": "Blue"
+      },
+      {
+        "name": "Purple",
+        "match": "Purple"
+      },
+      {
+        "name": "Orange",
+        "match": "Orange"
+      }
+    ]
+  },
+  {
+    "model": "Apple Watch Series 12 Aluminum",
+    "group": "Watch",
+    "slug": "apple-watch-series-12",
+    "colors": [
+      {
+        "name": "Dark Bronze",
+        "match": "Dark Bronze"
+      },
+      {
+        "name": "Light Gold",
+        "match": "Light Gold"
+      },
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Space Gray",
+        "match": "Space Gray"
+      }
+    ]
+  },
+  {
+    "model": "Apple Watch Series 12 Titanium",
+    "group": "Watch",
+    "slug": "apple-watch-series-12",
+    "colors": [
+      {
+        "name": "Radiant Gold",
+        "match": "Radiant Gold"
+      },
+      {
+        "name": "Natural",
+        "match": "Natural Titanium"
+      }
+    ]
+  },
+  {
+    "model": "Apple Watch Series 12 Ceramic",
+    "group": "Watch",
+    "slug": "apple-watch-series-12",
+    "colors": [
+      {
+        "name": "Pearl White",
+        "match": "Pearl White"
+      },
+      {
+        "name": "Night Blue",
+        "match": "Night Blue"
+      }
+    ]
+  },
+  {
+    "model": "Apple Watch Ultra 4",
+    "group": "Watch",
+    "slug": "apple-watch-ultra-4",
+    "colors": [
+      {
+        "name": "Natural",
+        "match": "Natural Titanium"
+      },
+      {
+        "name": "Black",
+        "match": "Black Titanium"
+      }
+    ]
+  },
+  {
+    "model": "Apple Watch SE 3",
+    "group": "Watch",
+    "slug": "apple-watch-se-3",
+    "colors": [
+      {
+        "name": "Midnight",
+        "match": "Midnight"
+      },
+      {
+        "name": "Starlight",
+        "match": "Starlight"
+      }
+    ]
+  },
+  {
+    "model": "Apple Watch Hermès Series 12",
+    "group": "Watch",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Radiant Gold",
+        "match": "Radiant Gold"
+      },
+      {
+        "name": "Silver",
+        "match": "Silver"
+      }
+    ]
+  },
+  {
+    "model": "Apple Watch Hermès Ultra 4",
+    "group": "Watch",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Natural",
+        "match": "Natural"
+      }
+    ]
+  },
+  {
+    "model": "iPad mini (A20 Pro)",
+    "group": "iPad",
+    "slug": "ipad-mini-a20-pro",
+    "colors": [
+      {
+        "name": "Midnight",
+        "match": "Midnight"
+      },
+      {
+        "name": "Starlight",
+        "match": "Starlight"
+      }
+    ]
+  },
+  {
+    "model": "iPad (A16)",
+    "group": "iPad",
+    "slug": "ipad-a16",
+    "colors": [
+      {
+        "name": "Silver",
+        "match": "Silver"
+      },
+      {
+        "name": "Blue",
+        "match": "Blue"
+      },
+      {
+        "name": "Pink",
+        "match": "Pink"
+      },
+      {
+        "name": "Yellow",
+        "match": "Yellow"
+      }
+    ]
+  },
+  {
+    "model": "iPad Pro 11-inch (M5)",
+    "group": "iPad",
+    "slug": "ipad-pro-11-m5",
+    "colors": [
+      {
+        "name": "Silver",
+        "match": "Silver"
+      },
+      {
+        "name": "Space Black",
+        "match": "Space Black"
+      }
+    ]
+  },
+  {
+    "model": "iPad Air 11-inch (M4)",
+    "group": "iPad",
+    "slug": "ipad-air-11-m4",
+    "colors": [
+      {
+        "name": "Blue",
+        "match": "Blue"
+      },
+      {
+        "name": "Purple",
+        "match": "Purple"
+      },
+      {
+        "name": "Starlight",
+        "match": "Starlight"
+      },
+      {
+        "name": "Space Gray",
+        "match": "Space Gray"
+      }
+    ]
+  },
+  {
+    "model": "iPad Pro 13-inch (M5)",
+    "group": "iPad",
+    "slug": "ipad-pro-13-m5",
+    "colors": [
+      {
+        "name": "Silver",
+        "match": "Silver"
+      },
+      {
+        "name": "Space Black",
+        "match": "Space Black"
+      }
+    ]
+  },
+  {
+    "model": "iPad Air 13-inch (M4)",
+    "group": "iPad",
+    "slug": "ipad-air-13-m4",
+    "colors": [
+      {
+        "name": "Blue",
+        "match": "Blue"
+      },
+      {
+        "name": "Purple",
+        "match": "Purple"
+      },
+      {
+        "name": "Starlight",
+        "match": "Starlight"
+      },
+      {
+        "name": "Space Gray",
+        "match": "Space Gray"
+      }
+    ]
+  },
+  {
+    "model": "MacBook Neo (A18 Pro)",
+    "group": "Mac",
+    "slug": "macbook-neo-13",
+    "colors": [
+      {
+        "name": "Silver",
+        "match": "Silver"
+      },
+      {
+        "name": "Blush",
+        "match": "Blush"
+      },
+      {
+        "name": "Citrus",
+        "match": "Citrus"
+      },
+      {
+        "name": "Indigo",
+        "match": "Indigo"
+      }
+    ]
+  },
+  {
+    "model": "MacBook Air 13-inch (M5)",
+    "group": "Mac",
+    "slug": "macbook-air-13-m5",
+    "colors": [
+      {
+        "name": "Sky Blue",
+        "match": "Sky Blue"
+      },
+      {
+        "name": "Silver",
+        "match": "Silver"
+      },
+      {
+        "name": "Starlight",
+        "match": "Starlight"
+      },
+      {
+        "name": "Midnight",
+        "match": "Midnight"
+      }
+    ]
+  },
+  {
+    "model": "MacBook Air 15-inch (M5)",
+    "group": "Mac",
+    "slug": "macbook-air-15-m5",
+    "colors": [
+      {
+        "name": "Sky Blue",
+        "match": "Sky Blue"
+      },
+      {
+        "name": "Silver",
+        "match": "Silver"
+      },
+      {
+        "name": "Starlight",
+        "match": "Starlight"
+      },
+      {
+        "name": "Midnight",
+        "match": "Midnight"
+      }
+    ]
+  },
+  {
+    "model": "MacBook Pro 14-inch (M6, Liquid Retina XDR)",
+    "group": "Mac",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Space Black",
+        "match": "Space Black"
+      },
+      {
+        "name": "Silver",
+        "match": "Silver"
+      }
+    ]
+  },
+  {
+    "model": "MacBook Pro 14-inch (M5 Pro, Liquid Retina XDR)",
+    "group": "Mac",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Space Black",
+        "match": "Space Black"
+      },
+      {
+        "name": "Silver",
+        "match": "Silver"
+      }
+    ]
+  },
+  {
+    "model": "MacBook Pro 14-inch (M5 Max, Liquid Retina XDR)",
+    "group": "Mac",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Space Black",
+        "match": "Space Black"
+      },
+      {
+        "name": "Silver",
+        "match": "Silver"
+      }
+    ]
+  },
+  {
+    "model": "MacBook Pro 14-inch (M5 Pro, PROLED XDR)",
+    "group": "Mac",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Space Black",
+        "match": "Space Black"
+      },
+      {
+        "name": "Silver",
+        "match": "Silver"
+      }
+    ]
+  },
+  {
+    "model": "MacBook Pro 14-inch (M5 Max, PROLED XDR)",
+    "group": "Mac",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Space Black",
+        "match": "Space Black"
+      },
+      {
+        "name": "Silver",
+        "match": "Silver"
+      }
+    ]
+  },
+  {
+    "model": "MacBook Pro 16-inch (M5 Pro, Liquid Retina XDR)",
+    "group": "Mac",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Space Black",
+        "match": "Space Black"
+      },
+      {
+        "name": "Silver",
+        "match": "Silver"
+      }
+    ]
+  },
+  {
+    "model": "MacBook Pro 16-inch (M5 Max, Liquid Retina XDR)",
+    "group": "Mac",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Space Black",
+        "match": "Space Black"
+      },
+      {
+        "name": "Silver",
+        "match": "Silver"
+      }
+    ]
+  },
+  {
+    "model": "MacBook Pro 16-inch (M5 Pro, PROLED XDR)",
+    "group": "Mac",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Space Black",
+        "match": "Space Black"
+      },
+      {
+        "name": "Silver",
+        "match": "Silver"
+      }
+    ]
+  },
+  {
+    "model": "MacBook Pro 16-inch (M5 Max, PROLED XDR)",
+    "group": "Mac",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Space Black",
+        "match": "Space Black"
+      },
+      {
+        "name": "Silver",
+        "match": "Silver"
+      }
+    ]
+  },
+  {
+    "model": "iMac (M6)",
+    "group": "Mac",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Blue",
+        "match": "Blue"
+      },
+      {
+        "name": "Purple",
+        "match": "Purple"
+      },
+      {
+        "name": "Pink",
+        "match": "Pink"
+      },
+      {
+        "name": "Orange",
+        "match": "Orange"
+      },
+      {
+        "name": "Yellow",
+        "match": "Yellow"
+      },
+      {
+        "name": "Green",
+        "match": "Green"
+      },
+      {
+        "name": "Silver",
+        "match": "Silver"
+      }
+    ]
+  },
+  {
+    "model": "Mac mini (M6)",
+    "group": "Mac",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Silver",
+        "match": "Silver"
+      }
+    ]
+  },
+  {
+    "model": "Mac mini (M5 Pro)",
+    "group": "Mac",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Silver",
+        "match": "Silver"
+      }
+    ]
+  },
+  {
+    "model": "Mac Studio (M5 Max)",
+    "group": "Mac",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Silver",
+        "match": "Silver"
+      }
+    ]
+  },
+  {
+    "model": "Mac Studio (M5 Ultra)",
+    "group": "Mac",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Silver",
+        "match": "Silver"
+      }
+    ]
+  },
+  {
+    "model": "Apple HomeView",
+    "group": "Дом",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Silver",
+        "match": "Silver"
+      },
+      {
+        "name": "Starlight",
+        "match": "Starlight"
+      },
+      {
+        "name": "Rose Pink",
+        "match": "Rose Pink"
+      },
+      {
+        "name": "Space Gray",
+        "match": "Space Gray"
+      }
+    ]
+  },
+  {
+    "model": "Apple HomeView (Wall Mounted)",
+    "group": "Дом",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Silver",
+        "match": "Silver"
+      },
+      {
+        "name": "Space Gray",
+        "match": "Space Gray"
+      }
+    ]
+  },
+  {
+    "model": "HomePod mini 2",
+    "group": "Дом",
+    "slug": null,
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      },
+      {
+        "name": "Pink",
+        "match": "Pink"
+      },
+      {
+        "name": "Green",
+        "match": "Green"
+      },
+      {
+        "name": "Blue",
+        "match": "Blue"
+      },
+      {
+        "name": "Midnight",
+        "match": "Midnight"
+      }
+    ]
+  },
+  {
+    "model": "HomePod (2nd generation)",
+    "group": "Дом",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Midnight",
+        "match": "Midnight"
+      },
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "Apple TV 4K (4th generation)",
+    "group": "Дом",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      }
+    ]
+  },
+  {
+    "model": "AirTag (2nd generation)",
+    "group": "Аксессуары",
+    "slug": "airtag-2",
+    "colors": [
+      {
+        "name": "White / Silver",
+        "match": "White / Silver"
+      }
+    ]
+  },
+  {
+    "model": "Apple Pencil Pro",
+    "group": "Аксессуары",
+    "slug": "apple-pencil-pro",
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "Apple Pencil (USB-C)",
+    "group": "Аксессуары",
+    "slug": "apple-pencil-usb-c",
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "Magic Keyboard for iPad Pro 11-inch",
+    "group": "Аксессуары",
+    "slug": "magic-keyboard-ipad-pro-11-m5",
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      },
+      {
+        "name": "Black",
+        "match": "Black"
+      }
+    ]
+  },
+  {
+    "model": "Magic Keyboard for iPad Air 11-inch",
+    "group": "Аксессуары",
+    "slug": "magic-keyboard-ipad-air-11-m4",
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      },
+      {
+        "name": "Black",
+        "match": "Black"
+      }
+    ]
+  },
+  {
+    "model": "Magic Keyboard for iPad Pro 13-inch",
+    "group": "Аксессуары",
+    "slug": "magic-keyboard-ipad-pro-13-m5",
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      },
+      {
+        "name": "Black",
+        "match": "Black"
+      }
+    ]
+  },
+  {
+    "model": "Magic Keyboard for iPad Air 13-inch",
+    "group": "Аксессуары",
+    "slug": "magic-keyboard-ipad-air-13-m4",
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      },
+      {
+        "name": "Black",
+        "match": "Black"
+      }
+    ]
+  },
+  {
+    "model": "Magic Mouse (USB-C)",
+    "group": "Аксессуары",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "Magic Trackpad (USB-C)",
+    "group": "Аксессуары",
+    "slug": "apple-magic-trackpad-3",
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "iPhone Duo Case",
+    "group": "Аксессуары",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Navy Blue",
+        "match": "Navy Blue"
+      },
+      {
+        "name": "Sand",
+        "match": "Sand"
+      }
+    ]
+  },
+  {
+    "model": "iPhone Duo Folio with Kickstand",
+    "group": "Аксессуары",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Navy Blue",
+        "match": "Navy Blue"
+      },
+      {
+        "name": "Taupe",
+        "match": "Taupe"
+      }
+    ]
+  },
+  {
+    "model": "iPhone 18 Pro TechWoven Case with MagSafe",
+    "group": "Аксессуары",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Chambray Blue",
+        "match": "Chambray Blue"
+      },
+      {
+        "name": "Taupe",
+        "match": "Taupe"
+      },
+      {
+        "name": "Olive",
+        "match": "Olive"
+      },
+      {
+        "name": "Mulberry",
+        "match": "Mulberry"
+      },
+      {
+        "name": "Burgundy",
+        "match": "Burgundy"
+      }
+    ]
+  },
+  {
+    "model": "iPhone 18 Pro Silicone Case with MagSafe",
+    "group": "Аксессуары",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Navy Blue",
+        "match": "Navy Blue"
+      },
+      {
+        "name": "Crisp Blue",
+        "match": "Crisp Blue"
+      },
+      {
+        "name": "Olive",
+        "match": "Olive"
+      },
+      {
+        "name": "Burgundy",
+        "match": "Burgundy"
+      },
+      {
+        "name": "Magenta",
+        "match": "Magenta"
+      }
+    ]
+  },
+  {
+    "model": "iPhone 18 Pro Clear Case with MagSafe",
+    "group": "Аксессуары",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Clear",
+        "match": "Clear"
+      }
+    ]
+  },
+  {
+    "model": "iPhone 18 Pro Max TechWoven Case with MagSafe",
+    "group": "Аксессуары",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Chambray Blue",
+        "match": "Chambray Blue"
+      },
+      {
+        "name": "Taupe",
+        "match": "Taupe"
+      },
+      {
+        "name": "Olive",
+        "match": "Olive"
+      },
+      {
+        "name": "Mulberry",
+        "match": "Mulberry"
+      },
+      {
+        "name": "Burgundy",
+        "match": "Burgundy"
+      }
+    ]
+  },
+  {
+    "model": "iPhone 18 Pro Max Silicone Case with MagSafe",
+    "group": "Аксессуары",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Navy Blue",
+        "match": "Navy Blue"
+      },
+      {
+        "name": "Crisp Blue",
+        "match": "Crisp Blue"
+      },
+      {
+        "name": "Olive",
+        "match": "Olive"
+      },
+      {
+        "name": "Burgundy",
+        "match": "Burgundy"
+      },
+      {
+        "name": "Magenta",
+        "match": "Magenta"
+      }
+    ]
+  },
+  {
+    "model": "iPhone 18 Pro Max Clear Case with MagSafe",
+    "group": "Аксессуары",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Clear",
+        "match": "Clear"
+      }
+    ]
+  },
+  {
+    "model": "FineWoven Wallet with MagSafe",
+    "group": "Аксессуары",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Navy Blue",
+        "match": "Navy Blue"
+      },
+      {
+        "name": "Wildflower Blue",
+        "match": "Wildflower Blue"
+      },
+      {
+        "name": "Olive",
+        "match": "Olive"
+      },
+      {
+        "name": "Magenta",
+        "match": "Magenta"
+      },
+      {
+        "name": "Burgundy",
+        "match": "Burgundy"
+      }
+    ]
+  },
+  {
+    "model": "Wrist Strap",
+    "group": "Аксессуары",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Taupe",
+        "match": "Taupe"
+      },
+      {
+        "name": "Olive",
+        "match": "Olive"
+      },
+      {
+        "name": "Crisp Blue",
+        "match": "Crisp Blue"
+      },
+      {
+        "name": "Magenta",
+        "match": "Magenta"
+      },
+      {
+        "name": "Burgundy",
+        "match": "Burgundy"
+      }
+    ]
+  },
+  {
+    "model": "Crossbody Strap",
+    "group": "Аксессуары",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Black",
+        "match": "Black"
+      },
+      {
+        "name": "Navy Blue",
+        "match": "Navy Blue"
+      },
+      {
+        "name": "Taupe",
+        "match": "Taupe"
+      },
+      {
+        "name": "Sand",
+        "match": "Sand"
+      },
+      {
+        "name": "Olive",
+        "match": "Olive"
+      },
+      {
+        "name": "Crisp Blue",
+        "match": "Crisp Blue"
+      },
+      {
+        "name": "Magenta",
+        "match": "Magenta"
+      },
+      {
+        "name": "Burgundy",
+        "match": "Burgundy"
+      },
+      {
+        "name": "Light Gray",
+        "match": "Light Gray"
+      }
+    ]
+  },
+  {
+    "model": "Smart Folio for iPad mini (A20 Pro)",
+    "group": "Аксессуары",
+    "slug": null,
+    "colors": [
+      {
+        "name": "Navy Blue",
+        "match": "Navy Blue"
+      },
+      {
+        "name": "Taupe",
+        "match": "Taupe"
+      }
+    ]
+  },
+  {
+    "model": "USB-C to Lightning Cable 1 м",
+    "group": "Аксессуары",
+    "slug": "apple-usb-c-lightning-cable-1m",
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "MagSafe Charger 2 м",
+    "group": "Аксессуары",
+    "slug": "apple-25w-magsafe-charger-qi22",
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "USB-C 240 Вт 2 м",
+    "group": "Аксессуары",
+    "slug": "apple-240w-usb-c-cable-2m",
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "USB-C 60 Вт 1 м",
+    "group": "Аксессуары",
+    "slug": "apple-60w-usb-c-cable-1m",
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "Dynamic Power Adapter 40–60 Вт",
+    "group": "Аксессуары",
+    "slug": "apple-dynamic-power-usb-c-40-60w",
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "Magic Keyboard Folio для iPad (A16)",
+    "group": "Аксессуары",
+    "slug": "magic-keyboard-folio-ipad-a16",
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "EarPods (USB-C)",
+    "group": "Аксессуары",
+    "slug": "apple-earpods-usb-c",
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  },
+  {
+    "model": "Magic Keyboard (USB-C)",
+    "group": "Аксессуары",
+    "slug": "apple-magic-keyboard-usb-c",
+    "colors": [
+      {
+        "name": "White",
+        "match": "White"
+      }
+    ]
+  }
+]

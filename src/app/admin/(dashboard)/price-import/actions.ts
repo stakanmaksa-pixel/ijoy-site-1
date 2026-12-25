@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
-import { isPriceOnRequest } from "@/lib/priceImport";
+import { isPriceOnRequest, separateOffer } from "@/lib/priceImport";
 import { planMatchedPriceUpdates } from "@/lib/priceImportBulk";
 import { Prisma, type ImportBatchStatus } from "@/generated/prisma/client";
 
@@ -44,7 +44,7 @@ export async function acceptLine(formData: FormData) {
   const variantId = String(formData.get("variantId") ?? "");
 
   const line = await prisma.priceImportLine.findUnique({ where: { id: lineId } });
-  if (!line || !variantId || (line.parsedPrice === null && !isPriceOnRequest(line.rawLine))) return;
+  if (!line || separateOffer(line.rawLine) || !variantId || (line.parsedPrice === null && !isPriceOnRequest(line.rawLine))) return;
 
   await prisma.productVariant.update({
     where: { id: variantId },
@@ -157,7 +157,7 @@ export async function applyAsFullPriceList(formData: FormData) {
     line.status !== "ACCEPTED" && line.status !== "REJECTED" &&
     !(line.status === "MATCHED" && line.matchedVariantId && (line.parsedPrice !== null || isPriceOnRequest(line.rawLine))),
   );
-  if (unresolved || lines.length === 0) return;
+  if (unresolved || lines.length === 0 || lines.some(line => separateOffer(line.rawLine))) return;
 
   const matched = lines.filter(
     (line) => line.status === "MATCHED" && line.matchedVariantId && (line.parsedPrice !== null || isPriceOnRequest(line.rawLine)),
@@ -238,7 +238,7 @@ export async function createVariantFromLine(formData: FormData) {
   const region = String(formData.get("region") ?? "").trim();
 
   const line = await prisma.priceImportLine.findUnique({ where: { id: lineId } });
-  if (!line || !productId || (line.parsedPrice === null && !isPriceOnRequest(line.rawLine))) return;
+  if (!line || separateOffer(line.rawLine) || !productId || (line.parsedPrice === null && !isPriceOnRequest(line.rawLine))) return;
 
   const variant = await prisma.productVariant.create({
     data: {
