@@ -3,7 +3,7 @@ import { FavoriteButton } from "@/components/FavoriteButton";
 import { gamingLifestyleAxisLabel, gamingLifestyleCategoryForProduct } from "@/lib/catalogAxes";
 import { colorLabel, swatchStyle } from "@/lib/colorSwatch";
 import { formatPrice } from "@/lib/format";
-import { dysonInquiry } from "@/lib/dysonInquiry";
+import { catalogInquiry } from "@/lib/catalogInquiry";
 import { isHeadphoneProduct as isHeadphone } from "@/lib/headphonePhotos";
 import { isSmartGlassesSlug } from "@/lib/smartGlasses";
 import { memoryLabel, regionLabel, variantLabel } from "@/lib/variantLabels";
@@ -39,7 +39,7 @@ export function compareOffers(a: Variant, b: Variant) {
 }
 
 function offerLabel(variant: Variant, slug: string) {
-  if (dysonInquiry(slug, variant.price)) return "По запросу";
+  if (catalogInquiry(slug, variant.price)) return "По запросу";
   if (!variant.inStock) return "Нет в наличии";
   return variant.price != null && variant.price > 0 ? formatPrice(variant.price) : "Цена по запросу";
 }
@@ -248,7 +248,7 @@ export function VariantGrid({ slug, variants, selectedId, initialFilter, editId,
       </div>}
       <div className={styles.results}>
         <span role="status">{!choices.length ? "Нет совпадений"
-          : choices.every(v => dysonInquiry(slug, v.price)) ? "Варианты по запросу"
+          : choices.every(v => catalogInquiry(slug, v.price)) ? "Варианты по запросу"
           : `В наличии ${available} из ${choices.length}`}</span>
         {count > 0 && <button type="button" onClick={() => { setFilters({}); setInStock(false); }}>Сбросить</button>}
       </div>
@@ -269,7 +269,7 @@ export function VariantGrid({ slug, variants, selectedId, initialFilter, editId,
               {v.price != null && v.price > 0
                 ? <strong>{formatPrice(v.price)}</strong>
                 : v.inStock && <strong>Цена по запросу</strong>}
-              {!v.inStock && <small>{dysonInquiry(slug, v.price) ? "По запросу" : "Нет в наличии"}</small>}
+              {!v.inStock && <small>{catalogInquiry(slug, v.price) ? "По запросу" : "Нет в наличии"}</small>}
             </span>
           </a>
           <FavoriteButton variantId={v.id} />

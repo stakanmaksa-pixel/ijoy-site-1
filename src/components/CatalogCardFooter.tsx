@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { CartButton } from "@/components/CartButton";
 import { CatalogInquiry } from "@/components/CatalogInquiry";
-import { dysonInquiry } from "@/lib/dysonInquiry";
+import { catalogInquiry } from "@/lib/catalogInquiry";
 import { formatPrice } from "@/lib/format";
-import { memoryLabel, variantLabel } from "@/lib/variantLabels";
+import { memoryLabel, variantCountLabel, variantLabel } from "@/lib/variantLabels";
 
 export type CardConfiguration = {
   id: string;
@@ -18,13 +18,15 @@ const action = "flex min-h-11 w-full max-w-[320px] items-center justify-center r
 const primary = action + " bg-accent text-(--on-accent) hover:bg-(--accent-hover)";
 const secondary = action + " bg-(--selected) text-accent hover:bg-accent hover:text-(--on-accent) hover:shadow-(--lime-edge)";
 
-export function CatalogCardFooter({ href, name, slug, price, hasStock, exactPrice, configuration }: {
+export function CatalogCardFooter({ href, name, slug, price, hasStock, exactPrice, configuration, watchOptionCount }: {
   href: string; name: string; slug: string; price: number | null;
   hasStock: boolean; exactPrice: boolean; configuration?: CardConfiguration | null;
+  watchOptionCount?: number;
 }) {
   const priced = price != null && price > 0;
-  const inquiry = dysonInquiry(slug, price);
-  const details = exactPrice && configuration && (configuration.memory || configuration.color || configuration.region)
+  const inquiry = catalogInquiry(slug, price);
+  const details = watchOptionCount ? variantCountLabel(watchOptionCount)
+    : exactPrice && configuration && (configuration.memory || configuration.color || configuration.region)
     ? variantLabel(configuration, slug)
     : memoryLabel(configuration?.memory);
   return (
@@ -40,7 +42,9 @@ export function CatalogCardFooter({ href, name, slug, price, hasStock, exactPric
       <p className={`mb-3 min-h-5 text-sm ${hasStock ? "font-medium text-(--page)" : "text-(--card-muted)"}`}>
         {inquiry ? "По запросу" : hasStock ? "В наличии" : "Нет в наличии"}
       </p>
-      {!priced && (hasStock || inquiry) && configuration ? (
+      {watchOptionCount ? (
+        <Link prefetch={false} href={href} className={primary}>Выбрать вариант</Link>
+      ) : !priced && (hasStock || inquiry) && configuration ? (
         <CatalogInquiry className={secondary} name={name} slug={slug} configuration={configuration} showProductLink={!exactPrice} />
       ) : priced && exactPrice && hasStock && configuration?.inStock && configuration.price === price ? (
         <CartButton variantId={configuration.id} compact className={primary} />

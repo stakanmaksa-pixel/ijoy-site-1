@@ -41,7 +41,7 @@ export function variantImageKey(variant: VariantImageSelector): string {
 const normalize = (color?: string | null) => color?.trim().toLowerCase();
 
 function colorKey(key: string) {
-  return normalize(key.startsWith("variant:") ? key.split("::")[1] : key);
+  return normalize(key.startsWith("variant:") ? key.slice("variant:".length).split("::")[1] : key);
 }
 
 function variantPhotos(gallery: Record<string, string[]>, variant: VariantImageSelector) {

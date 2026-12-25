@@ -8,7 +8,7 @@ type Variant = { memory: string | null; color: string | null; region: string | n
 // Keep official product names and URLs intact. Aliases only affect the comparison.
 const aliases = new Map(Object.entries({
   айфон: "iphone", айфоны: "iphone", айфона: "iphone", aifon: "iphone", ayfon: "iphone", iphon: "iphone",
-  эпл: "apple", эппл: "apple", апл: "apple",
+  эпл: "apple", эппл: "apple", апл: "apple", тв: "tv", "4к": "4k",
   айпад: "ipad", айпэд: "ipad", макбук: "macbook", макбуки: "macbook", makbuk: "macbook", macbuk: "macbook",
   мак: "mac", эйр: "air", аир: "air", эир: "air",
   вотч: "watch", воч: "watch", дуо: "duo", нео: "neo", мини: "mini", про: "pro", макс: "max",
@@ -121,6 +121,7 @@ export function catalogSearch(query?: string) {
   return (product: Model) => {
     const name = words(product.name);
     const labels = [...name, ...words(`${product.brand ?? ""} ${product.slug} ${product.category.name}`)];
+    if (product.slug === "apple-tv-4k-2026") labels.push("a3593", "a19", "4th", "generation");
     const dyson = (dysonGroups as Record<string, string>)[product.slug];
     if (dyson) {
       labels.push(...words(dyson));

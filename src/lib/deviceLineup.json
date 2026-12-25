@@ -2378,6 +2378,23 @@
     ]
   },
   {
+    "model": "Dyson Airwrap Complete Long HS05 Copper/Nickel",
+    "group": "Dyson",
+    "slug": "dyson-airwrap-complete-long-hs05",
+    "colors": [
+      {
+        "name": "Copper/Nickel",
+        "match": "Copper/Nickel"
+      }
+    ]
+  },
+  {
+    "model": "Dyson V15 Detect",
+    "group": "Dyson",
+    "slug": "dyson-v15-detect",
+    "colors": []
+  },
+  {
     "model": "Marshall Kilburn III",
     "group": "Аудио",
     "slug": "marshall-kilburn-iii",

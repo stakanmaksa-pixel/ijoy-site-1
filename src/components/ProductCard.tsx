@@ -8,6 +8,7 @@ import { ProductPlaceholder } from "@/components/ProductPlaceholder";
 import { catalogPhotoBounds, resolveCatalogPhoto } from "@/lib/catalogPhotos";
 import { catalogTitle } from "@/lib/catalogLabels";
 import { swatchStyle } from "@/lib/colorSwatch";
+import type { ReactNode } from "react";
 
 type Props = {
   name: string;
@@ -22,18 +23,21 @@ type Props = {
   configuration?: CardConfiguration | null;
   colors?: string[];
   singleResult?: boolean;
+  watchOptionCount?: number;
+  modelName?: string;
+  title?: ReactNode;
 };
 
 export function ProductCard({
   name, slug, minPrice, hasStock, defaultVariantId, coverImage, cardVariantId,
-  exactPrice = false, configuration, colors = [], singleResult = false,
+  exactPrice = false, configuration, colors = [], singleResult = false, watchOptionCount = 0, modelName, title,
 }: Props) {
   const id = cardVariantId ?? configuration?.id ?? defaultVariantId;
-  const href = `/product/${slug}${id ? `?variant=${encodeURIComponent(id)}` : ""}`;
+  const href = `/product/${slug}${id && !watchOptionCount ? `?variant=${encodeURIComponent(id)}` : ""}`;
   const device = coverImage && /^(macbook-(air|pro)-|airpods-(?!max)|apple-watch-)/.test(slug)
     ? resolveCatalogPhoto(coverImage, slug, configuration?.region) : null;
   const footer = <CatalogCardFooter href={href} name={name} slug={slug} price={minPrice} hasStock={hasStock}
-    exactPrice={exactPrice} configuration={configuration?.id === id ? configuration : null} />;
+    exactPrice={exactPrice} watchOptionCount={watchOptionCount} configuration={configuration?.id === id ? configuration : null} />;
   return (
     <article aria-label={name} data-single={singleResult || undefined}
       className={`@container relative flex h-full min-w-0 flex-col rounded-[20px] shop-card ${singleResult ? "sm:flex-row sm:items-center sm:px-8 sm:pb-6" : ""}`}>
@@ -50,11 +54,11 @@ export function ProductCard({
             title={color} style={swatchStyle(color, slug)} />)}
         </span>
         {!singleResult && <h3 className="my-1 min-h-[2.6em] px-3 text-center text-[15px] leading-[1.3] font-semibold text-balance wrap-anywhere transition-colors @[212px]:px-4 @[212px]:text-lg">
-          {catalogTitle(name)}
+          {title ?? catalogTitle(name)}
         </h3>}
       </Link>
       <div data-card-tools className="pointer-events-none absolute inset-x-1 top-1 flex justify-between [&>button]:pointer-events-auto [&>button]:size-11">
-        <CompareButton name={name} slug={slug} subtle />
+        <CompareButton name={modelName ?? name} slug={slug} subtle />
         {id && <FavoriteButton variantId={id} overlay />}
       </div>
       {singleResult ? (

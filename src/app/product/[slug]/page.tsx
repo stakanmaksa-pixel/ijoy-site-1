@@ -5,6 +5,8 @@ import { getProductBySlug, getProductsBySlugs } from "@/lib/catalog";
 import { getCompatibleAccessoryBundle } from "@/lib/compatibleAccessories";
 import { ProductDetail } from "@/components/ProductDetail";
 import { ProductCard } from "@/components/ProductCard";
+import { WatchShelf } from "@/components/WatchShelf";
+import { pickVariantImages } from "@/lib/pickCoverImage";
 import styles from "@/components/product.module.css";
 
 export async function generateMetadata({
@@ -44,6 +46,8 @@ export default async function ProductPage({
   // исходный ID строки до явного подтверждения замены покупателем.
   const editableId = editId && product.variants.some(v => v.id === resolveId(editId)) ? editId : undefined;
   const request = toSingle(sp.request) === "price";
+  const hasShelf = product.watchOptionCount > 1;
+  const showShelf = hasShelf && !variantId && !editableId && !request;
 
   return (
     <div className={`shop-wrap ${styles.page}`}>
@@ -51,8 +55,15 @@ export default async function ProductPage({
         <Link href="/catalog">Каталог</Link>
         <span aria-hidden="true">/</span>
         <Link href={`/catalog?category=${encodeURIComponent(product.categorySlug)}`}>{product.categoryName}</Link>
+        {hasShelf && !showShelf && <>
+          <span aria-hidden="true">/</span>
+          <Link href={`/product/${slug}`}>Все варианты {product.name}</Link>
+        </>}
       </nav>
-      <ProductDetail
+      {showShelf ? <WatchShelf key={slug} name={product.name} slug={slug}
+        variants={product.variants.map(v => ({
+          ...v, imageUrl: pickVariantImages(product.images, product.colorImages, v)[0] ?? null,
+        }))} /> : <ProductDetail
         key={JSON.stringify([slug, variantId, editableId, request])}
         productName={product.name}
         productSlug={product.slug}
@@ -67,8 +78,8 @@ export default async function ProductPage({
         previousGenHighlights={product.previousGenHighlights}
         images={product.images}
         colorImages={product.colorImages}
-      />
-      {compatibleBundle && compatibleAccessories.length > 0 && (
+      />}
+      {!showShelf && compatibleBundle && compatibleAccessories.length > 0 && (
         <section className={styles.accessories}>
           <h2>{compatibleBundle.title}</h2>
           <p>{compatibleBundle.description}</p>

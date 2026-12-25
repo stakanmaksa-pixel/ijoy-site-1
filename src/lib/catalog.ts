@@ -5,6 +5,7 @@ import { withCatalogFallback } from "@/lib/catalogPhotos";
 import { catalogFinishes } from "@/lib/catalogFinishPhotos";
 import deviceLineup from "@/lib/deviceLineup.json";
 import dysonGroups from "@/lib/dysonGroups.json";
+import { dysonSections, dysonTypes } from "@/lib/dysonSections";
 import { getSamsungPhoneMenuGroup, SAMSUNG_PHONE_MENU_GROUPS } from "@/lib/samsungPhones";
 import { unstable_cache } from "next/cache";
 import { directModelLink, isIpadKeyboard, isSamsungPhone, modelLineMenuNode, macbookNeoGrid, samsungMemoryColorGrid } from "@/lib/catalogPresentation";
@@ -12,7 +13,7 @@ import { colorLabel } from "@/lib/colorSwatch";
 import { memoryLabel } from "@/lib/variantLabels";
 import { rankCatalogModel } from "@/lib/iphoneVariantOrder";
 import { usesGeneralProductGallery } from "@/lib/generalProductGallery";
-import { catalogMatcher, type FacetProduct, type Offer } from "@/lib/catalogFiltering";
+import { catalogHref, catalogMatcher, type FacetProduct, type Offer } from "@/lib/catalogFiltering";
 import { catalogSearch, phonesFirst } from "@/lib/catalogSearch";
 
 // ---------------------------------------------------------------------
@@ -196,8 +197,7 @@ export const MODEL_DISPLAY_ORDER = {
     "Док-станция для Steam Deck",
   ],
   fitness: ["Garmin CIRQA Smart Band", "Google Fitbit Air", "WHOOP"],
-  dyson: [...deviceLineup.filter(item => item.group === "Dyson").map(item => item.model),
-    "Dyson Airwrap Complete Long HS05 Copper/Nickel", "Dyson V15 Detect"],
+  dyson: deviceLineup.filter(item => item.group === "Dyson").map(item => item.model),
   portableAudio: [
     "Marshall Kilburn III",
     "Marshall Emberton III",
@@ -559,6 +559,17 @@ export const getCatalogNavTree = unstable_cache(async (): Promise<CatalogNavNode
       ? [...category.products].sort((a, b) => rankInList(order, a.name) - rankInList(order, b.name))
       : category.products;
 
+    if (category.slug === "daisony") {
+      const children = dysonSections(orderedProducts).flatMap<CatalogNavNode>(({ name, models }) => {
+        const links = models.map(directModelLink);
+        if (!dysonTypes.includes(name)) return links;
+        const href = catalogHref({ categorySlug: category.slug, search: name });
+        return [modelLineMenuNode(name, links, href)!];
+      });
+      tree.push({ label: category.name, href: catalogHref({ categorySlug: category.slug }), children });
+      continue;
+    }
+
     tree.push({
       label: category.name,
       href: `/catalog?category=${category.slug}`,
@@ -640,7 +651,7 @@ export async function getCatalogResults(filters: CatalogFilters, withIndex = tru
   if (filters.categorySlug) where.category = { slug: filters.categorySlug };
   if (!withIndex && filters.productSlug?.length) where.slug = { in: filters.productSlug };
   if (!withIndex && filters.brand?.length) where.brand = { in: filters.brand };
-  const group = filters.categorySlug === "daisony" && filters.search && Object.values(dysonGroups).includes(filters.search)
+  const group = filters.categorySlug === "daisony" && filters.search && dysonTypes.includes(filters.search)
     ? filters.search : undefined;
   const search = group ? null : catalogSearch(filters.search);
   const rows = await prisma.product.findMany({ where, select: listingSelect, orderBy: { createdAt: "desc" } });
@@ -1003,6 +1014,8 @@ function toProductSummary(product: ListingProduct, variants = product.variants) 
     minPrice,
     hasStock: cheapest?.inStock ?? false,
     variantCount: variants.length,
+    // A filter can narrow the cover and price to one offer. The model still opens all watch options.
+    watchOptionCount: product.category.slug === "chasy" && product.variants.length > 1 ? product.variants.length : 0,
     defaultVariantId: cheapest?.id ?? null,
     cardVariantId: null as string | null,
     exactPrice: variants.length === 1,

@@ -16,7 +16,7 @@ import { addToCart, replaceCartVariant, useCart } from "@/lib/cart";
 import { catalogPhotoBounds, catalogPhotoStyle, resolveCatalogPhoto } from "@/lib/catalogPhotos";
 import { colorLabel } from "@/lib/colorSwatch";
 import { formatPrice } from "@/lib/format";
-import { dysonInquiry, inquiryLabel } from "@/lib/dysonInquiry";
+import { catalogInquiry, inquiryLabel } from "@/lib/catalogInquiry";
 import { usesGeneralProductGallery } from "@/lib/generalProductGallery";
 import { headphonePhotoPadding, isHeadphoneProduct } from "@/lib/headphonePhotos";
 import { hasColorPhoto, pickVariantImages } from "@/lib/pickCoverImage";
@@ -128,7 +128,7 @@ function Actions({ selected, slug, editId, onRequest, alternative }: {
   const added = lines.find(line => line.variantId === selected.id);
   const ask = !selected.price || selected.price <= 0;
   const canBuy = selected.inStock && !ask;
-  const inquiry = dysonInquiry(slug, selected.price);
+  const inquiry = catalogInquiry(slug, selected.price);
   const [failedReplacement, setFailedReplacement] = useState<string>();
   const [pinned, setPinned] = useState(false);
   const slot = useRef<HTMLDivElement>(null);
@@ -272,7 +272,7 @@ export function ProductDetail({
                 {selected.price != null && selected.price > 0
                   ? <strong>{formatPrice(selected.price)}</strong>
                   : selected.inStock && <span className={styles.ask}>Цена по запросу</span>}
-                {!dysonInquiry(productSlug, selected.price) && <span className={selected.inStock ? styles.available : styles.hint}>
+                {!catalogInquiry(productSlug, selected.price) && <span className={selected.inStock ? styles.available : styles.hint}>
                   {selected.inStock && <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor"
                     strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <circle cx="9" cy="9" r="7.3" /><path d="m5.5 9 2.4 2.4 4.6-5" />

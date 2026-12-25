@@ -7,7 +7,7 @@ import { getCategoriesWithCounts, getCatalogResults } from "@/lib/catalog";
 import { byPrice, catalogHref, readCatalogQuery } from "@/lib/catalogFiltering";
 import styles from "./catalog.module.css";
 import collection from "./collections.module.css";
-import dysonGroups from "@/lib/dysonGroups.json";
+import { dysonSections, dysonTypes } from "@/lib/dysonSections";
 
 export const metadata: Metadata = { title: "Каталог" };
 
@@ -27,13 +27,26 @@ export default async function CatalogPage({ searchParams }: PageProps<"/catalog"
   const pageCount = Math.ceil(products.length / pageSize);
   const currentPage = Math.min(page, pageCount || 1);
   const isDyson = category?.slug === "daisony";
-  const heading = search ? "Результаты поиска" : isDyson ? "Dyson" : category?.name ?? "Каталог";
+  const selectedType = isDyson && search && dysonTypes.includes(search) ? search : undefined;
+  const heading = selectedType ? selectedType + " Dyson" : search ? "Результаты поиска" : isDyson ? "Dyson" : category?.name ?? "Каталог";
+  // Keep the user's explicit price order global. Otherwise group before pagination.
+  const dysonOnly = isDyson || (products.length > 0 && products.every(p => p.brand === "Dyson"));
+  const grouped = dysonOnly && !sort && !selectedType;
+  const ordered = grouped ? dysonSections(products).flatMap(section => section.models) : products;
+  const visible = ordered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const sections = grouped ? dysonSections(visible) : [];
+  function renderCards(items: typeof products) {
+    return <div className={styles.grid}>
+      {items.map(product => <ProductCard key={product.id} {...product} singleResult={products.length === 1} />)}
+    </div>;
+  }
   const request = catalogHref(filters, sort, currentPage);
   const reset = catalogHref({ categorySlug: category?.slug });
   const showCategories = request === "/catalog";
   const special = /cpo|repack|as[ -]?is|обменн|восстановл/i.test(search ?? "");
   const phone = category?.slug === "telefony" || /iphone|айфон/i.test(search ?? "");
-  const apple = /mac|макбук|imac|аймак|airpod|ipad|айпад|watch|apple|homepod|homeview|airtag|magic mouse|magic keyboard|pencil/i.test(search ?? "");
+  const tv = /(?:apple|эпп?л|апл)\s*(?:tv|тв)|a3593/i.test(search ?? "");
+  const apple = tv || /mac|макбук|imac|аймак|airpod|ipad|айпад|watch|apple|homepod|homeview|airtag|magic mouse|magic keyboard|pencil/i.test(search ?? "");
   const topic = [search, category?.name, ...(filters.brand ?? [])].join(" ");
   const otherGroup = /pixel|пиксель/i.test(topic) ? "Pixel"
     : /(samsung|huawei).*watch/i.test(topic) ? "Часы"
@@ -56,7 +69,7 @@ export default async function CatalogPage({ searchParams }: PageProps<"/catalog"
     : /ipad|айпад/i.test(search ?? "") || category?.slug === "planshety" ? "iPad"
     : /watch/i.test(search ?? "") || category?.slug === "chasy" ? "Watch"
     : /airpod/i.test(search ?? "") || category?.slug === "naushniki" ? "AirPods"
-    : /homepod|homeview|apple tv/i.test(search ?? "") ? "Дом"
+    : tv || /homepod|homeview/i.test(search ?? "") ? "Дом"
     : /airtag|magic mouse|magic keyboard|pencil/i.test(search ?? "") || category?.slug === "aksessuary" ? "Аксессуары" : "iPhone";
 
   return (
@@ -95,20 +108,19 @@ export default async function CatalogPage({ searchParams }: PageProps<"/catalog"
         </nav>}
       {isDyson && <nav className={collection.brands + " mb-4"} aria-label="Виды техники Dyson">
         <Link prefetch={false} href={reset} aria-current={!search ? "page" : undefined}>Все Dyson</Link>
-        {[...new Set(Object.values(dysonGroups))].map(group => (
+        {dysonTypes.map(group => (
           <Link prefetch={false} key={group} href={catalogHref({ categorySlug: "daisony", search: group })}
             aria-current={search === group ? "page" : undefined}>{group}</Link>
         ))}
       </nav>}
       <CatalogAutoForm key={request} heading={heading} count={products.length}
         filters={filters} sort={sort} index={index}>
-        {products.length ? (
-          <div className={styles.grid}>
-            {products.slice((currentPage - 1) * pageSize, currentPage * pageSize).map(product => (
-              <ProductCard key={product.id} {...product} singleResult={products.length === 1} />
-            ))}
-          </div>
-        ) : special ? (
+        {products.length ? (sections.length > 1 ? sections.map(({name, models}) => (
+          <section className={collection.family} key={name} aria-label={name}>
+            <h2>{name}<span aria-hidden="true">{models.length}</span></h2>
+            {renderCards(models)}
+          </section>
+        )) : renderCards(visible)) : special ? (
           <div className={styles.empty}>
             <h2>Восстановленные и обменные iPhone</h2>
             <Link href="/catalog/iphone-special">Выбрать модель и состояние</Link>

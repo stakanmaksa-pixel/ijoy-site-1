@@ -18,7 +18,7 @@
 .note {color:var(--lime);max-width:none;margin-bottom:22px}
 .guide {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0 0;padding:0}
 .guide div,.model {background:var(--lavender);color:var(--page);padding:20px 22px;border-radius:20px}
-.guide dt,.model h2 {font:550 1.07rem/1.35 var(--font-heading),sans-serif;letter-spacing:-.025em}
+.guide dt,.model :is(h2,h3) {font:550 1.07rem/1.35 var(--font-heading),sans-serif;letter-spacing:-.025em}
 .guide dd {font-size:.93rem;line-height:1.45;margin:8px 0 0}
 .fields {justify-content:space-between;margin:18px 0 12px}
 .fields select,.fields input {border:1px solid var(--line); border-radius:14px;min-height:46px;padding:8px 14px;background:var(--surface);max-width:100%;font-size:1rem}
@@ -33,7 +33,19 @@
 .offers a {font-size:.88rem;justify-content:center;min-height:44px;border-radius:12px;color:var(--page);background:var(--lime);padding:10px 14px;font-weight:650}
 .offers a:hover {background:var(--accent-hover)}
 .grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(345px,100%),1fr));gap:16px;margin-top:18px;align-items:start}
-.model h2 {padding-bottom:14px;text-wrap:balance}
+.model :is(h2,h3) {padding-bottom:14px;text-wrap:balance}
+.family + .family {margin-top:clamp(28px,4vw,48px)}
+.family > h2 {
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+  font:530 clamp(1.05rem,2vw,1.4rem)/1.3 var(--font-heading),sans-serif;
+  letter-spacing:-.025em;
+  margin-bottom:15px;
+}
+.family > h2 span {font:550 .9rem var(--font-body),sans-serif;color:var(--lime)}
+.family > h2::after {content:"";flex:1;align-self:center;border-top:1px solid var(--line);margin-left:4px}
+.family > .grid {margin-top:0}
 .color {gap:9px;min-height:52px;padding-block:6px;border-top:1px solid var(--card-line);font-size:.86rem;font-weight:550;overflow-wrap:anywhere}
 .color i {width:18px;height:18px;border-radius:50%;box-shadow:inset 0 0 0 1px #241c4038;flex:none}
 .color span {margin-left:auto;text-align:right;font-size:.81rem;font-weight:650}

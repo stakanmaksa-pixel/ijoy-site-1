@@ -803,9 +803,9 @@
     ]
   },
   {
-    "model": "Apple TV 4K (4th generation)",
+    "model": "Apple TV 4K (4-го поколения, 2026)",
     "group": "Дом",
-    "slug": null,
+    "slug": "apple-tv-4k-2026",
     "colors": [
       {
         "name": "Black",

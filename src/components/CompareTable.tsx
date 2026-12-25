@@ -3,7 +3,7 @@
 import { Fragment, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { formatPrice } from "@/lib/format";
-import { dysonInquiry } from "@/lib/dysonInquiry";
+import { catalogInquiry, inquiryLabel } from "@/lib/catalogInquiry";
 import { pickVariantImages } from "@/lib/pickCoverImage";
 import type { CompareModel } from "@/lib/catalog";
 import { colorLabel, swatchStyle } from "@/lib/colorSwatch";
@@ -62,7 +62,7 @@ function Device({ model, disabled, onRemove, picked, onPick }: {
           : "По запросу"}
       </div>
       <div className={styles.availability} data-available={stock}>
-        {dysonInquiry(model.slug, price) ? "Наличие уточняется" : stock ? "В наличии" : "Нет в наличии"}
+        {catalogInquiry(model.slug, price) ? "Наличие уточняется" : stock ? "В наличии" : "Нет в наличии"}
       </div>
       <div className={styles.colorSlot}>
         {color && (
@@ -83,7 +83,7 @@ function Device({ model, disabled, onRemove, picked, onPick }: {
         )}
       </div>
       <Link href={href} className={styles.primary}>
-        {price && price > 0 ? "Выбрать вариант" : "Уточнить цену"}
+        {price && price > 0 ? "Выбрать вариант" : catalogInquiry(model.slug, price) ? inquiryLabel : "Уточнить цену"}
       </Link>
     </td>
   );

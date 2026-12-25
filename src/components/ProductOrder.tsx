@@ -5,7 +5,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import type { ProductVariantForGrid } from "@/components/VariantGrid";
 import { ManagerContacts } from "@/components/CallbackForm";
 import { formatPrice } from "@/lib/format";
-import { dysonInquiry, inquiryLabel } from "@/lib/dysonInquiry";
+import { catalogInquiry, inquiryLabel } from "@/lib/catalogInquiry";
 import { variantLabel } from "@/lib/variantLabels";
 import styles from "./product.module.css";
 
@@ -89,7 +89,7 @@ export function ProductOrder({ productSlug, productName, selected, onClose, show
 }) {
   const ask = selected.price == null || selected.price <= 0;
   const details = variantLabel(selected, productSlug);
-  const inquiry = dysonInquiry(productSlug, selected.price);
+  const inquiry = catalogInquiry(productSlug, selected.price);
   const title = inquiry ? inquiryLabel : !selected.inStock ? "Уточнить поступление" : ask ? "Уточнить цену" : "Связаться с менеджером";
   const question = !selected.inStock && !inquiry
     ? "Подскажите, пожалуйста, ожидается ли поступление этой комплектации?"

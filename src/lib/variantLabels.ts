@@ -1,6 +1,11 @@
 import { colorLabel } from "./colorSwatch";
 import { isSmartGlassesSlug, smartGlassesVariantLabel, type SmartGlassesVariant } from "./smartGlasses";
 
+export function variantCountLabel(count: number) {
+  const form = new Intl.PluralRules("ru").select(count);
+  return count + (form === "one" ? " вариант" : form === "few" ? " варианта" : " вариантов");
+}
+
 export function memoryLabel(value: string | null | undefined) {
   return (value ?? "").trim()
     .replace(/(\d)\s*(GB|ГБ|TB|ТБ|mm|мм)(?!\p{L})/giu, (_, digit, unit) =>

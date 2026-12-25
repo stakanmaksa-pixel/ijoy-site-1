@@ -1,3 +1,5 @@
+import { variantImageKey } from "./pickCoverImage";
+
 // Colour-specific catalogue photos for older imports. Leave editor uploads
 // and photos attached to a particular SKU intact.
 const air = { "Sky Blue": "air-sky-blue", Starlight: "air-starlight", Midnight: "air-midnight", Silver: "air-silver" };
@@ -13,6 +15,16 @@ const stock: Record<string, Record<string, string>> = {
 
 export function catalogFinishes(slug: string, value: unknown): Record<string, string[]> | null {
   const gallery = value as Record<string, string[]> | null;
+  if (slug === "apple-watch-series-12" &&
+      gallery?.["Light Gold"]?.[0] === "/catalog/product-photos/september-2026/apple-watch-series-12-light-gold.jpg") {
+    // The colour-only cover has a Burgundy strap. Apple Store MJED4, MJEN4 and MJEP4 use Sand.
+    const result = { ...gallery };
+    for (const [size, strap] of [[42, "S/M"], [46, "S/M"], [46, "M/L"]] as const) {
+      const key = variantImageKey({ memory: size + " мм", color: "Light Gold", region: "Sand Sport Band " + strap });
+      if (!result[key]?.length) result[key] = [`/catalog/product-photos/apple-watches/series12-light-gold-sand-${size}.png`];
+    }
+    return result;
+  }
   if (slug === "dyson-airwrap-complete-long-hs05" && !gallery?.["Copper/Nickel"]?.length) {
     return { ...gallery, "Copper/Nickel": ["/catalog/product-photos/dyson/legacy-hs05.png"] };
   }

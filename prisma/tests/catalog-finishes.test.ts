@@ -4,7 +4,9 @@ import { existsSync } from "node:fs";
 import { colorToHex, swatchStyle } from "../../src/lib/colorSwatch";
 import { catalogFinishes } from "../../src/lib/catalogFinishPhotos";
 import { hasColorPhoto, pickCoverImage, pickVariantImages, variantImageKey } from "../../src/lib/pickCoverImage";
-import { dysonInquiry } from "../../src/lib/dysonInquiry";
+import { catalogInquiry } from "../../src/lib/catalogInquiry";
+import { catalogSearch } from "../../src/lib/catalogSearch";
+import apple from "../../src/lib/appleLineup.json";
 import lineup from "../../src/lib/deviceLineup.json";
 import bounds from "../../src/lib/finishPhotoBounds.json";
 
@@ -39,11 +41,27 @@ test("fallback photos fill gaps while preserving editor photos and source dimens
   }
 });
 
+test("the 2026 Apple TV has a distinct lookup and an inquiry until priced", () => {
+  const model = apple.find(item => item.slug === "apple-tv-4k-2026")!;
+  const product = { name: model.model, brand: "Apple", slug: model.slug!, category: { name: "ТВ-приставки" } };
+  const prior = { ...product, name: "Apple TV 4K (3-го поколения)", slug: "appletv-apple-tv-4k-128-3" };
+  const variant = { memory: "128GB", color: "Black", region: null };
+  for (const q of ["эпл тв 2026", "Apple TV 4K 2026", "Эппл ТВ 4К 128 ГБ 2026", "A3593"]) {
+    const matcher = catalogSearch(q)!;
+    assert.ok(matcher(product).accepts(variant), q);
+    assert.ok(!matcher(prior).accepts(variant), q);
+  }
+  assert.ok(catalogInquiry(product.slug, null));
+  assert.ok(!catalogInquiry(prior.slug, null));
+  assert.ok(!catalogInquiry(product.slug, 1));
+  assert.ok(existsSync("public/catalog/product-photos/apple-tv-4k/2026-siri-remote.png"));
+});
+
 test("Dyson enquiries never replace a priced offer or another category", () => {
-  assert.equal(dysonInquiry("dyson-v15-detect", 50000), false);
-  assert.equal(dysonInquiry("iphone-18-pro", null), false);
+  assert.equal(catalogInquiry("dyson-v15-detect", 50000), false);
+  assert.equal(catalogInquiry("iphone-18-pro", null), false);
   for (const m of lineup.filter(m => m.group === "Dyson")) {
-    assert.ok(m.slug && dysonInquiry(m.slug, null));
+    assert.ok(m.slug && catalogInquiry(m.slug, null));
     for (const c of m.colors) assert.notEqual(colorToHex(c.match, m.slug!), "#c7c7cc", m.model);
   }
 });
