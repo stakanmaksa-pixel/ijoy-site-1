@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SiteFeedback } from "@/components/SiteFeedback";
 import { CompareTray } from "@/components/CompareTray";
+import { activeCounter, configuredCampaign } from "@/lib/storeAttribution";
 import { StoreAnalytics } from "@/components/StoreAnalytics";
 
 // Те же шрифты, что и на прежнем сайте на Тильде: Unbounded — для
@@ -42,8 +44,9 @@ export const metadata: Metadata = {
     "Айджой — телефоны, часы, планшеты, дайсоны и другая электроника с гарантией.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
-  const counter = Number(process.env.YANDEX_METRIKA_ID);
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const counter = activeCounter((await headers()).get("host"), process.env.YANDEX_METRIKA_ID, process.env.NODE_ENV === "production");
+  const campaignId = configuredCampaign(process.env.YANDEX_DIRECT_CAMPAIGN_ID);
   return (
     <html
       lang="ru"
@@ -72,7 +75,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <SiteFeedback />
         <Footer />
         <CompareTray />
-        {Number.isSafeInteger(counter) && counter > 0 && <StoreAnalytics counter={counter} />}
+        {Number.isSafeInteger(counter) && counter > 0 && <StoreAnalytics counter={counter} campaignId={campaignId} />}
       </body>
     </html>
   );

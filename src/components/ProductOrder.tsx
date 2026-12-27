@@ -43,7 +43,7 @@ export function ProductDialog({ title, children, onClose, wide }: {
 
 // Copy only a visible product selection, never a customer identifier or a URL query.
 // Telegram opens an empty chat. The shopper chooses whether to paste and send.
-export function OrderContacts({ message, label }: { message?: string; label: string }) {
+export function OrderContacts({ message, label, selection }: { message?: string; label: string; selection: "variant" | "cart" }) {
   const [result, setResult] = useState<"copied" | "manual">();
 
   async function copySelection() {
@@ -53,7 +53,9 @@ export function OrderContacts({ message, label }: { message?: string; label: str
       setResult("copied");
     } catch {
       setResult("manual");
+      return;
     }
+    document.dispatchEvent(new CustomEvent("ijoy:selection-copied", { detail: selection }));
   }
 
   return (
@@ -114,7 +116,7 @@ export function ProductOrder({ productSlug, productName, selected, onClose, show
             ? "Уточните цену и наличие в Telegram или по телефону. Назовите менеджеру выбранную комплектацию."
             : "Напишите в Telegram или позвоните. Менеджер подтвердит наличие, цену и способ получения."}
       </p>
-      <OrderContacts key={selected.id} message={message} label="Скопировать комплектацию" />
+      <OrderContacts selection="variant" key={selected.id} message={message} label="Скопировать комплектацию" />
     </ProductDialog>
   );
 }

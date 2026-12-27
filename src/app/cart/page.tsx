@@ -127,7 +127,7 @@ export default function CartPage() {
               ? "Обсудите заказ с менеджером в Telegram или по телефону."
               : "Скопируйте список и отправьте его в Telegram или позвоните нам."}
           </p>
-          <OrderContacts key={message} message={message} label="Скопировать список товаров" />
+          <OrderContacts selection="cart" key={message} message={message} label="Скопировать список товаров" />
         </aside>
         <Link href="/catalog" className="inline-flex min-h-11 items-center justify-self-start gap-1 text-sm font-semibold text-accent hover:underline lg:col-start-1 lg:row-start-2">
           <ShopIcon name="back" size={18} />Продолжить покупки
