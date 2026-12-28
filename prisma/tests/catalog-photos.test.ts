@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { existsSync, readFileSync } from "node:fs";
-import { catalogPhotoStyle, resolveCatalogPhoto, withCatalogFallback } from "../../src/lib/catalogPhotos";
+import { catalogPhotoBounds, catalogPhotoStyle, resolveCatalogPhoto, withCatalogFallback } from "../../src/lib/catalogPhotos";
 import { pickVariantImages } from "../../src/lib/pickCoverImage";
 import { colorToHex } from "../../src/lib/colorSwatch";
 import outlines from "../../src/lib/catalogOutlines.json";
@@ -40,5 +40,22 @@ test("all CSS silhouettes are local, match their resolution and leave editor pho
     assert(catalogPhotoStyle(source).mask?.toString().includes(url));
     assert(existsSync("public" + url));
     assert.match(readFileSync("public" + url, "utf8"), /viewBox="0 0 \d+ \d+"/);
+  }
+});
+
+test("AirPods 5 covers require the exact legacy path and matching model", () => {
+  const legacy = "/catalog/product-photos/september-2026/airpods-5.jpg";
+  for (const [slug, file] of [["airpods-5", "airpods-5-usbc.jpg"], ["airpods-5-wireless", "airpods-5-wireless.jpg"]]) {
+    const expected = "/catalog/product-photos/audio/" + file;
+    assert.equal(resolveCatalogPhoto(legacy, slug), expected);
+    assert(existsSync("public" + expected));
+    assert(catalogPhotoBounds(expected));
+    assert(catalogPhotoStyle(expected).mask);
+    for (const custom of [expected, "/uploads/products/" + slug + "/airpods-5.jpg", legacy + "?v=2", legacy.replace("airpods-5", "airpods-4")]) {
+      assert.equal(resolveCatalogPhoto(custom, slug), custom);
+    }
+  }
+  for (const other of [undefined, "airpods-4", "airpods-5-pro", "airpods-5-wireless-extra"]) {
+    assert.equal(resolveCatalogPhoto(legacy, other), legacy);
   }
 });

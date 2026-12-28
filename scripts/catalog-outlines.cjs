@@ -23,6 +23,8 @@ const closeUps = new Set([
 // Fraction of the canvas above the hinge, where each earbud is separate.
 const caseTop = new Map([
   ["september-2026/airpods-5.jpg", .338],
+  ["audio/airpods-5-usbc.jpg", 0],
+  ["audio/airpods-5-wireless.jpg", .31],
   ["audio/airpods-4-anc.jpg", .356],
   ["audio/airpods-4.jpg", 0],
   ["audio/airpods-pro-2.jpg", .35],
@@ -70,7 +72,7 @@ function outline({data,info:{width:w,height:h}}, name) {
   let white=242;
   if(glasses) white=155;
   else if(ultra) white=235;
-  else if(name==="september-2026/airpods-5.jpg") white=247;
+  else if(name==="september-2026/airpods-5.jpg" || name==="audio/airpods-5-usbc.jpg" || name==="audio/airpods-5-wireless.jpg") white=247;
   else if(split!==undefined || lightShells.has(name)) white=252;
   const tolerance=glasses || ultra ? 24 : 8;
   const size=w*h, edge=w+1;

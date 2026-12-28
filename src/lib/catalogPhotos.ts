@@ -44,6 +44,10 @@ const REPLACEMENTS: Record<string, string> = {
 
 // Only known catalogue assets are normalized. Editor uploads keep their framing.
 export function resolveCatalogPhoto(url: string, slug?: string, region?: string | null): string {
+  if (url === "/catalog/product-photos/september-2026/airpods-5.jpg") {
+    if (slug === "airpods-5") return "/catalog/product-photos/audio/airpods-5-usbc.jpg";
+    if (slug === "airpods-5-wireless") return "/catalog/product-photos/audio/airpods-5-wireless.jpg";
+  }
   const prefix = "/uploads/products/iphone-14/";
   if (url.startsWith(prefix)) {
     const cover = iphone14Covers[url.slice(prefix.length)];
