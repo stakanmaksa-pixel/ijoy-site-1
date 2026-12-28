@@ -141,6 +141,38 @@ check_http() {
   ' "$logo" "$2"
 }
 
+check_browser_files() {
+  local manifest="$tmp/browser.$2"
+  # The script is from the exact release, outside the build context.
+  docker exec -i "$1" node --input-type=module - "$2" < "$tmp/check-browser-assets.mjs" > "$manifest" || return 1
+  [[ -s $manifest ]] || return 1
+  printf 'JS и CSS проверены в контейнере (%s).\n' "$2"
+}
+
+check_public_files() {
+  local name expected extra got meta count=0
+  while IFS=$'\t' read -r name expected extra; do
+    [[ -z $extra && $name =~ ^[a-zA-Z0-9_~-][A-Za-z0-9_~.-]{0,112}\.(js|css)$ && $expected =~ ^[a-f0-9]{64}$ ]] ||
+      { printf 'Ошибка списка JS и CSS.\n' >&2; return 1; }
+    meta=$(curl -sS --proto '=https' --connect-timeout 4 --max-time 12 --compressed --max-filesize 8388608 \
+      -H 'Cache-Control: no-cache' -o "$tmp/browser.response" -w '%{http_code} %{content_type}' \
+      "$site/_next/static/chunks/$name") || return 1
+    if [[ $name == *.js ]]; then
+      [[ $meta =~ ^200\ (application|text)/(java|ecma)script(\;|$) ]] || {
+        printf 'Нет корректного JS по HTTPS. %s — HTTP %.3s\n' "$name" "$meta" >&2; return 1; }
+    else
+      [[ $meta =~ ^200\ text/css(\;|$) ]] || {
+        printf 'Нет корректного CSS по HTTPS. %s — HTTP %.3s\n' "$name" "$meta" >&2; return 1; }
+    fi
+    got=$(sha256sum "$tmp/browser.response") || return 1
+    [[ ${got%% *} == "$expected" ]] || {
+      printf 'Не совпадает содержимое файла %s по HTTPS.\n' "$name" >&2; return 1; }
+    count=$((count + 1))
+  done < "$tmp/browser.live"
+  (( count > 0 )) || return 1
+  printf 'Сверено файлов JS и CSS по HTTPS — %s.\n' "$count"
+}
+
 check_image() {
   # Use the image CMD and its own HOSTNAME, without the shop network, ports or data.
   stage='проверка образа до переключения'
@@ -149,6 +181,7 @@ check_image() {
     --security-opt no-new-privileges:true --memory 480m --cpus 0.75 \
     -e NEXT_TELEMETRY_DISABLED=1 -e DATABASE_URL=postgresql://offline@127.0.0.1:1/offline "$new")
   check_http "$probe" isolated || fail 'Тест нового образа не пройден. Переключения не было.'
+  check_browser_files "$probe" isolated || fail 'JS или CSS нового образа не прошли проверку. Переключения не было.'
   docker stop -t 5 "$probe" >/dev/null
   probe=
   printf 'Проверены оба адреса, главная, контакты, логотип и фото.\n'
@@ -163,12 +196,13 @@ check_new() {
   [[ $(docker inspect -f '{{.State.Health.Status}}' "$current") == healthy ]] || fail 'Новый app не healthy.'
   stage='проверка витрины и каталога'
   check_http "$current" live || fail 'Витрина не прошла проверку в рабочем контейнере.'
+  check_browser_files "$current" live || fail 'Новый контейнер не отдаёт обязательные файлы магазина.'
   stage='проверка сайта по HTTPS'
   for attempt in 1 2 3; do
-    if check_public; then return 0; fi
+    if check_public && check_public_files; then return 0; fi
     sleep 3
   done
-  fail 'Витрина или файл логотипа по HTTPS не совпадают с выпуском.'
+  fail 'Витрина, логотип, JS или CSS по HTTPS не совпадают с выпуском.'
 }
 
 sync_sources() {
@@ -191,7 +225,7 @@ main() {
   cd -P -- "$1"
   repo=$PWD
   sha=$2
-  for cmd in git docker curl cmp grep flock mktemp tar; do command -v "$cmd" >/dev/null || fail "Нет программы $cmd."; done
+  for cmd in git docker curl cmp grep flock mktemp tar sha256sum; do command -v "$cmd" >/dev/null || fail "Нет программы $cmd."; done
   exec 9<"$repo"
   flock -n 9 || fail 'Выпуск уже выполняется.'
   [[ $(git rev-parse --show-toplevel) == "$repo" && -f .env.docker ]] || fail 'Проверьте каталог и наличие .env.docker.'
@@ -225,6 +259,8 @@ main() {
   trap finish EXIT
   trap 'exit 130' INT
   trap 'exit 143' TERM HUP
+  git show "$sha:scripts/check-browser-assets.mjs" > "$tmp/check-browser-assets.mjs" || fail 'В выпуске нет проверки интерфейса.'
+  [[ -s $tmp/check-browser-assets.mjs ]] || fail 'Пустой файл проверки витрины.'
   get_public / before || fail 'Публичный сайт не отвечает до выпуска.'
   stamp="$(date -u +%Y%m%dT%H%M%SZ)-${tmp##*.}"
   backup="$project-app:rollback-$stamp"

@@ -33,6 +33,7 @@ export function Footer() {
         </div>
         <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-(--line) pt-4 sm:mt-8">
           <Link className="inline-flex min-h-11 items-center" href="/legal/privacy">Политика конфиденциальности</Link>
+          <Link className="inline-flex min-h-11 items-center" href="/legal/privacy#metrika">Cookies и Яндекс Метрика</Link>
           <p>© {FOUNDED_YEAR}–{new Date().getFullYear()} «Айджой». Все права защищены.</p>
         </div>
       </div>

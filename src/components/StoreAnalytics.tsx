@@ -195,11 +195,12 @@ export function StoreAnalytics({ counter, campaignId }: { counter: number; campa
       {(settings || (choice === null && !!measurementPath(pathname))) && (
         <section aria-label="Настройки аналитики" className="fixed inset-x-3 bottom-3 z-[70] max-h-[85dvh] max-w-xl overflow-y-auto rounded-2xl border border-(--line) bg-(--surface) p-4 text-left text-foreground shadow-lg sm:p-5">
           <h2 className="font-display font-semibold">Разрешить аналитику?</h2>
-          <p className="mt-2">Яндекс Метрика использует cookies, чтобы учитывать просмотры, переходы из рекламы, нажатия на телефон и чат, копирование комплектации и корзины. Изменить выбор можно внизу страницы.</p>
-          <Link className="mt-2 inline-block underline" href="/legal/privacy" target="_blank" rel="noopener noreferrer">Политика конфиденциальности</Link>
+          <p className="mt-2">С вашего согласия Яндекс Метрика использует cookies и данные об устройстве для статистики просмотров, переходов из рекламы, нажатий на телефон и чат, копирования комплектации и корзины.</p>
+          <p className="mt-2">Магазин работает и без аналитики. Изменить выбор можно внизу страницы.</p>
+          <Link className="mt-2 inline-block underline underline-offset-4" href="/legal/privacy#metrika" target="_blank" rel="noopener noreferrer">Какие данные получает Яндекс</Link>
           <div className="mt-3 flex flex-wrap gap-2 sm:gap-3">
             {(["deny", "allow"] as const).map(value => (
-              <button key={value} type="button" onClick={() => choose(value)} className="min-h-11 grow rounded-xl border border-(--line) px-2 py-2 font-semibold text-foreground hover:bg-(--selected) sm:grow-0 sm:px-4">
+              <button key={value} type="button" onClick={() => choose(value)} className="min-h-11 min-w-28 flex-1 rounded-xl border border-(--line) px-2 py-2 font-semibold text-foreground hover:bg-(--selected) sm:px-4">
                 {value === "allow" ? "Разрешить" : "Отказаться"}
               </button>
             ))}
