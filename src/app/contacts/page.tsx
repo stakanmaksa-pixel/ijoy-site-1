@@ -18,12 +18,15 @@ export default function ContactsPage() {
           <a className="mt-3 inline-flex min-h-11 items-center gap-2 text-xl font-bold tracking-tight hover:underline sm:text-2xl"
             href={CONTACTS.phoneHref}><ShopIcon name="phone" size={20} />{CONTACTS.phone}</a>
           <p className="text-(--muted)">Ежедневно {STORE_HOURS}</p>
-          <nav className="mt-3 divide-y divide-(--line)" aria-label="Telegram">
+          <nav className="@container mt-3 divide-y divide-(--line)" aria-label="Telegram и ВКонтакте">
             {MESSENGERS.map(m => (
               <a key={m.href} href={m.href} target="_blank" rel="noopener noreferrer"
-                className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-3">
-                <span className="font-semibold">{m.label}</span>
-                <span className="text-sm text-(--card-muted)">{m.value}</span>
+                className="flex min-h-14 items-center gap-3 py-3 pr-1.5">
+                <span className="flex min-w-0 flex-1 flex-col gap-1 @[27rem]:flex-row @[27rem]:items-center @[27rem]:justify-between">
+                  <span className="font-semibold">{m.label}</span>
+                  <span className="text-sm text-(--card-muted)">{m.value}</span>
+                </span>
+                <span className="shrink-0 -rotate-45"><ShopIcon name="arrow" size={18} /></span>
               </a>
             ))}
           </nav>

@@ -22,7 +22,7 @@ export function Footer() {
               {NAV_LINKS.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}
             </div>
           </nav>
-          <nav aria-label="Telegram">
+          <nav aria-label="Telegram и ВКонтакте">
             <h2 className="mb-2 text-base font-semibold text-foreground">На связи</h2>
             <div className="grid">
               {MESSENGERS.map(m => (
